@@ -60,13 +60,13 @@ func TestRegisterAllWiresRoutes(t *testing.T) {
 		}
 	})
 
-	t.Run("GET /this-route-does-not-exist 404s, even without a session", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/this-route-does-not-exist", nil)
-		w := httptest.NewRecorder()
-		mux.ServeHTTP(w, req)
-
-		if w.Code != http.StatusNotFound {
-			t.Fatalf("status = %d, want 404; body: %s", w.Code, w.Body.String())
+	t.Run("an unknown address asks visitors to log in, the API answers 404", func(t *testing.T) {
+		for path, want := range map[string]int{"/this-route-does-not-exist": http.StatusFound, "/api/this-route-does-not-exist": http.StatusNotFound} {
+			w := httptest.NewRecorder()
+			mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+			if w.Code != want || (want == http.StatusFound && w.Header().Get("Location") != "/login") {
+				t.Errorf("%s: status = %d to %q, want %d", path, w.Code, w.Header().Get("Location"), want)
+			}
 		}
 	})
 
@@ -177,11 +177,13 @@ func TestRegisterAllWiresBootstrapPlugin(t *testing.T) {
 		RegisterAll(mux, a)
 		for _, rt := range routes {
 			w := httptest.NewRecorder()
-			mux.ServeHTTP(w, httptest.NewRequest(rt.method, rt.path, nil))
+			req := httptest.NewRequest(rt.method, rt.path, nil)
+			mux.ServeHTTP(w, req)
+			_, route := mux.Handler(req)
 			switch {
 			case enabled && (w.Code != http.StatusFound || w.Header().Get("Location") != "/login"):
 				t.Errorf("enabled %s %s: %d %s, want a login redirect", rt.method, rt.path, w.Code, w.Header().Get("Location"))
-			case !enabled && w.Code != http.StatusNotFound && w.Code != http.StatusMethodNotAllowed:
+			case !enabled && route != "/" && w.Code != http.StatusNotFound && w.Code != http.StatusMethodNotAllowed: // "/" is the page for unknown addresses
 				t.Errorf("disabled %s %s: %d, want no route", rt.method, rt.path, w.Code)
 			}
 		}

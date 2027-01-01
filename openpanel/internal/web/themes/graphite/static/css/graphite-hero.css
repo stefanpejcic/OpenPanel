@@ -1,0 +1,29 @@
+/* the first section of the dashboard */
+#gr-hero{--tc:var(--ok)}#gr-hero.is-warn{--tc:#fbbf24}#gr-hero.is-bad{--tc:#f87171}
+#gr-hero header{min-height:19rem;padding-bottom:2rem}
+#gr-hero .grow{max-width:min(36rem,56%)}
+#gr-hero .op-hero-say{overflow-wrap:anywhere}
+.gr-art{position:absolute;inset-inline-end:7%;top:1.25rem;height:17.5rem;width:auto;max-width:none;filter:drop-shadow(0 30px 30px rgb(0 0 0/.5));pointer-events:none}
+#gr-hero .op-hero-do>:is(a,button):not(:first-child){padding-inline:0;background:none;color:#fafafa;font-weight:500;text-decoration:underline;text-decoration-color:#6e6e6e;text-underline-offset:4px;cursor:pointer}
+#gr-hero .op-hero-do>:is(a,button):not(:first-child):hover{text-decoration-color:currentColor;transform:none}
+#gr-hero .tm{max-width:clamp(20rem,30vw,30rem);margin-top:2rem}
+#gr-hero .tm-bar{position:relative;height:.375rem;border-radius:1rem;background:#3a3a3a}
+#gr-hero .tm-bar i{position:absolute;inset-block:0;left:0;border-radius:1rem;background:var(--tc)}
+#gr-hero .tm-bar b{position:absolute;top:50%;width:1rem;height:1rem;margin:-.5rem 0 0 -.5rem;border-radius:50%;background:#fafafa;box-shadow:0 0 0 .25rem #0d0d0d}
+[dir=rtl] #gr-hero .tm-bar{direction:ltr;transform:scaleX(-1)}
+#gr-hero .tm-l{display:flex;justify-content:space-between;gap:1rem;margin-top:.875rem;font-size:.875rem;line-height:1.25rem;color:#a3a3a3;font-variant-numeric:tabular-nums}
+#gr-hero .tm-l strong{display:block;font-weight:600;color:#fafafa}#gr-hero .tm-l>span:last-child{text-align:end}
+.gr-plan-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 2rem;border-radius:0 0 .875rem .875rem;background:#171717}
+#gr-hero .gr-plan-row dl{flex:1 1 auto;background:none!important}
+.gr-plan-row #tour-add-buttons{padding:1rem 2.5rem 1rem 1.5rem}
+@media(max-width:1023px){#gr-hero header{min-height:0;padding-top:1.5rem}#gr-hero .grow{max-width:none}.gr-art{position:static;height:10rem;margin-bottom:1rem}#gr-hero.is-tools .gr-art{display:none}#no_margin_for_iframe #gr-hero .op-hero-say{margin-top:.75rem}}
+@media(max-width:639px){#gr-hero .tm{max-width:none}.gr-plan-row #tour-add-buttons{padding:0 1.5rem 1.25rem}}
+#gr-hero.is-tools header{min-height:0}
+@media(max-width:1023px){#gr-hero header{display:block}.gr-art{height:9rem;margin:0 0 1rem -.5rem}}
+#no_margin_for_iframe #gr-hero .gr-over>p:not(.op-hero-say){margin-top:1rem;max-width:30rem;color:#b3b3b3;text-wrap:pretty}
+#gr-hero .gr-plan-row{flex-wrap:nowrap}#gr-hero .gr-plan-row dl{flex:1 1 0;min-width:0}
+.gr-plan-row #tour-add-buttons{flex:none;padding:1rem 2.5rem}
+@media(max-width:1439px){#gr-hero .gr-plan-row{flex-wrap:wrap}#gr-hero .gr-plan-row dl{flex-basis:100%}.gr-plan-row #tour-add-buttons{padding-top:0}}
+@media(max-width:1023px){.gr-plan-row #tour-add-buttons{padding:0 1.5rem 1.25rem}}
+/* the buttons stand at the right edge here, so their card opens to the left */
+@media(min-width:1440px){.gr-plan-row #dq #dq-card{left:auto;right:0}}

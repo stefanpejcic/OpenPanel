@@ -143,7 +143,7 @@ func main() {
 
 	modules.RegisterAll(mux, a)
 
-	var handler http.Handler = mux
+	var handler http.Handler = web.ErrorPages(a)(mux)
 	handler = auth.CheckLicense(a, func(w http.ResponseWriter, r *http.Request) {
 		renderLicenseError(a, w, r)
 	})(handler)

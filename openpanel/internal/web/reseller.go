@@ -104,25 +104,3 @@ func applyBranding(l *LayoutData, c config.Config, r Reseller) {
 		l.FoundABugLink = ""
 	}
 }
-
-var themesInstalled struct {
-	sync.Mutex
-	at  time.Time
-	dir string
-	any bool
-}
-
-// themesVary is true when two accounts can be on different themes, so static files have to say which one they're from
-func themesVary() bool {
-	if AllowUserTheme {
-		return true
-	}
-	t := &themesInstalled
-	t.Lock()
-	defer t.Unlock()
-	if t.dir != ThemesDir || time.Since(t.at) > 10*time.Second {
-		found, _ := filepath.Glob(filepath.Join(ThemesDir, "*", "readme.txt"))
-		t.any, t.dir, t.at = len(found) > 0, ThemesDir, time.Now()
-	}
-	return t.any
-}

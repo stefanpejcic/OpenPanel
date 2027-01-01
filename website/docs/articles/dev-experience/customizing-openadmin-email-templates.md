@@ -19,7 +19,7 @@ This directory doesn't exist by default. To customize a template, copy the origi
 
 Each file is a standard Go `html/template` file and can use the same `{{.Field}}` placeholders as the built-in template it replaces (e.g. `{{.Title}}`, `{{.Message}}`, `{{.Hostname}}`). The welcome email also has `{{.Login}}`, the rows with the address, username and password, and `{{.LoginURL}}`.
 
-The built-in emails got a new look in version 2.1.4. Your own versions stay as you made them.
+The built-in emails got a new look in version 2.2.0. Your own versions stay as you made them.
 
 ## Password reset email
 

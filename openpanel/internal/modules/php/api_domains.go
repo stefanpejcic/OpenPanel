@@ -37,7 +37,7 @@ func apiPHPDomainsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")
 	phpDefaultVersion := webserver.GetEnvFileValue(userContext, "DEFAULT_PHP_VERSION")
 	installedVersions := FetchPHPVersions(ctx, a, userContext)
-	phpVersionsData := fetchPHPVersionsAPI(ctx)
+	phpVersionsData := accountVersions(ctx, userContext)
 
 	domainsList, _ := a.AllDomainsForUser(ctx, userID)
 	rows, counts, outdated := buildPHPDomainRows(userContext, domainsList, phpVersionsData)

@@ -92,7 +92,7 @@ func appWithFeatures(t *testing.T, features ...string) *appctx.App {
 			"get_user_details_with_plan:1":                   appctx.UserDetails{Username: "testuser", Context: "testuser", PlanID: 1, PlanName: "Test", Found: true},
 			"load_user_features:testuser:testuser":           features,
 			"query_plan_details_by_id:1":                     appctx.PlanDetails{CPU: "3", DBLimit: "7", FTPLimit: "5"},
-			"app.get_openpanel_version":                      "2.1.4",
+			"app.get_openpanel_version":                      "2.2.0",
 			"get_cached_ip_for_user_or_public_ipv4:testuser": "203.0.113.10",
 		}),
 	}

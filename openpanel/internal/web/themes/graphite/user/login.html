@@ -1,0 +1,113 @@
+{{define "content"}}
+<!-- START templates/user/login.html -->
+
+<div>
+    <div>
+        {{if .TwofaEnabled}}<h1 aria-label="{{.T.Get "Two-factor authentication"}}">{{.T.Get "Enter the code"}}<i>.</i></h1>{{else}}<h1 aria-label="{{.T.Get "Sign in to your account"}}">{{.T.Get "Sign In"}}<i>.</i></h1>{{end}}
+        <p class="login-host">{{if .Host}}{{.Host}}{{else}}&nbsp;{{end}}</p>
+
+        <!-- START errors -->
+        <div class="login-msg">
+        {{$message := .ErrorMessage}}{{$tone := .ErrorTone}}
+        {{with .FirstFlash}}{{$message = $.T.Get .Text}}{{$tone = .Category}}{{end}}
+
+        {{if $message}}
+        {{if eq $tone "warning"}}
+        <div data-login-alert class="mt-5 flex items-start gap-3 rounded-md p-4 text-sm bg-yellow-50 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500" role="alert">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" aria-hidden="true" class="remixicon size-5 shrink-0 text-yellow-500 dark:text-yellow-500"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 15V17H13V15H11ZM11 7V13H13V7H11Z"></path></svg>
+        <p>{{$message}}</p>
+        </div>
+        {{else}}
+        <div data-login-alert class="mt-5 flex gap-3 rounded-md p-4 text-sm bg-red-50 text-red-900 dark:bg-red-950/70 dark:text-red-500" role="alert">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="remixicon size-5 shrink-0 text-red-500 dark:text-red-500"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 15V17H13V15H11ZM11 7V13H13V7H11Z"></path></svg>
+        <p>
+            {{$message}}
+        </p>
+        </div>
+        {{end}}
+        {{end}}
+        <!-- filled by the script when a passkey fails -->
+        <div id="passkey-error" class="mt-5 hidden rounded-md p-4 text-sm bg-red-50 text-red-900 dark:bg-red-950/70 dark:text-red-500" role="alert"></div>
+        </div>
+        <!-- END errors -->
+
+<form method="POST" action="/login">
+
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+
+
+<div class="login-flds">
+{{if not .TwofaEnabled}}
+<!-- Username and password fields only if 2FA is not enabled -->
+            <div class="fld">
+                <label for="username">{{.T.Get "Username"}}</label>
+                <input type="text" name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false"{{if .UnrecognizedError}} aria-invalid="true"{{end}} class="login-in" required="" placeholder="{{.T.Get "username"}}" {{if .UnrecognizedError}}autofocus value="{{.Username}}"{{else if .Username}}value="{{.Username}}"{{else}}autofocus{{end}}>
+            </div>
+            <div class="fld">
+                <label for="password" class="fld-two">{{.T.Get "Password"}}{{if eq .PasswordReset "yes"}} <a href="/reset_password" tabindex="-1" class="login-link">{{.T.Get "Forgot password?"}}</a>{{end}}</label>
+                <div class="relative">
+                <input type="password" name="password" id="password" autocomplete="current-password" data-caps="caps-lock"{{if .PasswordError}} aria-invalid="true"{{end}} placeholder="••••••••" class="login-in" required="" {{if .PasswordError}}autofocus{{end}}>
+                <button type="button" data-toggle-password="password" aria-label="{{.T.Get "Show password"}}" aria-pressed="false" class="absolute inset-y-0 right-1 my-auto inline-flex size-8 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50"><i class="ri-eye-line text-base" aria-hidden="true"></i></button>
+                </div>
+                <p id="caps-lock" role="status" class="mt-1.5 hidden text-xs text-yellow-700 dark:text-yellow-500">{{.T.Get "Caps Lock is on."}}</p>
+            </div>
+
+{{else}}
+<!-- 2FA field if 2FA is enabled -->
+<input type="hidden" name="user_id" value="{{.UserID}}">
+
+            <div class="fld">
+                <label for="twofa_code">{{.T.Get "Two-factor authentication code"}}</label>
+
+                <input autofocus type="text" id="twofa_code" name="twofa_code" data-otp style="height:48px" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6"{{if .ErrorMessage}} aria-invalid="true"{{end}} class="login-in" required="">
+            </div>
+{{end}}
+
+</div>
+{{if and .CaptchaProvider (not .TwofaEnabled)}}
+<div class="login-cap">
+{{if eq .CaptchaProvider "google"}}
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<div class="g-recaptcha" data-sitekey="{{.CaptchaSiteKey}}"></div>
+{{else if eq .CaptchaProvider "turnstile"}}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<div class="cf-turnstile" data-sitekey="{{.CaptchaSiteKey}}"></div>
+{{else}}
+<!-- "custom" provider: add your own widget markup/script here, populating an input named "{{.CaptchaFieldName}}" with the response token before submit -->
+<input type="hidden" name="{{.CaptchaFieldName}}" data-custom-captcha-response>
+{{end}}
+</div>
+{{end}}
+
+            <button type="submit" class="login-btn">{{.T.Get "Sign In"}}</button>
+        {{if .TwofaEnabled}}<a href="/login" class="login-btn ghost">{{.T.Get "Back to login"}}</a>{{end}}
+        </form>
+
+{{if not .TwofaEnabled}}
+<button type="button" id="passkey-login-btn" class="login-btn ghost"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0"><path d="M5 12a7 7 0 0 1 12-5M19 11v2c0 2-.3 4-1 6M12 11v3c0 2.5-.6 5-2 7M8.5 13v-1.5a3.5 3.5 0 0 1 7 0V14c0 2.5-.5 5-1.5 7M5 16v-1"/></svg>{{.T.Get "Sign in with a passkey"}}</button>
+<script>window.PasskeyI18n = { registerStart: '{{.T.Get "Failed to start passkey registration."}}', save: '{{.T.Get "Failed to save passkey."}}', loginStart: '{{.T.Get "Failed to start passkey login."}}', login: '{{.T.Get "Passkey login failed."}}' };</script>
+<script src="{{static "js/passkeys.js"}}"></script>
+<script>
+    // passkeys.js reads it, base.html sets it on the other pages
+    var csrf_token = "{{.CSRFToken}}";
+    document.addEventListener('DOMContentLoaded', function () {
+    loginPasskeys(async function () {
+        if (!window.PublicKeyCredential) throw new Error({{toJSON (.T.Get "Passkeys require this panel to be accessed over HTTPS with a domain name.")}});
+        const result = await loginWithPasskey();
+        window.location.href = result.redirect || '/dashboard';
+    }, document.getElementById('passkey-login-btn'), function (err) {
+        const box = document.getElementById('passkey-error');
+        box.classList.toggle('hidden', !err);
+        // the browser's own text for a closed window is long and in English
+        box.textContent = !err ? '' : err.name === 'NotAllowedError' ? window.PasskeyI18n.login : err.message;
+        if (err) document.querySelectorAll('[data-login-alert]').forEach(function (old) { old.remove(); });
+    });
+    });
+</script>
+{{end}}
+
+    </div>
+</div>
+
+<!-- END templates/user/login.html -->
+{{end}}

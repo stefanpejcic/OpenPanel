@@ -30,7 +30,7 @@ type PHPDomainRow struct {
 	DomainID   int
 	DomainURL  string
 	PHPVersion string
-	Level      string // "unset", "good", "secure", or "unsupported" - the 3-bar badge color settings.html renders
+	Level      string // "unset", "good", "secure", "patched" or "unsupported" - the 3-bar badge color settings.html renders
 }
 
 // PHPVersionCount is how many domains use one PHP version, the API returns these
@@ -38,7 +38,7 @@ type PHPVersionCount struct {
 	Version string
 	Count   int
 	Label   string
-	Level   string // "good" | "secure" | "unsupported"
+	Level   string // "good" | "secure" | "patched" | "unsupported"
 }
 
 func classifyPHPVersionLevel(version string, data map[string]VersionInfo) (level, label string) {
@@ -46,7 +46,17 @@ func classifyPHPVersionLevel(version string, data map[string]VersionInfo) (level
 	if !ok {
 		return "unsupported", "Unsupported"
 	}
+	if info.Patched {
+		return "patched", patchedLabel
+	}
+	if info.IsEOLVersion {
+		return "unsupported", "Unsupported"
+	}
 	if info.IsLatestVersion || info.IsFutureVersion || info.IsNextVersion {
+		return "good", info.StatusLabel
+	}
+	// the list calls every version that isn't the newest secure, the label tells if it's still fully supported
+	if strings.HasPrefix(strings.ToLower(info.StatusLabel), "supported") {
 		return "good", info.StatusLabel
 	}
 	if info.IsSecureVersion {
@@ -57,6 +67,9 @@ func classifyPHPVersionLevel(version string, data map[string]VersionInfo) (level
 
 // statusLabelText turns the API's "Security-Fixes Only" into "Security fixes only" for display
 func statusLabelText(label string) string {
+	if label == patchedLabel {
+		return label
+	}
 	label = strings.ToLower(strings.ReplaceAll(label, "-", " "))
 	if label == "" {
 		return label
@@ -72,8 +85,7 @@ type PHPVersionPick struct {
 }
 
 // versionPicks lists the installed versions newest first with their support level
-func versionPicks(ctx context.Context, installed []string) []PHPVersionPick {
-	data := fetchPHPVersionsAPI(ctx)
+func versionPicks(data map[string]VersionInfo, installed []string) []PHPVersionPick {
 	sorted := append([]string(nil), installed...)
 	sortVersionsDesc(sorted)
 	picks := make([]PHPVersionPick, 0, len(sorted))
@@ -103,7 +115,7 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	phpVersionsData := fetchPHPVersionsAPI(ctx)
+	phpVersionsData := accountVersions(ctx, userContext)
 	installedVersions := FetchPHPVersions(ctx, a, userContext)
 
 	if r.Method == http.MethodPost {

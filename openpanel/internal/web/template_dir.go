@@ -47,8 +47,10 @@ func SetTheme(name string) {
 
 // themeDef is one user panel theme, the built-in templates are the one with no name
 type themeDef struct {
-	name     string
-	dir      string
+	name string
+	dir  string
+	// files is the theme's own folder, on disk or built into the panel
+	files    fs.FS
 	fsys     fs.FS
 	partials []string
 	// menuStyle is the theme's "Menu Style:" readme header, classic or modern, it then wins over the user's and admin's choice
@@ -90,19 +92,18 @@ func loadThemeDef(name string) (*themeDef, string) {
 	if name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
 		return nil, "template=" + name + " is not a theme folder name"
 	}
-	dir := filepath.Join(ThemesDir, name)
-	info, err := os.Stat(dir)
-	if err != nil || !info.IsDir() {
-		return nil, "theme " + name + " not found in " + ThemesDir
-	}
-	if _, err := os.Stat(filepath.Join(dir, "readme.txt")); err != nil {
+	files, dir := themeFiles(name)
+	if files == nil {
+		if info, err := os.Stat(filepath.Join(ThemesDir, name)); err != nil || !info.IsDir() {
+			return nil, "theme " + name + " not found in " + ThemesDir
+		}
 		return nil, "theme " + name + " has no readme.txt"
 	}
-	def := &themeDef{name: name, dir: dir, fsys: overlayFS{custom: os.DirFS(dir)}}
-	if ms := strings.ToLower(readmeHeader(filepath.Join(dir, "readme.txt"), "Menu Style")); ms == "classic" || ms == "modern" {
+	def := &themeDef{name: name, dir: dir, files: files, fsys: overlayFS{custom: files}}
+	if ms := strings.ToLower(themeHeader(files, "Menu Style")); ms == "classic" || ms == "modern" {
 		def.menuStyle = ms
 	}
-	entries, _ := os.ReadDir(filepath.Join(dir, "partials"))
+	entries, _ := fs.ReadDir(files, "partials")
 	for _, e := range entries {
 		rel := "templates/partials/" + e.Name()
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".html") {
@@ -113,6 +114,18 @@ func loadThemeDef(name string) (*themeDef, string) {
 		}
 	}
 	return def, ""
+}
+
+// themeFiles finds a theme by its folder name, the one in ThemesDir wins over the built-in one, nil when there is none
+func themeFiles(name string) (fs.FS, string) {
+	dir := filepath.Join(ThemesDir, name)
+	if _, err := os.Stat(filepath.Join(dir, "readme.txt")); err == nil {
+		return os.DirFS(dir), dir
+	}
+	if files := builtinThemeFS(name); files != nil {
+		return files, builtinThemeDir + name
+	}
+	return nil, ""
 }
 
 // themeByName is the installed theme with that folder name, "default" is the built-in templates, anything else that isn't a theme is nil
@@ -126,17 +139,21 @@ func themeByName(name string) *themeDef {
 	if defaultTheme.name == name {
 		return defaultTheme
 	}
-	if _, err := os.Stat(filepath.Join(ThemesDir, name, "readme.txt")); err != nil {
+	if strings.ContainsAny(name, `/\`) {
 		return nil
 	}
-	if v, ok := themeCache.Load(name); ok {
+	_, dir := themeFiles(name)
+	if dir == "" {
+		return nil
+	}
+	if v, ok := themeCache.Load(dir); ok {
 		return v.(*themeDef)
 	}
 	def, _ := loadThemeDef(name)
 	if def == nil {
 		return nil
 	}
-	v, _ := themeCache.LoadOrStore(name, def)
+	v, _ := themeCache.LoadOrStore(dir, def)
 	return v.(*themeDef)
 }
 
@@ -188,13 +205,13 @@ func existingPaths(fsys fs.FS, paths []string) []string {
 	return out
 }
 
-// staticPath is the theme's static/<rel> on disk, "" when it's the built-in theme or it doesn't have that file
+// staticPath is static/<rel> in the theme's files, "" when it's the built-in templates or the theme doesn't have that file
 func (d *themeDef) staticPath(rel string) string {
-	if d == nil || d.dir == "" || !fs.ValidPath(rel) {
+	if d == nil || d.files == nil || !fs.ValidPath(rel) {
 		return ""
 	}
-	p := filepath.Join(d.dir, "static", filepath.FromSlash(rel))
-	if info, err := os.Stat(p); err != nil || info.IsDir() {
+	p := path.Join("static", rel)
+	if info, err := fs.Stat(d.files, p); err != nil || info.IsDir() {
 		return ""
 	}
 	return p

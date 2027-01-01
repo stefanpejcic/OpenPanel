@@ -1,0 +1,210 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="{{.T.Locale}}" class="op-ink" dir="{{.T.Dir}}">
+  <!-- START templates/user/_login.html -->
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Stefan Pejcic">
+    <meta name="robots" content="noindex">
+    <link rel="shortcut icon" type="image/x-icon" href="{{if .Favicon}}{{.Favicon}}{{else}}{{static "images/favicon.svg"}}{{end}}">
+    <title>{{.T.Get .Title}} - {{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}</title>
+    <link rel="stylesheet" href="{{static "vendor/remixicon/remixicon.css"}}">
+    <link rel="stylesheet" href="{{if eq .T.Dir "rtl"}}{{static "dist/output.rtl.css"}}{{else}}{{static "dist/output.css"}}{{end}}">
+
+    <!-- dark mode follows the saved theme, or the device setting if none is saved, same as base.html -->
+    <script>if(localStorage.getItem('color-theme')==='dark'||(!('color-theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}</script>
+
+    <!-- Custom code in header -->
+    {{customHeader}}
+
+    <!-- Custom CSS code -->
+    <link rel="stylesheet" href="{{static "css/custom.css"}}">
+    <style>html:not(.dark) .op-logo-dark,html.dark .op-logo-light{display:none!important}</style>
+    <link rel="stylesheet" href="{{static "css/graphite-login.css"}}">
+    <style>html:not(.dark) #theme-btn .ri-sun-line,html.dark #theme-btn .ri-moon-line{display:none}</style>
+  </head>
+
+  <body class="antialiased">
+<section>
+  <div class="login flex flex-col">
+  <div class="login-box">
+
+<!-- brand: the admin's logo or name when set, the OpenPanel mark otherwise -->
+<div class="login-head flex items-center">
+{{if or .Logo .LogoDark}}
+<a href="." class="flex items-center">{{if and .Logo .LogoDark}}<img src="{{.Logo}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12 op-logo-light"><img src="{{.LogoDark}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12 op-logo-dark">{{else}}<img src="{{or .Logo .LogoDark}}" data-only="{{if .Logo}}light{{else}}dark{{end}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12">{{end}}</a>
+{{else if .BrandName}}
+<a href="." class="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-50">{{.BrandName}}</a>
+{{else}}
+<a href="https://openpanel.com?utm=2083_login_page" target="_blank" class="flex items-center gap-2.5 rounded-md outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">
+<svg aria-hidden="true" version="1.0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 213.000000 215.000000" preserveAspectRatio="xMidYMid meet" class="size-7 shrink-0 text-gray-900 dark:text-gray-50"><g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg>
+<span class="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-50">OpenPanel</span>
+</a>
+{{end}}
+</div>
+
+<div class="login-card">
+<!-- START individual login template file -->
+{{template "content" .}}
+<!-- END individual login template file -->
+</div>
+<script src="{{static "js/login-form.js"}}"></script>
+
+<!-- footer: language on the left, the OpenPanel credit and light/dark on the right -->
+<div class="login-foot flex items-center justify-between gap-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+
+    <!-- language dropdown with flags and search -->
+    {{$current := .T.Locale}}
+    {{$found := false}}{{range .Locales}}{{if eq .Code $current}}{{$found = true}}{{end}}{{end}}
+    {{if gt (len .Locales) 1}}<div class="relative" id="locale-dropdown">
+      <button type="button" id="locale-btn" aria-haspopup="listbox" aria-expanded="false"
+        aria-label="{{.T.Get "Change language"}}" class="-ml-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50">
+        {{range .Locales}}{{if eq .Code $current}}
+        <img src="/static/flags/{{.FlagCode}}.png" alt="" class="h-3 w-[18px] rounded-xs" onerror="this.style.display='none'" />
+        <span class="font-medium">{{.Native}}</span>
+        {{end}}{{end}}
+        {{if not $found}}<span class="text-gray-400">{{.T.Get "Change language"}}</span>{{end}}
+        <i id="locale-chevron" class="ri-arrow-up-s-line text-gray-400 transition-transform duration-200" aria-hidden="true"></i>
+      </button>
+
+      <div id="locale-list" class="hidden absolute bottom-full left-0 z-50 mb-1 w-64 rounded-md border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-800 dark:bg-gray-950">
+        <div class="border-b border-gray-200 p-1 pb-2 dark:border-gray-800">
+          <input id="locale-search" type="search" placeholder="{{.T.Get "Search"}}" autocomplete="off"
+            aria-label="{{.T.Get "Search"}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500" />
+        </div>
+        <ul role="listbox" class="max-h-64 overflow-y-auto py-1">
+          {{range .Locales}}
+          <li role="option" data-value="{{.Code}}" data-search="{{.Native}} {{.English}} {{.Code}}" aria-selected="{{if eq .Code $current}}true{{else}}false{{end}}"
+            class="flex cursor-pointer items-center gap-3 rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-900 {{if eq .Code $current}}bg-gray-100 dark:bg-gray-900{{end}}">
+            <img src="/static/flags/{{.FlagCode}}.png" alt="" class="h-4 w-6 rounded-xs" onerror="this.style.display='none'" />
+            <span class="font-medium text-gray-900 dark:text-gray-50">{{.Native}}</span>
+            {{if ne .English .Native}}<span class="text-gray-500 dark:text-gray-400">{{.English}}</span>{{end}}
+            {{if eq .Code $current}}
+            <i class="ri-check-line ml-auto text-blue-500" aria-hidden="true"></i>
+            {{end}}
+          </li>
+          {{end}}
+        </ul>
+      </div>
+    </div>{{else}}<span></span>{{end}}
+
+  <div class="flex items-center gap-2">
+{{if not .IsEnterprise}}
+  <a href="https://openpanel.com?utm=2083_login_page" target="_blank" class="rounded hover:text-gray-900 hover:underline hover:underline-offset-4 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:hover:text-gray-50">{{.T.Get "Powered by OpenPanel"}}</a>
+{{end}}
+    <button type="button" id="theme-btn" aria-label="{{.T.Get "Switch between light and dark"}}" title="{{.T.Get "Switch between light and dark"}}" class="-mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-50"><i class="ri-moon-line text-base" aria-hidden="true"></i><i class="ri-sun-line text-base" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('color-theme', dark ? 'dark' : 'light');
+  });
+
+  document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var input = document.getElementById(b.getAttribute('data-toggle-password'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', String(show));
+      b.setAttribute('aria-label', show ? {{toJSON (.T.Get "Hide password")}} : {{toJSON (.T.Get "Show password")}});
+      b.querySelector('i').className = (show ? 'ri-eye-off-line' : 'ri-eye-line') + ' text-base';
+    });
+  });
+
+  // only there when more than one language is installed
+  var dropdown = document.getElementById('locale-dropdown');
+  if (!dropdown) return;
+  var btn      = document.getElementById('locale-btn');
+  var list     = document.getElementById('locale-list');
+  var search   = document.getElementById('locale-search');
+  var chevron  = document.getElementById('locale-chevron');
+  var items    = list.querySelectorAll('[role="option"]');
+
+  function setOpen(open) {
+    list.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', String(open));
+    chevron.style.transform = open ? 'rotate(180deg)' : '';
+    if (open) {
+      search.value = '';
+      filter();
+      search.focus();
+    }
+  }
+
+  function filter() {
+    var q = search.value.trim().toLowerCase();
+    items.forEach(function (item) {
+      item.style.display = !q || item.getAttribute('data-search').toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    setOpen(list.classList.contains('hidden'));
+  });
+  search.addEventListener('input', filter);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (!dropdown.contains(e.target)) setOpen(false);
+  });
+
+  items.forEach(function (item) {
+    item.addEventListener('click', function () {
+      setOpen(false);
+      if (item.getAttribute('aria-selected') === 'true') return;
+      fetch('/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRF-TOKEN': "{{.CSRFToken}}"
+        },
+        body: 'locale=' + encodeURIComponent(item.getAttribute('data-value'))
+      }).then(function (response) {
+        if (response.redirected) {
+          window.location.href = response.url;
+        } else {
+          window.location.reload();
+        }
+      });
+    });
+  });
+})();
+</script>
+
+
+
+  </div>
+  </div>
+</section>
+
+<div class="login-art dark{{if eq .LoginLayout "split"}} is-split{{end}}"{{if ne .LoginLayout "split"}} aria-hidden="true"{{end}}><svg class="acct" viewBox="-400 -170 800 650" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ga" x2="1" y2="1"><stop stop-color="#444"/><stop offset="1" stop-color="#282828"/></linearGradient><linearGradient id="gb" x2="0" y2="1"><stop stop-color="#333"/><stop offset="1" stop-color="#1b1b1b"/></linearGradient><linearGradient id="gc"><stop stop-color="#161616"/><stop offset="1" stop-color="#212121"/></linearGradient><linearGradient id="gy"><stop stop-color="#1a1a1a"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient></defs><g transform="matrix(0.866 0.5 0 1 -381 202)"><rect x="0" y="0" width="440" height="18" class="b"/><path d="M0 .5H440" class="e"/><circle cx="30" cy="9" r="2" class="s0"/><circle cx="42" cy="9" r="2" class="s0"/><circle cx="54" cy="9" r="2" class="s0"/><circle cx="410" cy="9" r="7" class="halo"/><circle cx="410" cy="9" r="3" class="state"/><path d="M150 5v8" class="s"/><path d="M160 5v8" class="s"/><path d="M170 5v8" class="s"/><path d="M180 5v8" class="s"/><path d="M190 5v8" class="s"/><path d="M200 5v8" class="s"/><path d="M210 5v8" class="s"/><path d="M220 5v8" class="s"/><path d="M230 5v8" class="s"/><path d="M240 5v8" class="s"/><path d="M250 5v8" class="s"/><path d="M260 5v8" class="s"/><path d="M270 5v8" class="s"/><path d="M280 5v8" class="s"/></g><g transform="matrix(0.866 -0.5 0 1 0 422)"><rect x="0" y="0" width="440" height="18" class="c"/><path d="M0 .5H440" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -18)"><rect x="0" y="0" width="440" height="440" rx="10" class="a"/><rect x="14" y="14" width="412" height="412" rx="6" class="pit"/><g class="grid"><path d="M44 14V426M14 44H426"/><path d="M88 14V426M14 88H426"/><path d="M132 14V426M14 132H426"/><path d="M176 14V426M14 176H426"/><path d="M220 14V426M14 220H426"/><path d="M264 14V426M14 264H426"/><path d="M308 14V426M14 308H426"/><path d="M352 14V426M14 352H426"/><path d="M396 14V426M14 396H426"/></g></g><path data-part="websites" class="wire" d="M47.6 199.5L116.9 159.5"/><path data-part="databases" class="wire" d="M-47.6 199.5L-132.5 150.5L-93.5 128"/><path data-part="emails" class="wire" d="M-77.9 227L-131.6 258L-174.9 233"/><path data-part="disk" class="wire" d="M-26 257L-69.3 282"/><path data-part="memory" class="wire" d="M39 249.5L73.6 269.5"/><g data-part="websites"><g transform="matrix(0.866 0.5 0 1 10.4 84)"><rect x="0" y="0" width="250" height="10" class="b"/><path d="M0 .5H250" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 226.9 209)"><rect x="0" y="0" width="54" height="10" class="c"/><path d="M0 .5H54" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -28)"><rect x="118" y="52" width="250" height="54" rx="0" class="a"/></g><g transform="matrix(0.866 0.5 0 1 36.4 -85)"><rect x="0" y="0" width="230" height="164" class="b"/><path d="M0 .5H230" class="e"/><rect x="0" y="0" width="230" height="24" class="d2"/><circle cx="13" cy="12" r="3.400" class="q"/><circle cx="25" cy="12" r="3.400" class="d"/><circle cx="37" cy="12" r="3.400" class="d"/><rect x="56" y="7" width="112" height="10" class="d" rx="5"/><rect x="16" y="40" width="92" height="52" class="lit" rx="4"/><rect x="122" y="42" width="90" height="10" class="q" rx="4"/><rect x="122" y="62" width="70" height="7" class="d" rx="3.500"/><rect x="122" y="77" width="80" height="7" class="d" rx="3.500"/><rect x="16" y="106" width="58" height="40" class="d2" rx="4"/><rect x="86" y="106" width="58" height="40" class="d2" rx="4"/><rect x="156" y="106" width="58" height="40" class="d2" rx="4"/></g><g transform="matrix(0.866 -0.5 0 1 235.6 30)"><rect x="0" y="0" width="12" height="164" class="c"/><path d="M0 .5H12" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -192)"><rect x="128" y="74" width="230" height="12" rx="0" class="a"/></g></g><g data-part="databases"><path d="M-131.1 78v24a51.4 29.7 0 0 0 102.8 0v-24z" class="cy"/><ellipse cx="-79.7" cy="78" rx="51.4" ry="29.7" class="a"/><path d="M-131.1 90a51.4 29.7 0 0 0 102.8 0" class="w"/><circle cx="-109.7" cy="115" r="5.2" class="h"/><circle cx="-109.7" cy="115" r="2" class="l"/><path d="M-131.1 46v24a51.4 29.7 0 0 0 102.8 0v-24z" class="cy"/><ellipse cx="-79.7" cy="46" rx="51.4" ry="29.7" class="a"/><path d="M-131.1 58a51.4 29.7 0 0 0 102.8 0" class="w"/><circle cx="-109.7" cy="83" r="5.2" class="h"/><circle cx="-109.7" cy="83" r="2" class="l"/><path d="M-131.1 14v24a51.4 29.7 0 0 0 102.8 0v-24z" class="cy"/><ellipse cx="-79.7" cy="14" rx="51.4" ry="29.7" class="a"/><path d="M-131.1 26a51.4 29.7 0 0 0 102.8 0" class="w"/><circle cx="-109.7" cy="51" r="5.2" class="h"/><circle cx="-109.7" cy="51" r="2" class="l"/><ellipse cx="-79.7" cy="14" rx="34.3" ry="19.8" class="ring"/></g><g data-part="cpu"><g transform="matrix(0.866 0.5 0 1 -97 216)"><rect x="0" y="0" width="112" height="8" class="b"/><path d="M0 .5H112" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 0 272)"><rect x="0" y="0" width="112" height="8" class="c"/><path d="M0 .5H112" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -26)"><rect x="186" y="186" width="112" height="112" rx="4" class="a"/></g><g transform="matrix(0.866 0.5 0 1 -72.7 204)"><rect x="0" y="0" width="84" height="12" class="b"/><path d="M0 .5H84" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 0 246)"><rect x="0" y="0" width="84" height="12" class="c"/><path d="M0 .5H84" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -38)"><rect x="200" y="200" width="84" height="84" rx="5" class="a"/><rect x="206" y="206" width="72" height="72" rx="4" class="pit"/><rect x="212" y="212" width="14" height="14" class="cell" rx="2" style="--i:0"/><rect x="229" y="212" width="14" height="14" class="cell" rx="2" style="--i:1"/><rect x="246" y="212" width="14" height="14" class="cell" rx="2" style="--i:2"/><rect x="263" y="212" width="14" height="14" class="cell" rx="2" style="--i:3"/><rect x="212" y="229" width="14" height="14" class="cell" rx="2" style="--i:4"/><rect x="229" y="229" width="14" height="14" class="cell" rx="2" style="--i:5"/><rect x="246" y="229" width="14" height="14" class="cell" rx="2" style="--i:6"/><rect x="263" y="229" width="14" height="14" class="cell" rx="2" style="--i:7"/><rect x="212" y="246" width="14" height="14" class="cell" rx="2" style="--i:8"/><rect x="229" y="246" width="14" height="14" class="cell" rx="2" style="--i:9"/><rect x="246" y="246" width="14" height="14" class="cell" rx="2" style="--i:10"/><rect x="263" y="246" width="14" height="14" class="cell" rx="2" style="--i:11"/><rect x="212" y="263" width="14" height="14" class="cell" rx="2" style="--i:12"/><rect x="229" y="263" width="14" height="14" class="cell" rx="2" style="--i:13"/><rect x="246" y="263" width="14" height="14" class="cell" rx="2" style="--i:14"/><rect x="263" y="263" width="14" height="14" class="cell" rx="2" style="--i:15"/></g></g><g data-part="memory"><g transform="matrix(0.866 0.5 0 1 20.8 256)"><rect x="0" y="0" width="10" height="40" class="b"/><path d="M0 .5H10" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 29.4 261)"><rect x="0" y="0" width="112" height="40" class="c"/><path d="M0 .5H112" class="e2"/><rect x="8" y="8" width="96" height="24" class="s0" rx="2"/><rect x="8" y="8" width="96" height="24" rx="2" class="mem" style="--i:0"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -58)"><rect x="326" y="190" width="10" height="112" rx="0" class="a"/></g><g transform="matrix(0.866 0.5 0 1 39.8 267)"><rect x="0" y="0" width="10" height="40" class="b"/><path d="M0 .5H10" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 48.5 272)"><rect x="0" y="0" width="112" height="40" class="c"/><path d="M0 .5H112" class="e2"/><rect x="8" y="8" width="96" height="24" class="s0" rx="2"/><rect x="8" y="8" width="96" height="24" rx="2" class="mem" style="--i:1"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -58)"><rect x="348" y="190" width="10" height="112" rx="0" class="a"/></g><g transform="matrix(0.866 0.5 0 1 58.9 278)"><rect x="0" y="0" width="10" height="40" class="b"/><path d="M0 .5H10" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 67.5 283)"><rect x="0" y="0" width="112" height="40" class="c"/><path d="M0 .5H112" class="e2"/><rect x="8" y="8" width="96" height="24" class="s0" rx="2"/><rect x="8" y="8" width="96" height="24" rx="2" class="mem" style="--i:2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -58)"><rect x="370" y="190" width="10" height="112" rx="0" class="a"/></g><g transform="matrix(0.866 0.5 0 1 77.9 289)"><rect x="0" y="0" width="10" height="40" class="b"/><path d="M0 .5H10" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 86.6 294)"><rect x="0" y="0" width="112" height="40" class="c"/><path d="M0 .5H112" class="e2"/><rect x="8" y="8" width="96" height="24" class="s0" rx="2"/><rect x="8" y="8" width="96" height="24" rx="2" class="mem" style="--i:3"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -58)"><rect x="392" y="190" width="10" height="112" rx="0" class="a"/></g></g><g data-part="emails"><g transform="matrix(0.866 0.5 0 1 -301.4 190)"><rect x="0" y="0" width="118" height="6" class="b"/><path d="M0 .5H118" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 -199.2 249)"><rect x="0" y="0" width="78" height="6" class="c"/><path d="M0 .5H78" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -24)"><rect x="40" y="310" width="118" height="78" rx="4" class="a"/></g><g transform="matrix(0.866 0.5 0 1 -301.4 172)"><rect x="0" y="0" width="118" height="6" class="b"/><path d="M0 .5H118" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 -199.2 231)"><rect x="0" y="0" width="78" height="6" class="c"/><path d="M0 .5H78" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -42)"><rect x="40" y="310" width="118" height="78" rx="4" class="a"/></g><g transform="matrix(0.866 0.5 0 1 -301.4 146)"><rect x="0" y="0" width="118" height="6" class="b"/><path d="M0 .5H118" class="e"/></g><g transform="matrix(0.866 -0.5 0 1 -199.2 205)"><rect x="0" y="0" width="78" height="6" class="c"/><path d="M0 .5H78" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -68)"><rect x="40" y="310" width="118" height="78" rx="4" class="a"/><path d="M45 314l54 42 54-42M45 384l38-37M153 384l-38-37" class="k"/></g><circle cx="-140.6" cy="167" r="10.4" class="h"/><circle cx="-140.6" cy="167" r="4" class="l"/></g><g data-part="disk"><g transform="matrix(0.866 0.5 0 1 -181.9 247)"><rect x="0" y="0" width="190" height="36" class="b"/><path d="M0 .5H190" class="e"/><rect x="12" y="9" width="140" height="18" class="s0" rx="4"/><rect x="14" y="11" width="136" height="14" rx="3" class="fill"/><circle cx="170" cy="18" r="7.8" class="h"/><circle cx="170" cy="18" r="3" class="l"/></g><g transform="matrix(0.866 -0.5 0 1 -17.3 342)"><rect x="0" y="0" width="70" height="36" class="c"/><path d="M0 .5H70" class="e2"/></g><g transform="matrix(0.866 0.5 -0.866 0.5 0 -54)"><rect x="196" y="336" width="190" height="70" rx="4" class="a"/><path d="M216 350v40" class="s"/><path d="M229.5 350v40" class="s"/><path d="M243 350v40" class="s"/><path d="M256.5 350v40" class="s"/><path d="M270 350v40" class="s"/><path d="M283.5 350v40" class="s"/><path d="M297 350v40" class="s"/><path d="M310.5 350v40" class="s"/><path d="M324 350v40" class="s"/><path d="M337.5 350v40" class="s"/><path d="M351 350v40" class="s"/><path d="M364.5 350v40" class="s"/></g></g></svg>{{if eq .LoginLayout "split"}}
+<div class="login-say">
+  <h2>{{.T.Get "Every site, inbox and database in one place."}}</h2>
+  <p>{{.T.Get "Each service runs in its own container, with its own CPU, memory and versions you pick."}}</p>
+  <ul>
+    <li><i class="ri-global-line" aria-hidden="true"></i>{{.T.Get "Websites, WordPress and Node.js, Python or PHP apps"}}</li>
+    <li><i class="ri-mail-line" aria-hidden="true"></i>{{.T.Get "Email accounts, DNS zones and SSL"}}</li>
+    <li><i class="ri-archive-line" aria-hidden="true"></i>{{.T.Get "Backups you can restore file by file"}}</li>
+  </ul>
+</div>{{end}}</div>
+<script src="{{static "js/graphite-login.js"}}"></script>
+  </body>
+
+  <!-- Custom code in footer -->
+    {{customFooter}}
+
+    <!-- The Jinja original guards this with {% if url_for(...) %}, which is
+         always truthy (url_for() always returns a URL string regardless of
+         whether the file exists) - so the tag is unconditional there too,
+         not gated on whether custom.js actually has content. -->
+    <script src="{{static "js/custom.js"}}"></script>
+
+  <!-- END templates/user/_login.html -->
+</html>
+{{end}}

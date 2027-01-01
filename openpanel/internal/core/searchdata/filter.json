@@ -24,6 +24,12 @@
     "name": "Email Aliases"
   },
   {
+    "description": "Send mail of one address to another.",
+    "link": "/emails/aliases/new",
+    "module": "email_aliases",
+    "name": "Create an alias"
+  },
+  {
     "description": "Import email accounts from a CSV file.",
     "link": "/emails/import",
     "module": "email_import",
@@ -128,6 +134,12 @@
     "name": "WordPress Manager"
   },
   {
+    "description": "Install WordPress on one of your domains.",
+    "link": "/wordpress/install",
+    "module": "wordpress",
+    "name": "Install WordPress"
+  },
+  {
     "description": "Add a repository to deploy a website from Git.",
     "link": "/git",
     "module": "git",
@@ -174,6 +186,12 @@
     "link": "/ftp",
     "module": "ftp",
     "name": "FTP Accounts"
+  },
+  {
+    "description": "Create an FTP account for one folder.",
+    "link": "/ftp/new",
+    "module": "ftp",
+    "name": "New FTP account"
   },
   {
     "description": "When backups run, what they include, how long they are kept and who hears about it.",
@@ -402,6 +420,12 @@
     "name": "CronJobs"
   },
   {
+    "description": "Run a command or open a URL on a schedule.",
+    "link": "/cronjobs/new",
+    "module": "crons",
+    "name": "Create cron job"
+  },
+  {
     "description": "Block single addresses or whole ranges from reaching any of your websites.",
     "link": "/security/ip-blocker",
     "module": "ip_blocker",
@@ -412,12 +436,6 @@
     "link": "/server/bot-control",
     "module": "bot_control",
     "name": "AI & Bot Control"
-  },
-  {
-    "description": "Manage system services.",
-    "link": "/services/",
-    "module": "services",
-    "name": "Services"
   },
   {
     "description": "Pick a domain to view and edit its DNS records - as a table, or as a raw zone file.",
@@ -592,6 +610,18 @@
     "link": "/malware-scanner",
     "module": "malware_scan",
     "name": "ClamAV Malware Scanner"
+  },
+  {
+    "description": "Results of the earlier malware scans.",
+    "link": "/malware-scanner/logs",
+    "module": "malware_scan",
+    "name": "Malware scan logs"
+  },
+  {
+    "description": "Infected files moved away by the scanner, restore or delete them.",
+    "link": "/malware-scanner/quarantine",
+    "module": "malware_scan",
+    "name": "Malware quarantine"
   },
   {
     "description": "Malware ImunifyAV found in your files, and the scans of your account.",
@@ -844,6 +874,12 @@
     "link": "/php/snuffleupagus",
     "module": "php_snuffleupagus",
     "name": "Snuffleupagus"
+  },
+  {
+    "description": "phpinfo() of a PHP version: every setting and extension, with search.",
+    "link": "/php/info",
+    "module": "php",
+    "name": "PHP info"
   },
   {
     "description": "Set up PHP for a domain step by step.",

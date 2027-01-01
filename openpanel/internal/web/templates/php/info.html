@@ -1,38 +1,75 @@
-{{define "layout"}}
-<!DOCTYPE html>
-<html lang="en" class="op-ink">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{.Title}}</title>
-    <script>if(localStorage.getItem('color-theme')==='dark'||(!('color-theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}</script>
-    <link rel="stylesheet" href="{{static "vendor/remixicon/remixicon.css"}}">
-    <link rel="stylesheet" href="{{static "dist/output.css"}}">
-</head>
-
-<body class="bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-50">
-<main class="phpinfo mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-
-    <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Title}}</h1>
-
-    <dl class="meta mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-500">
-        {{if .Service}}<div class="flex gap-1.5"><dt>{{.T.Get "Service"}}</dt><dd class="font-medium text-gray-900 dark:text-gray-50">{{.Service}}</dd></div>{{end}}
-        {{if .Version}}<div class="flex gap-1.5"><dt>{{.T.Get "Version"}}</dt><dd class="font-medium text-gray-900 tabular-nums dark:text-gray-50">{{.Version}}</dd></div>{{end}}
-    </dl>
-
-    {{if .FileContent}}
-        <h2 class="mt-6 font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "PHP configuration"}} <span class="font-mono text-xs font-normal text-gray-500">php -i</span></h2>
-        <div class="container-box mt-3 overflow-x-auto rounded-md border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-            <pre class="mono font-mono text-xs whitespace-pre-wrap text-gray-900 dark:text-gray-50">{{.FileContent}}</pre>
+{{define "content"}}
+<!-- START templates/php/info.html -->
+<style>#phpinfo [data-info]{scroll-margin-top:5rem}#phpinfo [data-info] th{padding-inline-start:0}@media(max-width:639px){#phpinfo table,#phpinfo tbody,#phpinfo tr,#phpinfo th,#phpinfo td{display:block;width:auto}#phpinfo tr[hidden]{display:none}#phpinfo [data-info] th{border:0;padding-bottom:0}#phpinfo [data-info] td{padding-inline:0}}</style>
+<section aria-label="{{.Title}}" id="phpinfo">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-4 dark:border-gray-800">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Title}}</h1>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Every setting and extension of this PHP version, the same as phpinfo()."}}</p>
         </div>
-    {{else}}
-        <div class="error mt-6 flex gap-3 rounded-md bg-red-50 p-4 text-sm text-red-900 dark:bg-red-950/70 dark:text-red-500">
-            <i class="ri-error-warning-line shrink-0 text-xl leading-5" aria-hidden="true"></i>
-            <p>{{.T.Get "No PHP information available."}}</p>
+        {{if not .Version}}{{template "php_version_select" (dict "T" .T "Versions" .VersionPicks "Suffix" "/info" "Button" (.T.Get "Open") "Icon" "ri-information-line")}}{{end}}
+    </div>
+{{if .Sections}}
+    <div class="flex flex-wrap items-center gap-2 px-4 pb-4 sm:px-6 lg:px-8">
+        <div class="relative w-full sm:w-64">
+            <input type="search" id="info-search" autocomplete="off" aria-label="{{.T.Get "Search"}}" placeholder="{{.T.Get "Search"}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 pl-8">
+            <div class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-gray-400 dark:text-gray-600"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" aria-hidden="true" class="remixicon size-[1.125rem] shrink-0"><path d="M18.031 16.6168L22.3137 20.8995L20.8995 22.3137L16.6168 18.031C15.0769 19.263 13.124 20 11 20C6.032 20 2 15.968 2 11C2 6.032 6.032 2 11 2C15.968 2 20 6.032 20 11C20 13.124 19.263 15.0769 18.031 16.6168ZM16.0247 15.8748C17.2475 14.6146 18 12.8956 18 11C18 7.1325 14.8675 4 11 4C7.1325 4 4 7.1325 4 11C4 14.8675 7.1325 18 11 18C12.8956 18 14.6146 17.2475 15.8748 16.0247L16.0247 15.8748Z"></path></svg></div>
         </div>
+        <label class="relative">
+            <span class="sr-only">{{.T.Get "Extension"}}</span>
+            <select id="info-jump" class="block cursor-pointer rounded-md border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm text-gray-900 shadow-xs dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50">
+                <option value="">{{.T.Get "Go to an extension"}}</option>
+                {{range $i, $s := .Sections}}<option value="info-{{$i}}">{{.Name}}</option>{{end}}
+            </select>
+        </label>
+    </div>
+    <p id="info-none" hidden class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "No settings match your search."}}</p>
+    {{range $i, $s := .Sections}}
+    <section id="info-{{$i}}" data-info="{{.Name}}" class="px-4 pb-8 sm:px-6 lg:px-8">
+        <h2 class="pb-2 text-sm font-semibold text-gray-900 dark:text-gray-50">{{.Name}}</h2>
+        {{if .Rows}}
+        <table class="w-full table-fixed border-t border-gray-200 text-sm dark:border-gray-800">
+            <tbody>
+            {{range .Rows}}
+                <tr class="align-top hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                    <th scope="row" class="w-1/3 border-b border-gray-200 py-2 pr-4 text-left font-medium break-words text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.Key}}</th>
+                    <td class="border-b border-gray-200 py-2 font-mono text-xs leading-5 break-words text-gray-600 dark:border-gray-800 dark:text-gray-400">{{.Value}}{{if .Changed}} <span class="block font-sans text-gray-500">{{$.T.Get "In php.ini:"}} <span class="font-mono">{{.Master}}</span></span>{{end}}</td>
+                </tr>
+            {{end}}
+            </tbody>
+        </table>
+        {{end}}
+        {{range .Notes}}<p class="mt-2 max-w-3xl text-xs text-gray-500">{{.}}</p>{{end}}
+    </section>
     {{end}}
-
-</main>
-</body>
-</html>
+    <script>
+    (() => {
+        const search = document.getElementById('info-search'), jump = document.getElementById('info-jump'), none = document.getElementById('info-none');
+        const all = [...document.querySelectorAll('[data-info]')].map(el => ({ el, name: el.dataset.info.toLowerCase(), rows: [...el.querySelectorAll('tr')].map(tr => [tr, tr.textContent.toLowerCase()]) }));
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            let any = false;
+            all.forEach(s => {
+                const whole = s.name.includes(q);
+                let hit = whole;
+                s.rows.forEach(([tr, text]) => { tr.hidden = !whole && !text.includes(q); hit ||= !tr.hidden; });
+                s.el.hidden = !hit;
+                any ||= hit;
+            });
+            none.hidden = any;
+        });
+        jump.addEventListener('change', () => {
+            if (search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+            document.getElementById(jump.value)?.scrollIntoView({ block: 'start' });
+            jump.value = '';
+        });
+    })();
+    </script>
+{{else if not .Version}}
+    {{template "php_version_picker" (dict "T" .T "Versions" .VersionPicks "Suffix" "/info" "Button" "phpinfo()" "Icon" "ri-information-line" "NoSelect" true)}}
+{{else}}
+    <p class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "No PHP information available."}}</p>
+{{end}}
+</section>
+<!-- END templates/php/info.html -->
 {{end}}

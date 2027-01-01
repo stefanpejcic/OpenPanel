@@ -88,6 +88,11 @@ type VersionInfo struct {
 	IsNextVersion   bool   `json:"isNextVersion"`
 	ReleaseDate     string `json:"releaseDate"`
 	EOLDate         string `json:"eolDate"`
+
+	ActiveSupportEndDate string `json:"activeSupportEndDate"`
+
+	// Patched is set per account, php.net ended support but the account's image gets fixes from us
+	Patched bool `json:"-"`
 }
 
 // released is false for versions the API lists ahead of their release, like the next minor
@@ -102,7 +107,7 @@ func (v VersionInfo) released(now time.Time) bool {
 func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 	if info, err := tenantfs.Stat(phpAPIVersionsFile); err == nil {
 		if time.Since(info.ModTime()) < phpAPIVersionsTTL {
-			// files saved before 2.1.4 have no dates
+			// files saved before 2.2.0 have no dates
 			if data, ok := readVersionsAPICache(); ok && hasEOLDates(data) {
 				return data
 			}
@@ -130,6 +135,13 @@ func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 	}
 
 	return versionsData
+}
+
+// SupportEnded is the day php.net stopped supporting version, false while it's supported or when that's not known
+func SupportEnded(version string) (time.Time, bool) {
+	data, _ := readVersionsAPICache()
+	t, err := time.Parse("2006-01-02", data[version].EOLDate)
+	return t, err == nil && t.Before(time.Now())
 }
 
 // parseVersionsAPI reads the API answer into a map by version

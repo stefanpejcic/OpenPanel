@@ -41,6 +41,7 @@ function phpPickVersion(select) {
                     <span class="flex gap-0.5" aria-hidden="true">
                         {{if eq .Level "good"}}<span class="h-3.5 w-1 rounded-sm bg-emerald-500"></span><span class="h-3.5 w-1 rounded-sm bg-emerald-500"></span><span class="h-3.5 w-1 rounded-sm bg-emerald-500"></span>
                         {{else if eq .Level "secure"}}<span class="h-3.5 w-1 rounded-sm bg-yellow-500"></span><span class="h-3.5 w-1 rounded-sm bg-yellow-500"></span><span class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></span>
+                        {{else if eq .Level "patched"}}<span class="h-3.5 w-1 rounded-sm bg-yellow-500"></span><span class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></span><span class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></span>
                         {{else}}<span class="h-3.5 w-1 rounded-sm bg-red-500"></span><span class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></span><span class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></span>{{end}}
                     </span>
                     PHP {{.Version}}

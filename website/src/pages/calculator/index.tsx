@@ -123,7 +123,7 @@ const ENTERPRISE_ADDONS: Record<string, AddonCost> = {
         label: "FTP",
         description: "FTP/SFTP access for hosted accounts.",
     },
-    // 2.1.4: 992 MB RAM and one core while it scans, stopped otherwise; still counted, the server needs room for it during a scan
+    // 2.2.0: 992 MB RAM and one core while it scans, stopped otherwise; still counted, the server needs room for it during a scan
     clamav: {
         cpu: 1,
         ramGb: 1,

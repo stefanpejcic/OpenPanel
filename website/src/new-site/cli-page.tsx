@@ -161,7 +161,7 @@ const EXAMPLES: Example[] = [
         title: "Check for updates",
         text: "Answers in JSON, so a monitoring script or a cron job can read it.",
         cmd: "opencli update --check",
-        out: [{ text: '{"status": "Update available", "installed_version": "2.1.3", "latest_version": "2.1.4"}' }],
+        out: [{ text: '{"status": "Update available", "installed_version": "2.1.3", "latest_version": "2.2.0"}' }],
         docs: "/docs/opencli/update/",
     },
     {

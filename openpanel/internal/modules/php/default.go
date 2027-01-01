@@ -106,7 +106,7 @@ func handleDefaultPHPVersion(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	phpDefaultVersion, service := computeDefaultPHPVersionAndService(ctx, userContext, webServer, isLitespeed)
 
 	if outputJSON {
-		versionsAPI := fetchPHPVersionsAPI(ctx)
+		versionsAPI := accountVersions(ctx, userContext)
 		versionStatus := make(map[string]map[string]any, len(installedVersions))
 		for _, v := range installedVersions {
 			level, label := classifyPHPVersionLevel(v, versionsAPI)

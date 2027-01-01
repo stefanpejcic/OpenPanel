@@ -138,12 +138,12 @@ harden_sysctl
 
 # accounts from before 2.0.36 kept the older memory settings: MariaDB without jemalloc, Elasticsearch and OpenSearch with a fixed 512 MB heap,
 # the cron container without a memory target, and Varnish in compose files with a different indentation, which 2.0.36 skipped
-# only lines still at an old default are changed, in the accounts and in the template for new ones, nothing is restarted, previous copies go to /root/openpanel-2.1.4-accounts
+# only lines still at an old default are changed, in the accounts and in the template for new ones, nothing is restarted, previous copies go to /root/openpanel-2.2.0-accounts
 python3 - <<'PY' || echo "The memory settings of MariaDB, Varnish, Elasticsearch, OpenSearch and cron in the accounts could not be updated."
 import copy, glob, os, stat
 import yaml
 
-BACKUP = os.environ.get("ACCOUNTS_BACKUP", "/root/openpanel-2.1.4-accounts")
+BACKUP = os.environ.get("ACCOUNTS_BACKUP", "/root/openpanel-2.2.0-accounts")
 ROOT = os.environ.get("ACCOUNTS_ROOT", "")
 # a name without a path is found on amd64 and arm64, where the folders differ
 JEMALLOC = "libjemalloc.so.2"
@@ -373,14 +373,14 @@ if count or tpl:
 PY
 
 # the ports of MySQL, MariaDB and PostgreSQL are open only while remote access to them is on
-# no database is restarted, an account gets it the next time its database container is created again, previous copies go to /root/openpanel-2.1.4-dbport
+# no database is restarted, an account gets it the next time its database container is created again, previous copies go to /root/openpanel-2.2.0-dbport
 move_db_ports() {
     python3 - <<'PY'
 import copy, glob, os, re, stat
 import yaml
 
 ROOT = os.environ.get("ACCOUNTS_ROOT", "")
-BACKUP = os.environ.get("DBPORT_BACKUP", "/root/openpanel-2.1.4-dbport")
+BACKUP = os.environ.get("DBPORT_BACKUP", "/root/openpanel-2.2.0-dbport")
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 SERVICES = {"mysql": "MYSQL", "mariadb": "MYSQL", "postgres": "POSTGRES"}
 
@@ -585,3 +585,99 @@ skip_setup() {
     [ -e "$SETUP_SKIP" ] || { mkdir -p "$(dirname "$SETUP_SKIP")" && : > "$SETUP_SKIP"; }
 }
 skip_setup
+
+# Golub 0.5.0 and Gavran 0.3.0 have the design of the panel, servers that use them get the new version, nothing else is switched
+MAIL_COMPOSE="${MAIL_COMPOSE:-/usr/local/mail/openmail/compose.yml}"
+ROOT_COMPOSE="${ROOT_COMPOSE:-/root/docker-compose.yml}"
+ROOT_ENV="${ROOT_ENV:-/root/.env}"
+GOLUB_NEW="${GOLUB_NEW:-0.5.0}"
+GAVRAN_NEW="${GAVRAN_NEW:-0.3.0}"
+
+# true for a plain version below the second one, a word like stable or a version the admin raised stays
+older() {
+    [[ "$1" =~ ^[0-9]+(\.[0-9]+)*$ ]] && [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | head -n1)" = "$1" ]
+}
+
+# true when the container runs and is not on its second start already
+stays_up() {
+    sleep "${STAYS_UP_WAIT:-5}"
+    [ "$(podman inspect --type container "$1" --format '{{.State.Running}} {{.RestartCount}}' </dev/null 2>/dev/null)" = "true 0" ]
+}
+
+# starts one service and leaves the rest alone: podman-compose 1.3 (Debian) ignores --no-deps and recreates what the service depends on
+# after any change in the file, without the hash of the running containers it sees no change
+up_only() {
+    local podman rc
+    podman=$(mktemp -p "${WRAP_DIR:-/root}" .podman-XXXXXX) || return 1
+    printf '#!/bin/sh\n[ "$1" = ps ] && case "$*" in *config-hash*) exit 0;; esac\nexec podman "$@"\n' > "$podman"
+    chmod 700 "$podman"
+    (cd "$1" && podman-compose --podman-path "$podman" up -d --no-deps "$2" </dev/null >/dev/null 2>&1)
+    rc=$?
+    rm -f "$podman"
+    return $rc
+}
+
+update_golub() {
+    local image="ghcr.io/stefanpejcic/golub" old tmp dir
+    dir=$(dirname "$MAIL_COMPOSE")
+    old=$(grep -oE "^[[:space:]]+image:[[:space:]]*[\"']?$image:[0-9.]+" "$MAIL_COMPOSE" 2>/dev/null | head -n1 | sed 's/.*://')
+    older "$old" "$GOLUB_NEW" || return 0
+    local runs=""
+    podman inspect --type container openadmin_golub --format '{{.State.Running}}' </dev/null 2>/dev/null | grep -qx true && runs=1
+    # downloaded first, webmail is away only while the container changes
+    if [ -n "$runs" ] && ! podman pull -q "$image:$GOLUB_NEW" </dev/null >/dev/null 2>&1; then
+        echo "Golub $GOLUB_NEW could not be downloaded, webmail stays on $old. Run later: opencli email-webmail client golub"
+        return 0
+    fi
+    tmp=$(mktemp) || return 0
+    # written into the same file, its owner and mode stay
+    if sed -E "s#^([[:space:]]+image:[[:space:]]*[\"']?$image:)${old//./\\.}([\"'[:space:]]|\$)#\1$GOLUB_NEW\2#" "$MAIL_COMPOSE" > "$tmp" && [ -s "$tmp" ]; then
+        cat "$tmp" > "$MAIL_COMPOSE"
+        if [ -n "$runs" ]; then
+            podman rm -f -t 10 openadmin_golub </dev/null >/dev/null 2>&1
+            if up_only "$dir" golub && stays_up openadmin_golub; then
+                echo "Webmail: Golub updated from $old to $GOLUB_NEW"
+            else
+                sed -E "s#^([[:space:]]+image:[[:space:]]*[\"']?$image:)${GOLUB_NEW//./\\.}([\"'[:space:]]|\$)#\1$old\2#" "$MAIL_COMPOSE" > "$tmp" && [ -s "$tmp" ] && cat "$tmp" > "$MAIL_COMPOSE"
+                podman rm -f openadmin_golub </dev/null >/dev/null 2>&1
+                up_only "$dir" golub
+                echo "Golub $GOLUB_NEW did not start, webmail is back on $old"
+            fi
+        fi
+    fi
+    rm -f "$tmp"
+}
+update_golub
+
+update_gavran() {
+    local image="ghcr.io/stefanpejcic/gavran" ver tmp now new
+    grep -qF "$image:\${GAVRAN_VERSION" "$ROOT_COMPOSE" 2>/dev/null || return 0
+    ver=$(grep -E '^GAVRAN_VERSION=' "$ROOT_ENV" 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d "\"' \r")
+    if older "$ver" "$GAVRAN_NEW"; then
+        tmp=$(mktemp) || return 0
+        sed -E "s/^(GAVRAN_VERSION=[\"']?)${ver//./\\.}/\1$GAVRAN_NEW/" "$ROOT_ENV" > "$tmp" && [ -s "$tmp" ] && cat "$tmp" > "$ROOT_ENV"
+        rm -f "$tmp"
+        ver="$GAVRAN_NEW"
+    fi
+    # only where it's in use, turning the module on downloads it too and makes the secrets
+    grep -q '^GAVRAN_EMBED_SECRET=' "${GAVRAN_SECRETS:-/etc/openpanel/gavran/gavran.env}" 2>/dev/null || return 0
+    grep -E '^enabled_modules=' "$PANEL_CONFIG" 2>/dev/null | cut -d= -f2- | tr -d "\"' \r" | tr ',' '\n' | grep -qx gavran || return 0
+    now=$(podman inspect --type container gavran --format '{{.Image}}' </dev/null 2>/dev/null) || return 0
+    podman pull -q "$image:${ver:-stable}" </dev/null >/dev/null 2>&1 || { echo "The new Gavran could not be downloaded, the one that runs stays."; return 0; }
+    new=$(podman image inspect "$image:${ver:-stable}" --format '{{.Id}}' </dev/null 2>/dev/null)
+    [ -n "$new" ] && [ "$now" != "$new" ] || return 0
+    podman rm -f -t 10 gavran </dev/null >/dev/null 2>&1
+    if up_only "$(dirname "$ROOT_COMPOSE")" gavran && stays_up gavran; then
+        echo "Gavran updated to $(podman image inspect "$new" --format '{{index .Labels "org.opencontainers.image.version"}}' </dev/null 2>/dev/null | grep . || echo "$GAVRAN_NEW")"
+    else
+        echo "The new Gavran did not start, check: podman logs gavran"
+    fi
+}
+update_gavran
+
+# OpenAdmin turns this into one notification about Graphite, Golub and Gavran and renames the file, so it never asks twice
+NEW_LOOK_OFFER="${NEW_LOOK_OFFER:-/etc/openpanel/openadmin/config/new_look.offer}"
+offer_new_look() {
+    [ -e "$NEW_LOOK_OFFER" ] || [ -e "${NEW_LOOK_OFFER}ed" ] || { mkdir -p "$(dirname "$NEW_LOOK_OFFER")" && : > "$NEW_LOOK_OFFER"; }
+}
+offer_new_look

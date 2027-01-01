@@ -500,7 +500,7 @@ func handlePHPMergeSuggestions(a *appctx.App, w http.ResponseWriter, r *http.Req
 
 // phpMergeFacts is the part that needs no container, enough for the page to know if it's worth asking
 func phpMergeFacts(ctx context.Context, a *appctx.App, userContext string, list []appctx.Domain) mergeFacts {
-	api := fetchPHPVersionsAPI(ctx)
+	api := accountVersions(ctx, userContext)
 	rows, _, _ := buildPHPDomainRows(userContext, list, api)
 	return mergeFacts{Rows: rows, Default: webserver.GetEnvFileValue(userContext, "DEFAULT_PHP_VERSION"), Installed: FetchPHPVersions(ctx, a, userContext), API: api}
 }

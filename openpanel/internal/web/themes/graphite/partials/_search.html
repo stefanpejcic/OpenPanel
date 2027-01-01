@@ -1,0 +1,223 @@
+{{define "search"}}<!-- START templates/partials/_search.html -->
+<div data-sidebar="group-content" class="w-full text-sm" x-data="searchComponent()" id="searchGroup" @op-search.window="openSearch" @keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key.toLowerCase() === 'k' && !$event.target.closest('.cm-editor, .CodeMirror, .ace_editor, .xterm')) { $event.preventDefault(); openSearch() }" @click.outside="closeSearch">
+    <form action="./" method="get" autocomplete="off" novalidate="">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+        <div class="relative flex items-center justify-end">
+
+            <button type="button" id="openSearchBtn" @click="openSearch" class="op-find" aria-label="{{.T.Get "Open search"}}"><i class="ri-search-line" aria-hidden="true"></i><span>{{.T.Get "Search"}}</span><kbd>Ctrl K</kbd></button>
+
+            <!-- search field -->
+            <div x-cloak
+                x-show="isOpen" class="op-pal" role="dialog" aria-modal="true" aria-label="{{.T.Get "Search"}}" @click.self="closeSearch">
+                <div class="op-pal-box">
+                <input type="search" x-model="searchText" x-ref="searchInput" @input="fetchResults" @keydown.escape="closeSearch" @keydown.arrow-down.prevent="moveActive(1)" @keydown.arrow-up.prevent="moveActive(-1)" @keydown.enter.prevent="selectActive" placeholder="{{.T.Get "Search"}}" id="searchInput" class="op-pal-in">
+
+                <i class="ri-search-line op-pal-ic" aria-hidden="true"></i>
+
+
+                <button type="button" @click="closeSearch" class="op-pal-x" aria-label="{{.T.Get "Close search"}}">Esc</button>
+
+                <!-- Search results -->
+                <div class="op-pal-home" x-show="!searchText">
+                    {{if .UserAllowed.domains}}<a href="/domains/new"><i class="ri-global-line" aria-hidden="true"></i>{{.T.Get "New domain"}}</a>{{end}}
+                    {{if .UserAllowed.autoinstaller}}<a href="/auto-installer"><i class="ri-window-line" aria-hidden="true"></i>{{.T.Get "New website"}}</a>{{end}}
+                    {{if .UserAllowed.mysql}}<a href="/mysql/new"><i class="ri-database-2-line" aria-hidden="true"></i>{{.T.Get "New database"}}</a>{{end}}
+                    {{if .UserAllowed.filemanager}}<a href="/files"><i class="ri-folder-line" aria-hidden="true"></i>{{.T.Get "File manager"}}</a>{{end}}
+                    {{if .UserAllowed.backups}}<a href="/backups"><i class="ri-archive-line" aria-hidden="true"></i>{{.T.Get "Backups"}}</a>{{end}}
+                    {{if .UserAllowed.account}}<a href="/account"><i class="ri-user-line" aria-hidden="true"></i>{{.T.Get "Account"}}</a>{{end}}
+                </div>
+                <ul class="op-pal-list" aria-labelledby="searchInput" id="filteredDropdown" x-show="dropdownItems.length">
+                    <template x-for="(item, index) in dropdownItems" :key="item.id">
+                        <li :class="{'is-at': activeIndex === index}" x-html="item.html"></li>
+                    </template>
+                </ul>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function searchComponent() {
+    // entity search is Enterprise only and limited to modules this user has
+    const isEnterprise = {{if .IsEnterprise}}true{{else}}false{{end}};
+    const entityTypes = [];
+    {{if .IsEnterprise}}
+        {{if .UserAllowed.mysql}}
+        entityTypes.push({ type: 'mysql_databases', icon: 'ri-database-2-line', label: "{{.T.Get "MySQL Database"}}" });
+        entityTypes.push({ type: 'mysql_users', icon: 'ri-user-line', label: "{{.T.Get "MySQL User"}}" });
+        {{end}}
+        {{if .UserAllowed.postgresql}}
+        entityTypes.push({ type: 'postgresql_databases', icon: 'ri-database-2-line', label: "{{.T.Get "PostgreSQL Database"}}" });
+        entityTypes.push({ type: 'postgresql_users', icon: 'ri-user-line', label: "{{.T.Get "PostgreSQL User"}}" });
+        {{end}}
+        {{if .UserAllowed.mongodb}}
+        entityTypes.push({ type: 'mongodb_databases', icon: 'ri-database-2-line', label: "{{.T.Get "MongoDB Database"}}" });
+        entityTypes.push({ type: 'mongodb_users', icon: 'ri-user-line', label: "{{.T.Get "MongoDB User"}}" });
+        {{end}}
+        {{if .UserAllowed.domains}}
+        entityTypes.push({ type: 'domains', icon: 'ri-global-line', label: "{{.T.Get "Domain"}}" });
+        {{end}}
+        {{if .UserAllowed.emails}}
+        entityTypes.push({ type: 'emails', icon: 'ri-mail-line', label: "{{.T.Get "Email Account"}}" });
+        {{end}}
+        {{if .UserAllowed.ftp}}
+        entityTypes.push({ type: 'ftp', icon: 'ri-folder-shared-line', label: "{{.T.Get "FTP Account"}}" });
+        {{end}}
+        {{if .UserAllowed.docker}}
+        entityTypes.push({ type: 'containers', icon: 'ri-stack-line', label: "{{.T.Get "Container"}}" });
+        {{end}}
+        {{if .UserAllowed.services}}
+        entityTypes.push({ type: 'services', icon: 'ri-stack-line', label: "{{.T.Get "Service"}}" });
+        {{end}}
+        {{if .UserAllowed.crons}}
+        entityTypes.push({ type: 'crons', icon: 'ri-calendar-line', label: "{{.T.Get "Cron Job"}}" });
+        {{end}}
+    {{end}}
+
+    return {
+        searchText: '',
+        dropdownItems: [],
+        moduleItems: [],
+        entityItems: [],
+        activeIndex: -1,
+        debounceTimer: null,
+        searchRequestId: 0,
+        isOpen: false,
+        openSearch() {
+            this.isOpen = true;
+            this.$nextTick(() => {
+                this.$refs.searchInput.focus();
+            });
+        },
+        closeSearch() {
+            this.isOpen = false;
+            this.searchText = '';
+            this.dropdownItems = [];
+            this.activeIndex = -1;
+        },
+        moveActive(step) {
+            if (!this.dropdownItems.length) return;
+            const max = this.dropdownItems.length - 1;
+            this.activeIndex = Math.min(max, Math.max(0, this.activeIndex + step));
+        },
+        selectActive() {
+            const item = this.dropdownItems[this.activeIndex] || this.dropdownItems[0];
+            if (item && item.link) {
+                window.location.href = item.link;
+            }
+        },
+        fetchResults() {
+            clearTimeout(this.debounceTimer);
+
+            const searchLower = this.searchText.toLowerCase();
+            if (!searchLower) {
+                this.dropdownItems = [];
+                this.activeIndex = -1;
+                return;
+            }
+
+            this.debounceTimer = setTimeout(() => this.performSearch(searchLower), 250);
+        },
+        // render each search type as it resolves instead of Promise.all, entity lookups can be slow, features/pages are local and always on top
+        renderDropdown() {
+            this.dropdownItems = [...this.moduleItems, ...this.entityItems];
+        },
+        performSearch(searchLower) {
+            const requestId = ++this.searchRequestId;
+            // names come from the account (cron comments, database names) and item.html goes through x-html
+            const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            this.moduleItems = [];
+            this.entityItems = [];
+            this.activeIndex = -1;
+            this.dropdownItems = [];
+
+            // MODULES / PAGES — always shown first, on top of any entity results
+            fetch('/json/search/features').then(r => r.json()).then(features => {
+                if (requestId !== this.searchRequestId) return;
+                // accents don't matter, and pages with the word in their name come first
+                const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const q = fold(searchLower), byName = [], byRest = [];
+                features.forEach(item => {
+                    const named = fold(item.name).includes(q);
+                    if (!named && !fold(item.keywords + ' ' + item.description).includes(q)) return;
+                    (named ? byName : byRest).push({
+                        id: item.link,
+                        link: item.link,
+                        html: `<h3 class="m-0">
+                                    <a class="dropdown-item flex w-full" href="${esc(item.link)}">
+                                        ${esc(item.name)}<br>
+                                        <p class="dropdown-item-description" style="display:contents; font-size: 0.7em; margin-bottom: 0px;">
+                                            ${esc(item.description)}
+                                        </p>
+                                    </a>
+                                </h3>`
+                    });
+                });
+                this.moduleItems = [...byName, ...byRest];
+                this.renderDropdown();
+            }).catch(() => {});
+
+            // WEBSITES — appended to the entity section as soon as it resolves
+            if (isEnterprise) {
+                fetch('/json/search/websites').then(r => r.ok ? r.json() : []).then(websites => {
+                    if (requestId !== this.searchRequestId) return;
+                    const items = [];
+                    websites.forEach(item => {
+                        const name = item[0] || '';
+                        if (name.toLowerCase().includes(searchLower)) {
+                            const link = '/website?domain=' + name;
+                            items.push({
+                                id: name,
+                                link: link,
+                                html: `<h3 class="m-0">
+                                        <a class="flex items-center dropdown-item" href="${esc(link)}">
+                                        <i class="ri-global-line" aria-hidden="true"></i>
+                                            &nbsp;${esc(name)}
+                                        </a>
+                                    </h3>`
+                            });
+                        }
+                    });
+                    if (!items.length) return;
+                    this.entityItems = [...this.entityItems, ...items];
+                    this.renderDropdown();
+                }).catch(() => {});
+            }
+
+            // enterprise entities, each fetched on its own and merged in as it lands so a slow one doesn't block the rest
+            entityTypes.forEach(et => {
+                fetch('/json/search/' + et.type)
+                    .then(r => r.ok ? r.json() : [])
+                    .then(list => {
+                        if (requestId !== this.searchRequestId) return;
+                        const items = [];
+                        (list || []).forEach(entity => {
+                            const name = entity.name || '';
+                            if (name.toLowerCase().includes(searchLower)) {
+                                items.push({
+                                    id: et.type + ':' + name,
+                                    link: entity.link,
+                                    html: `<h3 class="m-0">
+                                            <a class="dropdown-item flex w-full" href="${esc(entity.link)}">
+                                                <i class="${et.icon}"></i>&nbsp;${esc(name)}<br>
+                                                <p class="dropdown-item-description" style="display:contents; font-size: 0.7em; margin-bottom: 0px; opacity: 0.6;">
+                                                    ${et.label}
+                                                </p>
+                                            </a>
+                                        </h3>`
+                                });
+                            }
+                        });
+                        if (!items.length) return;
+                        this.entityItems = [...this.entityItems, ...items];
+                        this.renderDropdown();
+                    })
+                    .catch(() => {});
+            });
+        }
+    }
+}
+</script>
+<!-- END templates/partials/_search.html -->
+{{end}}

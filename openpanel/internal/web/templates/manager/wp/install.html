@@ -719,10 +719,12 @@ document.getElementById("installForm").addEventListener("submit", function(event
 <script type="module">
     function generateRandomStrongPassword(length) {
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+";
+        // wp-cli would read a leading - as an option
+        const firstCharset = charset.replace("-", "");
         let result = "";
         for (let i = 0; i < length; i++) {
-            const randomIndex = randomInt(charset.length);
-            result += charset.charAt(randomIndex);
+            const chars = i === 0 ? firstCharset : charset;
+            result += chars.charAt(randomInt(chars.length));
         }
         return result;
     }

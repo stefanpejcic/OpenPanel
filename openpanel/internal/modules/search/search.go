@@ -194,8 +194,18 @@ func featurePages(t i18n.Translator, userAllowed map[string]bool) []map[string]s
 			delete(route, "prefix")
 		}
 		filtered = append(filtered, route)
-		if len(filtered) >= 150 {
-			break
+	}
+	// every page of the plugins the user has
+	for _, p := range web.Plugins() {
+		if !userAllowed[p.Name] {
+			continue
+		}
+		for _, pg := range p.Pages {
+			name := p.MenuLabel
+			if pg.Label != p.MenuLabel {
+				name += ": " + pg.Label
+			}
+			filtered = append(filtered, map[string]string{"name": name, "link": p.URL(pg.Slug), "module": p.Name, "description": p.Description, "keywords": p.Title})
 		}
 	}
 	return filtered

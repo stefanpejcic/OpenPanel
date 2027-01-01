@@ -78,11 +78,11 @@ jobs:
             artifacts/openpanel-amd64
             artifacts/openpanel-arm64
 
-  # keeps github.com/stefanpejcic/bootstrap-openpanel-theme equal to this release's built-in templates
-  bootstrap-theme:
+  # keeps github.com/stefanpejcic/graphite-openpanel-theme equal to this release
+  graphite-theme:
     needs: release
     if: ${{ !inputs.beta }}
-    uses: ./.github/workflows/sync-bootstrap-theme.yml
+    uses: ./.github/workflows/sync-graphite-theme.yml
     with:
       version: ${{ inputs.version }}
     secrets: inherit

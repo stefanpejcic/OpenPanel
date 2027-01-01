@@ -95,6 +95,7 @@ func (b *builder) checkVulnerabilities() {
 			continue
 		}
 		vulnerable++
+		b.fact(Fact{Kind: "vuln", Name: site.Name, N: len(names), Text: joinAnd(uniqSorted(append(append(append([]string{}, core...), plugins...), themes...)))})
 		detail, action := vulnDetail(core, plugins, themes, unfixed)
 		b.attention(Item{
 			Title:  fmt.Sprintf("%s has %s", site.Name, plural(len(names), "known security hole", "known security holes")),
@@ -186,6 +187,7 @@ func (b *builder) checkMalware() {
 		return
 	}
 	if last.Infected > 0 && !started.Before(b.from) && started.Before(b.to) {
+		b.fact(Fact{Kind: "malware", N: last.Infected, At: started})
 		b.attention(Item{
 			Title:  "Malware was found on your account",
 			Detail: fmt.Sprintf("The scan found %s and locked them away in quarantine, so they can't run.", plural(last.Infected, "infected file", "infected files")),
@@ -293,12 +295,19 @@ func certNotAfter(domain string) (time.Time, bool) {
 	return time.Time{}, false
 }
 
+// sslAbandoned says a certificate expired so long ago that the domain isn't used here any more, moved away or expired itself
+func sslAbandoned(notAfter, now time.Time) bool { return now.Sub(notAfter) > 30*24*time.Hour }
+
 // checkSSL warns about certificates that should have renewed by now, renewal starts 30 days before expiry
 func (b *builder) checkSSL() {
-	checked, problems := 0, 0
+	checked, problems, abandoned := 0, 0, 0
 	for _, d := range b.domains {
 		notAfter, ok := certNotAfter(d.DomainURL)
 		if !ok {
+			continue
+		}
+		if sslAbandoned(notAfter, time.Now()) {
+			abandoned++
 			continue
 		}
 		checked++
@@ -307,6 +316,7 @@ func (b *builder) checkSSL() {
 			continue
 		}
 		problems++
+		b.fact(Fact{Kind: "ssl", Name: d.DomainURL, N: days, At: notAfter})
 		it := Item{Detail: "Certificates renew by themselves, so something is blocking the renewal. Usually the domain no longer points to this server."}
 		if days < 0 {
 			it.Title = "The security certificate for " + d.DomainURL + " has expired"
@@ -322,7 +332,8 @@ func (b *builder) checkSSL() {
 		}
 		b.attention(it)
 	}
-	if checked > 0 && problems == 0 {
+	if checked > 0 && problems == 0 && abandoned == 0 {
+		b.fact(Fact{Kind: "ssl_ok"})
 		b.good("All your security certificates are valid.")
 	}
 }
@@ -396,6 +407,7 @@ func (b *builder) checkCrons(ctx context.Context) {
 			it.Detail = "Last error: " + j.lastError + "."
 		}
 		if j.failed == j.runs && j.runs > 1 {
+			b.fact(Fact{Kind: "cron", Name: name, N: j.failed})
 			it.Title = fmt.Sprintf("Your scheduled task \"%s\" failed every time it ran (%d times)", name, j.runs)
 			b.attention(it)
 		} else {
@@ -449,6 +461,7 @@ func (b *builder) checkServices(ctx context.Context) {
 		}
 	}
 	for _, name := range topKeys(oom, len(oom)) {
+		b.fact(Fact{Kind: "oom", Name: name, N: oom[name]})
 		it := Item{Title: fmt.Sprintf("%s ran out of memory and had to be restarted (%s)", name, plural(oom[name], "time", "times")),
 			Detail: "Your websites may have been slow or down for a moment while it restarted."}
 		if b.can("docker") {
@@ -569,6 +582,7 @@ func (b *builder) checkDisk(ctx context.Context) {
 			pct := int(used * 100 / limit)
 			b.s.Usage = append(b.s.Usage, UsageBar{Title: "Disk space", Used: humanBytes(used), Total: humanBytes(limit), Percent: pct, Limit: 85})
 			if pct >= 85 {
+				b.fact(Fact{Kind: "disk", N: pct, Text: humanBytes(used), Total: humanBytes(limit)})
 				it := Item{Title: fmt.Sprintf("Your disk is %d%% full", pct), Detail: fmt.Sprintf("You're using %s of %s.", humanBytes(used), humanBytes(limit))}
 				trash := int64(0)
 				if b.can("trash") {
@@ -595,6 +609,7 @@ func (b *builder) checkDisk(ctx context.Context) {
 			pct := int(u.InodesUsed * 100 / u.InodesHard)
 			b.s.Usage = append(b.s.Usage, UsageBar{Title: "Files and folders (inodes)", Used: num(int(u.InodesUsed)), Total: num(int(u.InodesHard)) + " files", Percent: pct, Limit: 85})
 			if pct >= 85 {
+				b.fact(Fact{Kind: "inodes", N: pct, Text: num(int(u.InodesUsed)), Total: num(int(u.InodesHard))})
 				it := Item{Title: fmt.Sprintf("You're close to your file limit (%d%%)", pct),
 					Detail: fmt.Sprintf("You have %s of the %s files your plan allows. Cache and session folders often hold most of them.", num(int(u.InodesUsed)), num(int(u.InodesHard)))}
 				if b.can("inodes") {
@@ -652,9 +667,11 @@ func (b *builder) checkBackups() {
 	}
 	age := int(b.to.Sub(newest).Hours() / 24)
 	if age > 7 {
+		b.fact(Fact{Kind: "backup", N: age, At: newest})
 		b.look(Item{Title: fmt.Sprintf("Your newest backup is %d days old", age), Detail: "Anything you changed since then isn't backed up.", Action: "Check your backups", Link: "/backups"})
 		return
 	}
+	b.fact(Fact{Kind: "backup_ok", At: newest})
 	b.good("Your account was backed up on " + newest.Format("2 January") + ".")
 }
 
@@ -709,6 +726,7 @@ func (b *builder) checkMailboxes(ctx context.Context) {
 			continue
 		}
 		full++
+		b.fact(Fact{Kind: "mailbox", Name: address, N: int(used * 100 / limit)})
 		b.look(Item{
 			Title:  fmt.Sprintf("The mailbox %s is almost full (%d%%)", address, used*100/limit),
 			Detail: "Once it's full, new emails bounce back to the sender.",

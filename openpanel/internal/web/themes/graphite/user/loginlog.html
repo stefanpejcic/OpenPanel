@@ -1,0 +1,70 @@
+{{define "alpine_plugins"}}{{end}}
+
+{{define "content"}}
+<!-- START templates/user/loginlog.html -->
+<script>
+function loginPlaces() {
+    const all = [{{range .LastLoginData}}{ ip: {{toJSON .IP}}, cc: {{toJSON .CountryCode}}, at: {{toJSON .LoginTime}} },{{end}}];
+    let names = null;
+    try { names = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }); } catch (e) {}
+    const country = cc => { try { return /^[A-Z]{2}$/i.test(cc) && names ? names.of(cc.toUpperCase()) : ''; } catch (e) { return ''; } };
+    const places = [];
+    all.forEach(l => {
+        let p = places.find(x => x.ip === l.ip);
+        if (!p) places.push(p = { ip: l.ip, cc: l.cc, country: country(l.cc), times: [] });
+        p.times.push(l.at);
+    });
+    return {
+        q: '', open: '', copied: '', total: all.length, places,
+        get shown() { const q = this.q.toLowerCase().trim(); return this.places.filter(p => !q || (p.ip + ' ' + p.cc + ' ' + p.country).toLowerCase().includes(q)); },
+        get countries() { return new Set(this.places.map(p => p.cc).filter(Boolean)).size; },
+        day(t) { return String(t).slice(0, 10); },
+        clock(t) { return String(t).slice(11, 16); },
+        copy(ip) {
+            const t = document.createElement('textarea');
+            t.value = ip; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+            this.copied = ip; setTimeout(() => { if (this.copied === ip) this.copied = ''; }, 2000);
+        },
+    };
+}
+</script>
+<section aria-label="{{.T.Get "Login Log"}}" x-data="loginPlaces()">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Login history"}}</h1>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Overview of successful logins on your account."}}</p>
+        </div>
+    </div>
+
+    <div class="lh">
+        <div class="lh-sum" x-show="total">
+            <dl>
+                <div><dt>{{.T.Get "Logins"}}</dt><dd x-text="total"></dd></div>
+                <div><dt>{{.T.Get "IP addresses"}}</dt><dd x-text="places.length"></dd></div>
+                <div><dt>{{.T.Get "Countries"}}</dt><dd x-text="countries"></dd></div>
+            </dl>
+            <p>{{.T.Get "Don't recognize one of them? Change your password and log out the other sessions."}} <span><a href="/account">{{.T.Get "Change password"}}</a> {{if index .UserAllowed "twofa"}}<a href="/account/2fa">{{.T.Get "Two-factor auth"}}</a>{{end}}</span></p>
+        </div>
+        <div class="relative w-full sm:w-64 lh-find" x-show="places.length > 4">
+            <input x-model="q" type="search" aria-label="{{.T.Get "Search"}}" placeholder="{{.T.Get "Search"}}" class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:bg-gray-950 dark:text-gray-50">
+        </div>
+        <ul id="login-log-table" class="lh-list">
+            <template x-for="(p, i) in shown" :key="p.ip">
+                <li :class="open === p.ip && 'is-open'">
+                    <div class="lh-row">
+                        <img :src="'/static/flags/' + (p.cc || '').toLowerCase() + '.png'" alt="" @error="$el.style.visibility = 'hidden'">
+                        <div class="lh-who"><b dir="ltr" x-text="p.ip"></b><button type="button" class="lh-copy" @click="copy(p.ip)" :aria-label="{{toJSON (.T.Get "Click to copy IP")}}" :title="{{toJSON (.T.Get "Click to copy IP")}}"><i :class="copied === p.ip ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i></button><em x-show="p.times[0] === places[0].times[0]">{{.T.Get "Latest"}}</em><span x-text="p.country || p.cc"></span></div>
+                        <div class="lh-when"><b x-text="day(p.times[0])"></b><span x-text="clock(p.times[0])"></span></div>
+                        <button type="button" class="lh-more" x-show="p.times.length > 1" @click="open = open === p.ip ? '' : p.ip" :aria-expanded="(open === p.ip).toString()"><span x-text="p.times.length + ' ' + {{toJSON (.T.Get "logins")}}"></span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+                        <span class="lh-more is-one" x-show="p.times.length === 1">1 {{.T.Get "login"}}</span>
+                        {{if index .UserAllowed "activity"}}<a :href="'/account/activity?search=' + encodeURIComponent(p.ip)" class="lh-link">{{.T.Get "View activity log"}}</a>{{end}}
+                    </div>
+                    <div class="lh-times" x-show="open === p.ip" x-cloak><template x-for="(t, n) in p.times" :key="n"><span><b x-text="day(t)"></b> <span x-text="clock(t)"></span></span></template></div>
+                </li>
+            </template>
+        </ul>
+        <p class="lh-none" x-show="!shown.length" x-cloak>{{.T.Get "No logins found."}}</p>
+    </div>
+</section>
+<!-- END templates/user/loginlog.html -->
+{{end}}

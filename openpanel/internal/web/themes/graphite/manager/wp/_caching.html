@@ -1,0 +1,168 @@
+{{define "wp_caching"}}
+<!-- START templates/manager/wp/_caching.html -->
+<script>
+function wpCaching() {
+    const domain = {{toJSON .CurrentDomain}};
+    const t = {
+        failed: {{toJSON (.T.Get "Request failed.")}},
+        justNow: {{toJSON (.T.Get "just now")}},
+        minAgo: {{toJSON (.T.Get "min ago")}},
+        hAgo: {{toJSON (.T.Get "h ago")}},
+        dAgo: {{toJSON (.T.Get "d ago")}},
+        measuring: {{toJSON (.T.Get "Measuring response time, this takes a few seconds..")}},
+        purged: {{toJSON (.T.Get "Purging caches..")}},
+    };
+    return {
+        loaded: false,
+        loading: false,
+        clock: null,
+        s: {
+            varnish: { allowed: true, service_running: false, enabled: false, ttl: 3600, hit_ratio: 0, objects: 0 },
+            redis: { allowed: true, service_running: false, enabled: false, hit_ratio: 0, used_memory: 0, memory_limit: 0, site_keys: 0 },
+            opcache: { available: true, global_enabled: true, enabled: false, hit_rate: 0, used_memory: 0, total_memory: 0, cached_scripts: 0, php_version: '', error: '' },
+        },
+        m: null,
+        busy: { varnish: false, ttl: false, redis: false, opcache: false, purge: false, measure: false },
+        ttl: 3600,
+        now: Date.now(),
+
+        load() {
+            if (this.loading) return;
+            this.startClock();
+            this.loading = true;
+            fetch('/website/cache?domain=' + encodeURIComponent(domain), { headers: { 'X-CSRF-Token': csrf_token } })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.error) { showToast(d.error, 'error'); return; }
+                    this.apply(d);
+                    this.loaded = true;
+                })
+                .catch(e => showToast(String(e), 'error'))
+                .finally(() => { this.loading = false; });
+        },
+
+        startClock() {
+            if (this.clock) return;
+            this.clock = setInterval(() => { this.now = Date.now(); }, 30000);
+        },
+
+        apply(d) {
+            this.s = d;
+            this.ttl = d.varnish.ttl;
+            if (d.measurement) this.m = d.measurement;
+        },
+
+        post(action, params, key) {
+            this.busy[key] = true;
+            const body = new URLSearchParams(Object.assign({ domain: domain, csrf_token: csrf_token }, params));
+            return fetch('/website/cache/' + action, { method: 'POST', headers: { 'X-CSRF-Token': csrf_token }, body: body })
+                .then(r => r.json().then(d => ({ ok: r.ok, d: d })))
+                .then(({ ok, d }) => {
+                    if (!ok || d.error) { showToast(d.error || t.failed, 'error'); return null; }
+                    if (d.status) this.apply(d.status);
+                    if (d.message) showToast(d.message, 'success');
+                    return d;
+                })
+                .catch(e => { showToast(String(e), 'error'); return null; })
+                .finally(() => { this.busy[key] = false; });
+        },
+
+        toggleVarnish() {
+            this.post('varnish', { state: this.s.varnish.enabled ? 'off' : 'on' }, 'varnish');
+        },
+        setTTL() { this.post('varnish-ttl', { ttl: this.ttl }, 'ttl'); },
+        toggleRedis() { this.post('redis', { state: this.s.redis.enabled ? 'off' : 'on' }, 'redis'); },
+        toggleOpcache() { this.post('opcache', { state: this.s.opcache.enabled ? 'off' : 'on' }, 'opcache'); },
+        purge() { this.post('purge', {}, 'purge').then(d => { if (d) this.load(); }); },
+        measure() {
+            showToast(t.measuring, 'info');
+            this.post('measure', {}, 'measure').then(d => { if (d && d.measurement) this.m = d.measurement; });
+        },
+
+        pct(v) { return Math.round((v || 0) * 100) + '%'; },
+        num(v) { return Math.round(v || 0).toLocaleString(); },
+        get varnishHas() { return this.loaded && this.s.varnish.service_running && (this.s.varnish.hits + this.s.varnish.misses) > 0; },
+        get redisHas() { return this.loaded && this.s.redis.service_running && (this.s.redis.hits + this.s.redis.misses) > 0; },
+        get spark() {
+            const h = (this.m && this.m.history) || [];
+            if (!h.length) return { cached: '', direct: '', points: [] };
+            const max = Math.max(...h.map(p => p.direct_ms), 1);
+            const step = h.length > 1 ? 100 / (h.length - 1) : 0;
+            const x = i => h.length > 1 ? i * step : 50;
+            const y = v => 31 - (v / max) * 28;
+            const line = key => h.map((p, i) => x(i).toFixed(1) + ',' + y(p[key]).toFixed(1)).join(' ');
+            return {
+                cached: line('cached_ms'),
+                direct: line('direct_ms'),
+                points: h.map((p, i) => ({ x: x(i), w: h.length > 1 ? step : 100, label: new Date(p.measured_at * 1000).toLocaleString() + ': ' + this.ms(p.cached_ms) + ' / ' + this.ms(p.direct_ms) + ' ms' })),
+            };
+        },
+        mb(bytes) { return ((bytes || 0) / 1048576).toFixed(1) + ' MB'; },
+        ratio(used, total) { return total > 0 ? Math.min(100, used / total * 100) : 0; },
+        ms(v) { return v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10); },
+        get speedup() { return this.m && this.m.cached_ms > 0 ? this.m.direct_ms / this.m.cached_ms : 0; },
+        get cachedBar() { return this.m && this.m.direct_ms > 0 ? Math.max(2, Math.min(100, this.m.cached_ms / this.m.direct_ms * 100)) : 0; },
+        get lastMeasured() {
+            if (!this.m) return '-';
+            const sec = Math.max(0, Math.floor(this.now / 1000 - this.m.measured_at));
+            if (sec < 60) return t.justNow;
+            if (sec < 3600) return Math.floor(sec / 60) + ' ' + t.minAgo;
+            if (sec < 86400) return Math.floor(sec / 3600) + ' ' + t.hAgo;
+            return Math.floor(sec / 86400) + ' ' + t.dAgo;
+        },
+    };
+}
+</script>
+
+<div x-data="wpCaching()" x-effect="if (activeTab === 'caching' && !loaded) load()" class="wc">
+
+    <section class="wc-speed" aria-labelledby="wc-speed-title">
+        <div class="wc-say">
+            <h2 id="wc-speed-title"><span x-show="!m">{{.T.Get "How fast does your home page open?"}}</span><span x-show="m" x-cloak x-text="m ? (m.via_varnish && speedup >= 1.1 ? (speedup >= 10 ? Math.round(speedup) : speedup.toFixed(1)) + '× ' + {{toJSON (.T.Get "faster with cache")}} : ms(m.cached_ms) + ' ms ' + {{toJSON (.T.Get "to open the home page")}}) : ''"></span></h2>
+            <p x-show="!m">{{.T.Get "Not measured yet. Run a test to compare your site with and without any caching."}}</p>
+            <p x-show="m && !m.via_varnish" x-cloak>{{.T.Get "Page cache is off for this site, the first bar is your site through the webserver with OPcache and Redis. Turn on the page cache to serve ready-made HTML."}}</p>
+            <p x-show="m && m.via_varnish && m.direct_ms > m.cached_ms" x-cloak x-text="m ? {{toJSON (.T.Get "saves")}} + ' ' + ms(m.direct_ms - m.cached_ms) + ' ms ' + {{toJSON (.T.Get "per visit")}} : ''"></p>
+            <p x-show="m && (m.cached_code !== 200 || m.direct_code !== 200)" x-cloak class="wc-warn" x-text="{{toJSON (.T.Get "Home page answered with HTTP")}} + ' ' + (m ? (m.cached_code !== 200 ? m.cached_code : m.direct_code) : '') + ', ' + {{toJSON (.T.Get "numbers may not reflect a normal page load.")}}"></p>
+            <div class="wc-do">
+                <button type="button" class="wc-btn" @click="measure()" :disabled="busy.measure"><span x-text="busy.measure ? {{toJSON (.T.Get "Measuring..")}} : (m ? {{toJSON (.T.Get "Measure again")}} : {{toJSON (.T.Get "Measure now")}})"></span></button>
+                <small x-show="m" x-cloak :title="m ? new Date(m.measured_at * 1000).toLocaleString() : ''" x-text="lastMeasured"></small>
+            </div>
+        </div>
+        <div class="wc-race" :class="{ 'is-run': busy.measure, 'is-empty': !m }" aria-live="polite">
+            <div><span x-text="m && !m.via_varnish ? {{toJSON (.T.Get "Current setup (OPcache + Redis)")}} : {{toJSON (.T.Get "With cache")}}"></span><b x-text="m ? ms(m.cached_ms) + ' ms' : ''"></b><i><i class="is-good" :style="'width:' + (m ? cachedBar : 18) + '%'"></i></i></div>
+            <div><span title="{{.T.Get "Rendered in a separate PHP process with OPcache off and Redis disabled, visitors are not affected."}}">{{.T.Get "No cache at all"}}</span><b x-text="m ? ms(m.direct_ms) + ' ms' : ''"></b><i><i :style="'width:' + (m ? 100 : 74) + '%'"></i></i></div>
+            <div class="wc-hist" x-show="spark.points.length > 1" x-cloak>
+                <svg viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="{{.T.Get "Response time of the last measurements"}}"><polyline :points="spark.direct"/><polyline class="is-good" :points="spark.cached"/></svg>
+                <span><template x-for="(pt, i) in spark.points" :key="i"><u :title="pt.label"></u></template></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="wc-head">
+        <div><h2>{{.T.Get "Cache levels"}}</h2><p>{{.T.Get "A visit goes through them from left to right, the first one with the answer sends it."}}</p></div>
+        <button type="button" class="wc-btn is-quiet" @click="purge()" :disabled="!loaded || busy.purge"><span x-text="busy.purge ? {{toJSON (.T.Get "Purging caches..")}} : {{toJSON (.T.Get "Purge all")}}"></span></button>
+    </div>
+    <ol class="wc-cards">
+        <li class="wc-card" :class="{ 'is-on': s.varnish.enabled, 'is-busy': busy.varnish }">
+            <div class="wc-top"><span class="wc-ring" :style="'--v:' + (varnishHas ? Math.round(s.varnish.hit_ratio * 100) : 0)"><b x-text="varnishHas ? Math.round(s.varnish.hit_ratio * 100) + '%' : '–'"></b></span><input type="checkbox" role="switch" aria-label="{{.T.Get "Page cache on"}}" :checked="s.varnish.enabled" @change="$el.checked = s.varnish.enabled; toggleVarnish()" :disabled="!loaded || busy.varnish || !s.varnish.allowed"></div>
+            <h3>{{.T.Get "Page cache"}} <span>Varnish</span></h3>
+            <p>{{.T.Get "Varnish serves ready-made pages without touching PHP. Admin area, logged-in users, cart and checkout always stay dynamic."}}</p>
+            <div class="wc-facts"><span x-show="s.varnish.allowed" title="{{.T.Get "Recent page requests to this site."}}" x-text="!loaded ? '...' : !s.varnish.service_running ? {{toJSON (.T.Get "Varnish is not running")}} : varnishHas ? num(s.varnish.hits) + ' ' + {{toJSON (.T.Get "from cache")}} + ' · ' + num(s.varnish.hits + s.varnish.misses) + ' ' + {{toJSON (.T.Get "requests")}} : {{toJSON (.T.Get "No recent visits")}}"></span></div><p class="wc-warn" x-show="loaded && !s.varnish.allowed" x-cloak>{{.T.Get "Varnish is not included in your plan."}}</p>
+            <label x-show="s.varnish.allowed" class="wc-ttl">{{.T.Get "Lifetime"}} <select x-model.number="ttl" @change="setTTL()" :disabled="!loaded || busy.ttl"><option value="60">{{.T.Get "1 minute"}}</option><option value="300">{{.T.Get "5 minutes"}}</option><option value="900">{{.T.Get "15 minutes"}}</option><option value="1800">{{.T.Get "30 minutes"}}</option><option value="3600">{{.T.Get "1 hour"}}</option><option value="21600">{{.T.Get "6 hours"}}</option><option value="86400">{{.T.Get "1 day"}}</option></select></label>
+        </li>
+        <li class="wc-card" :class="{ 'is-on': s.opcache.enabled, 'is-busy': busy.opcache }">
+            <div class="wc-top"><span class="wc-ring" :style="'--v:' + (loaded && s.opcache.available ? Math.round(s.opcache.hit_rate * 100) : 0)"><b x-text="loaded && s.opcache.available ? Math.round(s.opcache.hit_rate * 100) + '%' : '–'"></b></span><input type="checkbox" role="switch" aria-label="{{.T.Get "OPcache on"}}" :checked="s.opcache.enabled" @change="$el.checked = s.opcache.enabled; toggleOpcache()" :disabled="!loaded || busy.opcache || !s.opcache.available || !s.opcache.global_enabled"></div>
+            <h3>OPcache <span><span x-text="'PHP' + (s.opcache.php_version ? ' ' + s.opcache.php_version : '')"></span></span></h3>
+            <p>{{.T.Get "WordPress and plugin code stays in memory already compiled, so PHP doesn't recompile it on every visit."}}</p>
+            <div class="wc-facts"><span x-show="s.opcache.available" :title="s.opcache.cached_scripts + ' ' + {{toJSON (.T.Get "scripts cached. Numbers cover all your sites on this PHP version.")}}" x-text="!loaded ? '...' : mb(s.opcache.used_memory) + ' ' + {{toJSON (.T.Get "of")}} + ' ' + mb(s.opcache.total_memory)"></span></div><p class="wc-warn" x-show="s.opcache.error" x-cloak x-text="s.opcache.error"></p><p class="wc-warn" x-show="loaded && s.opcache.available && !s.opcache.global_enabled" x-cloak>{{.T.Get "OPcache is turned off in the PHP settings for this PHP version."}}{{if .UserAllowed.php_ini}} <a href="/php">{{.T.Get "PHP settings"}}</a>{{end}}</p>
+        </li>
+        <li class="wc-card" :class="{ 'is-on': s.redis.enabled, 'is-busy': busy.redis }">
+            <div class="wc-top"><span class="wc-ring" :style="'--v:' + (redisHas ? Math.round(s.redis.hit_ratio * 100) : 0)"><b x-text="redisHas ? Math.round(s.redis.hit_ratio * 100) + '%' : '–'"></b></span><input type="checkbox" role="switch" aria-label="{{.T.Get "Object cache on"}}" :checked="s.redis.enabled" @change="$el.checked = s.redis.enabled; toggleRedis()" :disabled="!loaded || busy.redis || !s.redis.allowed"></div>
+            <h3>{{.T.Get "Object cache"}} <span>Redis</span></h3>
+            <p>{{.T.Get "Repeated database queries are answered from your private Redis instead of MySQL. Turning it on installs and configures the free Redis Object Cache plugin."}}</p>
+            <div class="wc-facts"><span x-show="s.redis.allowed" :title="num(s.redis.site_keys) + ' ' + {{toJSON (.T.Get "keys for this site. Redis memory for all your sites:")}} + ' ' + mb(s.redis.used_memory) + (s.redis.memory_limit ? ' / ' + mb(s.redis.memory_limit) : '')" x-text="!loaded ? '...' : !s.redis.service_running ? {{toJSON (.T.Get "Redis is not running")}} : mb(s.redis.site_bytes) + ' ' + {{toJSON (.T.Get "for this site")}}"></span></div><p class="wc-warn" x-show="loaded && !s.redis.allowed" x-cloak>{{.T.Get "Redis is not included in your plan."}}</p><p class="wc-warn" x-show="loaded && s.redis.allowed && s.redis.enabled && !s.redis.service_running" x-cloak>{{.T.Get "Redis service is stopped, the site falls back to the database."}}</p>
+        </li>
+    </ol>
+</div>
+<!-- END templates/manager/wp/_caching.html -->
+{{end}}

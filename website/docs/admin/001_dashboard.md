@@ -46,7 +46,7 @@ The dashboard flags problems it finds above or inside the related widget:
 
 - **Usage stats are not being collected**: the resource usage chart has no data from the last few minutes, so what it shows is old. Check that the cron service is running and the `opencli sentinel` schedule on [Scheduled actions](/docs/admin/advanced/crons/).
 - **Long running tasks**: a task that has been running for over 20 hours is most likely stuck. Check it on the [Tasks](/docs/admin/advanced/tasks/) page, a hung task can block the next run of its cron.
-- **Servers with problems**: on a multi-server master, servers that are offline, have a service down or have disk or RAM over 90%. Paused servers are left out.
+- **Servers with problems**: on a multi-server master, servers that are offline, have a service down or have disk or RAM at 80% or more. Paused servers are left out.
 - **OS support ending**: the System information widget warns when the server's OS stops getting security updates soon, or already has. On a standalone server with few accounts it also points to the [migration guide](/docs/admin/advanced/migrate/), since everything can be moved to a server with a current OS.
 - **OpenPanel update**: versions older than 2.0.22 are asked to update, since 2.0.22 brings a lot of security fixes.
 - **Many package updates**: a large number of available package updates means the server hasn't been upgraded in a long time. Back up the server first, then run the upgrade from the [Terminal](/docs/admin/advanced/terminal/).
@@ -101,7 +101,7 @@ Point at one to open a card with the details. On a phone, tap it. The card stays
 * **RAM** – Used and available memory, and swap
 * **Disk** – Used and free space, and the other partitions
 
-A percent turns yellow from 70% and red at 100%, the load yellow above the number of CPU cores and red at twice as many. From 90%, or when the load is above the number of CPU cores, the card says why.
+A percent turns yellow from 80% and red from 95%, the load yellow above the number of CPU cores and red at twice as many. From 80%, or when the load is above the number of CPU cores, the card says why.
 
 ![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse.png#gh-light-mode-only)
 ![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse_dark.png#gh-dark-mode-only)
@@ -144,7 +144,7 @@ The **System information** widget displays information about your server:
 
 ## Resource usage
 
-The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours, or the last hour on a new server that has less than a day of data. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 70% and red from 90%. The button in the title of the widget changes the chart style: **Area**, **Bars** or **Lines**, with CPU and RAM on one chart. The style is saved on your admin account. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
+The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours, or the last hour on a new server that has less than a day of data. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 80% and red from 95%. The button in the title of the widget changes the chart style: **Area**, **Bars** or **Lines**, with CPU and RAM on one chart. The style is saved on your admin account. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
 
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage.png#gh-light-mode-only)
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage_dark.png#gh-dark-mode-only)

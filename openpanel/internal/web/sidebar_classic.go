@@ -241,6 +241,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		links = add(links, "php_options", "/php/options", "PHP options", strings.HasPrefix(path, "/php") && strings.Contains(path, "/options"), "")
 		links = add(links, "php_extensions", "/php/extensions", "PHP extensions", strings.HasPrefix(path, "/php") && strings.Contains(path, "/extensions"), "")
 		links = add(links, "php_ini", "/php/php_ini_editor", "PHP INI editor", strings.HasPrefix(path, "/php") && strings.Contains(path, "/php_ini_editor"), "")
+		links = add(links, "php", "/php/info", "PHP info", strings.HasPrefix(path, "/php") && strings.HasSuffix(path, "/info"), "")
 		links = add(links, "php_snuffleupagus", "/php/snuffleupagus", "Snuffleupagus", strings.HasPrefix(path, "/php") && strings.Contains(path, "/snuffleupagus"), "")
 		open := strings.HasPrefix(path, "/php")
 		groups = append(groups, NavGroup{"PHP", phpIcon, "php-menu", links, open, open})

@@ -547,7 +547,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </svg>
                 <div class="absolute inset-0 flex items-center justify-center">
                     <div class="flex flex-col items-center">
-                        <span class="mt-1 font-medium tabular-nums text-gray-900 dark:text-gray-50" id="desktop-performance_score">??</span><span class="text-xs font-medium tabular-nums text-gray-500 dark:text-gray-500">{{.T.Get "Desktop"}}</span>
+                        <span class="mt-1 font-medium tabular-nums text-gray-900 dark:text-gray-50" id="desktop-performance_score">–</span><span class="text-xs font-medium tabular-nums text-gray-500 dark:text-gray-500">{{.T.Get "Desktop"}}</span>
                     </div>
                 </div>
             </div>
@@ -563,7 +563,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </svg>
                 <div class="absolute inset-0 flex items-center justify-center">
                     <div class="flex flex-col items-center">
-                        <span class="mt-1 font-medium tabular-nums text-gray-900 dark:text-gray-50" id="mobile-performance_score">??</span><span class="text-xs font-medium tabular-nums text-gray-500 dark:text-gray-500">{{.T.Get "Mobile"}}</span>
+                        <span class="mt-1 font-medium tabular-nums text-gray-900 dark:text-gray-50" id="mobile-performance_score">–</span><span class="text-xs font-medium tabular-nums text-gray-500 dark:text-gray-500">{{.T.Get "Mobile"}}</span>
                     </div>
                 </div>
             </div>
@@ -583,18 +583,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             <tbody>
                 <tr>
                     <td class="py-2 text-left"><span class="text-gray-500">{{.T.Get "First contentful paint:"}}</span></td>
-                    <td class="text-end"><b id="desktop-first_contentful_paint">??</b></td>
-                    <td class="text-end"><b id="mobile-first_contentful_paint">??</b></td>
+                    <td class="text-end"><b id="desktop-first_contentful_paint">–</b></td>
+                    <td class="text-end"><b id="mobile-first_contentful_paint">–</b></td>
                 </tr>
                 <tr>
                     <td class="py-2 text-left"><span class="text-gray-500">{{.T.Get "Speed index:"}}</span></td>
-                    <td class="text-end"><b id="desktop-speed_index">??</b></td>
-                    <td class="text-end"><b id="mobile-speed_index">??</b></td>
+                    <td class="text-end"><b id="desktop-speed_index">–</b></td>
+                    <td class="text-end"><b id="mobile-speed_index">–</b></td>
                 </tr>
                 <tr>
                     <td class="py-2 text-left"><span class="text-gray-500">{{.T.Get "Time to interactive:"}}</span></td>
-                    <td class="text-end"><b id="desktop-interactive">??</b></td>
-                    <td class="text-end"><b id="mobile-interactive">??</b></td>
+                    <td class="text-end"><b id="desktop-interactive">–</b></td>
+                    <td class="text-end"><b id="mobile-interactive">–</b></td>
                 </tr>
                 <tr>
                     <td colspan="3" class="py-2"><span class="text-xs text-gray-500">{{.T.Get "Measured at"}} <span class="text-xs tabular-nums text-gray-500 dark:text-gray-500" id="timestamp"></span></span></td>
@@ -676,10 +676,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             ['desktop', 'mobile'].forEach(type => {
                 const score = Math.round(data[`${type}_speed`].performance_score * 100);
+                // never measured
+                if (!Number.isFinite(score)) { updateCircleCompletion(`.${type}-mainColor`, 0); document.querySelectorAll(`.${type}-mainColor`).forEach(el => { el.style.opacity = 0; }); return; }
                 const colorClass = getClassForScore(score);
 
                 document.querySelector(`#${type}-performance_score`).textContent = score;
                 document.querySelectorAll(`.${type}-mainColor`).forEach(el => {
+                    el.style.opacity = '';
                     el.classList.remove('stroke-blue-500');
                     el.classList.add(colorClass);
                 });

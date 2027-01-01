@@ -51,7 +51,7 @@ func handleAccountTheme(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, redirectTo, http.StatusFound)
 }
 
-// handleThemeScreenshot serves a theme's screenshot.png for the onboarding picker, Default gets the built-in panel's picture
+// handleThemeScreenshot serves a theme's screenshot.png for the onboarding picker, Bootstrap gets the built-in panel's picture
 func handleThemeScreenshot(w http.ResponseWriter, r *http.Request) {
 	if !web.AllowUserTheme {
 		http.NotFound(w, r)
@@ -62,13 +62,7 @@ func handleThemeScreenshot(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, web.StaticURL("images/default-theme.png"), http.StatusFound)
 		return
 	}
-	p := web.ThemeScreenshot(folder)
-	if p == "" {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Cache-Control", "private, max-age=3600")
-	http.ServeFile(w, r, p)
+	web.ServeThemeScreenshot(w, r, folder)
 }
 
 // RegisterTheme wires the theme picker's POST route, every user has the dashboard feature so the picker works for all of them

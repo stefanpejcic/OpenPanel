@@ -21,8 +21,7 @@ func loadPage(files ...string) *web.Page {
 var defaultVersionPage = loadPage("php/default.html")
 var settingsPage = loadPage("php/settings.html")
 
-// infoPage has its own "layout", so it can't go through web.LoadPage with base.html
-var infoPage = web.MustLoadPage("php/info.html")
+var infoPage = loadPage("php/info.html")
 
 var iniEditorPage = loadPage("php/ini_editor.html")
 var optionsPage = loadPage("php/options.html", "partials/_db_tuning.html")
@@ -49,13 +48,18 @@ func (d DefaultVersionPageData) Current() *PHPVersionChoice {
 	return nil
 }
 
-// Supported and Unsupported are the versions to change to, the ones without security fixes are listed apart
-func (d DefaultVersionPageData) Supported() []PHPVersionChoice   { return d.others(false) }
-func (d DefaultVersionPageData) Unsupported() []PHPVersionChoice { return d.others(true) }
+// Supported, Patched and Unsupported are the versions to change to, the ones php.net no longer fixes are listed apart
+func (d DefaultVersionPageData) Supported() []PHPVersionChoice   { return d.others("") }
+func (d DefaultVersionPageData) Patched() []PHPVersionChoice     { return d.others("patched") }
+func (d DefaultVersionPageData) Unsupported() []PHPVersionChoice { return d.others("unsupported") }
 
-func (d DefaultVersionPageData) others(unsupported bool) (out []PHPVersionChoice) {
+func (d DefaultVersionPageData) others(level string) (out []PHPVersionChoice) {
 	for _, c := range d.Choices {
-		if !c.Current && (c.Level == "unsupported") == unsupported {
+		l := c.Level
+		if l != "patched" && l != "unsupported" {
+			l = ""
+		}
+		if !c.Current && l == level {
 			out = append(out, c)
 		}
 	}
@@ -67,7 +71,7 @@ type PHPVersionChoice struct {
 	Version     string
 	Description string
 	Current     bool
-	Level       string // good, secure or unsupported, for the badge colour
+	Level       string // good, secure, patched or unsupported, for the badge colour
 	Label       string
 	Until       string // month its security fixes end, like Dec 2029, empty once they ended
 }
@@ -88,6 +92,8 @@ func phpVersionDescription(info VersionInfo, known bool) string {
 	}
 	label := strings.ToLower(info.StatusLabel)
 	switch {
+	case info.Patched:
+		return "No longer supported by php.net, OpenPanel adds security fixes - plan an upgrade when you can."
 	// "Unsupported" contains "supported", so end of life has to be checked first
 	case info.IsEOLVersion || strings.Contains(label, "unsupported"):
 		return "No longer receives any patches - you should definitely plan an upgrade."
@@ -159,7 +165,7 @@ func renderDefaultPage(a *appctx.App, w http.ResponseWriter, r *http.Request, us
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	api := fetchPHPVersionsAPI(r.Context())
+	api := accountVersions(r.Context(), userContext)
 	data := DefaultVersionPageData{
 		LayoutData: layout, PHPDefaultVersion: phpDefaultVersion, Service: service, IsLitespeed: isLitespeed,
 		Choices: phpVersionChoices(installedVersions, phpDefaultVersion, isLitespeed, api),
@@ -244,6 +250,8 @@ type PHPInfoPageData struct {
 	Version           string
 	Service           string
 	FileContent       string
+	Sections          []InfoSection
+	VersionPicks      []PHPVersionPick // only when no version is picked yet
 	InstalledVersions []string
 }
 
@@ -253,7 +261,10 @@ func renderPHPInfoPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ve
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := PHPInfoPageData{LayoutData: layout, Version: version, Service: service, FileContent: fileContent, InstalledVersions: installedVersions}
+	data := PHPInfoPageData{LayoutData: layout, Version: version, Service: service, FileContent: fileContent, Sections: parsePHPInfo(fileContent), InstalledVersions: installedVersions}
+	if version == "" {
+		data.VersionPicks = versionPicks(requestVersions(a, r), installedVersions)
+	}
 	if err := infoPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - info template render error: %v", err)
 	}
@@ -292,7 +303,7 @@ func renderPHPIniEditorPage(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		FileContent: fileContent, InstalledVersions: installedVersions, Issues: issues,
 	}
 	if version == "" {
-		data.VersionPicks = versionPicks(r.Context(), installedVersions)
+		data.VersionPicks = versionPicks(requestVersions(a, r), installedVersions)
 	}
 	_, data.WebServer = envLabels(injectedData)
 	if userContext, _ := injectedData["context"].(string); userContext != "" && version != "" {
@@ -321,7 +332,7 @@ func renderPHPOptionsSelectPage(a *appctx.App, w http.ResponseWriter, r *http.Re
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := PHPOptionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(r.Context(), installedVersions)}
+	data := PHPOptionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(requestVersions(a, r), installedVersions)}
 	if err := optionsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - options select template render error: %v", err)
 	}
@@ -357,7 +368,7 @@ func renderPHPExtensionsSelectPage(a *appctx.App, w http.ResponseWriter, r *http
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := PHPExtensionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(r.Context(), installedVersions)}
+	data := PHPExtensionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(requestVersions(a, r), installedVersions)}
 	if err := extensionsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - extensions select template render error: %v", err)
 	}

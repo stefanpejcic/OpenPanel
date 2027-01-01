@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -531,6 +532,8 @@ type SSLPageData struct {
 	DomainName     string
 	CurrentSetting string
 	Keys           string
+	Files          []certFile
+	Cert           *certDetails
 	Domains        []appctx.Domain
 	Picks          []web.DomainPick
 	Certs          []SSLRow // landing page: every domain's certificate
@@ -591,6 +594,8 @@ func renderSSLPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domain
 		return
 	}
 	data := SSLPageData{LayoutData: layout, DomainName: domainName, CurrentSetting: currentSetting, Keys: keys, Domains: domainsList, Certs: certs}
+	files, leaf := splitCertFiles(strings.TrimSpace(keys))
+	data.Files, data.Cert = files, describeCert(leaf, time.Now(), func(s string) string { return web.Tr(a, r, s) })
 	if domainName == "" {
 		data.Picks = sslPicks(r.Context(), a, domainsList)
 	}

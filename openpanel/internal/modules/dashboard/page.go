@@ -94,6 +94,9 @@ type DashboardPageData struct {
 	LimitReached    bool
 	UpgradePlanName string
 	UpgradeURL      string
+
+	// Hero is only filled in for themes that draw it
+	Hero *Hero
 }
 
 // twofaStatusMessage builds the "2FA is <b>{status}</b> for your account." message, translating status through the same "enabled"/"disabled" catalog keys twofa_settings.html already uses

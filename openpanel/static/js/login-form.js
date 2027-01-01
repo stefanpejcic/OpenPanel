@@ -74,6 +74,8 @@
         input.addEventListener('blur', paint);
         if (focused || input.autofocus) input.focus();
         paint();
+        // typed or filled in before this script was there
+        if (input.value.replace(/\D/g, '').length === LEN) input.dispatchEvent(new Event('input'));
     });
 
     document.querySelectorAll('input[data-caps]').forEach(function (input) {

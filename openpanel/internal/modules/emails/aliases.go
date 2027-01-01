@@ -309,7 +309,7 @@ func handleAliasNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method != http.MethodPost {
-		if web.Theme(r) == web.ThemeClassic {
+		if !hasAliasSheet(r) {
 			domains, _ := a.AllDomainsForUser(ctx, userID)
 			renderAliasNewPage(a, w, r, domains)
 			return
@@ -323,7 +323,7 @@ func handleAliasNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	domain := strings.TrimSpace(r.Form.Get("domain"))
 	target := strings.TrimSpace(r.Form.Get("target"))
 	back := aliasSheetURL(domain, username)
-	if web.Theme(r) == web.ThemeClassic {
+	if !hasAliasSheet(r) {
 		back = "/emails/aliases/new"
 	}
 
@@ -390,6 +390,9 @@ func aliasProblem(username, domain, target string, existing []AliasEntry) string
 	}
 	return ""
 }
+
+// hasAliasSheet says if the theme's aliases page creates aliases in a sheet, the built-in page links to a form of its own
+func hasAliasSheet(r *http.Request) bool { return web.PageHas(r, "emails/aliases.html", "alias-new") }
 
 // aliasSheetURL is the aliases list with the create sheet open, prefilled after a rejected submit
 func aliasSheetURL(domain, username string) string {

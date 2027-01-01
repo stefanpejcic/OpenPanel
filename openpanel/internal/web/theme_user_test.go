@@ -18,7 +18,8 @@ func TestUserThemesLeavesOutTheStarter(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for current, want := range map[string]int{"default": 2, "saturn": 2, "bootstrap": 3} {
+	// Bootstrap and Graphite come with the panel
+	for current, want := range map[string]int{"default": 3, "saturn": 3, "bootstrap": 4} {
 		if got := UserThemes(current); len(got) != want {
 			t.Errorf("on %s: %v", current, got)
 		}

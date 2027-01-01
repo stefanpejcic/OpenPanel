@@ -17,7 +17,7 @@ OpenPanel has a single user role named **User** that can only manage their docke
   
   The Users page displays a table with user information and buttons to manage it.
 
-  Above the table, OpenAdmin warns about accounts that hit their plan limits: a red box lists accounts at 100% of a limit, since websites, email or databases on them can fail until the limit is raised, and an orange box lists accounts at 90% or more. Each name opens that user, and long lists are shortened to the first few accounts.
+  Above the table, OpenAdmin warns about accounts that hit their plan limits: a red box lists accounts at 100% of a limit, since websites, email or databases on them can fail until the limit is raised, and an orange box lists accounts at 80% or more. Each name opens that user, and long lists are shortened to the first few accounts.
   
   ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list.png#gh-light-mode-only)
   ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list_dark.png#gh-dark-mode-only)
@@ -208,7 +208,7 @@ To view detailed information about a user, and edit their settings, click on the
 Next to **Log in as user** at the top of the page is the account's private note. Only admins and resellers see it, never the user. Click the dashed field to write one, it's saved as soon as you leave the field. A saved note shows in yellow, hover it and click the pencil to change or clear it.
 
 
-The drawing at the top shows the account as it runs: its domains, web server, PHP versions, databases and other services, each as one block. Green is a running container, yellow one that is at 90% of its CPU, memory or process limit, and red one that stopped with an error, keeps restarting or fails its health check. Point at a block for the numbers, click it to open the service.
+The drawing at the top shows the account as it runs: its domains, web server, PHP versions, databases and other services, each as one block. Green is a running container, yellow one that is at 80% of its CPU, memory or process limit, and red one that stopped with an error, keeps restarting or fails its health check. Point at a block for the numbers, click it to open the service.
 
 ### Statistics
 

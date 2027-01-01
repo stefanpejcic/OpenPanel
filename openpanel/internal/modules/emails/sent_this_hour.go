@@ -61,6 +61,16 @@ func readHourlyUsage(ctx context.Context, username string) hourlyUsage {
 	return u
 }
 
+// HourLimitHit is when sending starts again for the fullest used up hourly limit, zero while there's room
+func HourLimitHit(ctx context.Context, username string) (limit int, resets time.Time) {
+	for _, c := range readHourlyUsage(ctx, username).Counters {
+		if at := time.Unix(c.ResetsAt, 0); c.Used >= c.Limit && at.After(time.Now()) && at.After(resets) {
+			limit, resets = c.Limit, at
+		}
+	}
+	return limit, resets
+}
+
 // sentCounters works out percents and minutes, rejected emails count too so used can be over the limit
 func sentCounters(in []hourlyCounter, now time.Time) []sentCounter {
 	out := []sentCounter{}

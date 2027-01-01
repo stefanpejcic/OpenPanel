@@ -1,0 +1,94 @@
+/* sign in, 2FA and password reset: the form on the left, the account lights up on the right while someone signs in */
+html{--ok:#34d399;--out:cubic-bezier(.2,.8,.2,1);--lpg:#f7f7f5;--ltx:#111;--lmut:#5c5c5c;--lfld:#fff;--lln:#d4d4d1;--lbtn:#111;--lbtx:#fff;color-scheme:light;background:var(--lpg)}
+html.dark{--lpg:#0b0b0b;--ltx:#fafafa;--lmut:#a3a3a3;--lfld:#161616;--lln:#2e2e2e;--lbtn:#fafafa;--lbtx:#0d0d0d;color-scheme:dark}
+html body{background:var(--lpg)!important;color:var(--ltx)}
+html:not(.dark) .theme-sun,html.dark .theme-moon{display:none}
+.login{box-sizing:border-box;width:42%;min-height:100svh;padding:2rem clamp(1.5rem,4vw,4rem)!important;background:var(--lpg)}
+.login-box{display:flex;flex:1;flex-direction:column;max-width:none}
+.login-head{margin:0;text-align:start}.login-head>div{justify-content:flex-start}
+.login-card{width:100%;max-width:23.5rem;margin:auto 0}
+.login-card>*,.login-card form>*{animation:none!important}
+html .login .login-card h1{margin:0;color:var(--ltx);font-size:clamp(2.5rem,4vw,3.5rem);line-height:1;font-weight:600;letter-spacing:-.05em;white-space:nowrap}
+.login-card h1 i{font-style:normal;color:var(--ok)}.login-card:has([data-login-alert]:not([role=status]),#passkey-login-error:not(.hidden)) h1 i{color:#f87171}
+.login-host{overflow:hidden;margin:.875rem 0 1rem;color:var(--lmut);font-size:.9375rem;text-overflow:ellipsis;white-space:nowrap}
+/* the place of the message is always there, so nothing below it moves */
+.login-msg{min-height:1.5rem;margin-bottom:1rem;font-size:.9375rem;line-height:1.5rem}
+.login-msg>*{margin:0!important;border-radius:0;border-inline-start:2px solid #f87171;padding:0 0 0 .75rem;background:none!important;color:var(--ltx)!important;font-size:inherit;line-height:inherit}
+.login-msg>[role=status]{border-color:var(--ok)}.login-msg svg{display:none}
+.login-flds{min-height:13.75rem}
+.login-flds .fld{position:relative;margin-bottom:1.125rem}
+.login-flds .fld>label,.login-flds .lbl{display:block;margin:0 0 .4rem;color:var(--ltx);font-size:.875rem;line-height:1.3125rem;font-weight:500}
+.login-flds .fld>div{margin:0}
+.login-flds input:is([type=text],[type=password]):not([data-otp],[readonly]){width:100%;height:3rem;padding:0 .875rem;border:1px solid var(--lln);border-radius:.625rem;background:var(--lfld);color:var(--ltx);font-size:.9375rem;box-shadow:none;outline:0}
+.login-flds input:is([type=text],[type=password]):not([data-otp],[readonly]):focus{border-color:var(--ltx);box-shadow:0 0 0 3px color-mix(in srgb,var(--ltx) 14%,transparent)}
+.login-flds .who{display:flex;align-items:center;gap:.75rem;height:3rem;padding:0 .75rem;border:1px solid var(--lln);border-radius:.625rem;background:var(--lfld)}
+.login-flds .who>span{display:grid;place-items:center;flex:none;width:1.875rem;height:1.875rem;border-radius:50%;background:var(--ltx);color:var(--lpg);font-size:.875rem;font-weight:600;text-transform:uppercase}
+.login-flds .who input{flex:1;min-width:0;border:0;outline:0;padding:0;background:none;color:var(--ltx);font-size:.9375rem;font-weight:600;text-overflow:ellipsis}
+.login-flds .who a{flex:none;color:var(--ltx);font-size:.875rem;text-decoration:underline;text-underline-offset:4px}
+.login-flds #caps-lock{position:absolute;inset-inline-end:0;top:0;margin:0;font-size:.8125rem;line-height:1.3125rem}
+.login-keep{display:flex;width:max-content;align-items:center;gap:.5rem}
+.login-flds [data-otp]+*,.login-flds div:has(>[data-otp])>div{gap:.5rem!important}
+.login-flds div:has(>[data-otp])>div>span{height:3.75rem!important;border-radius:.625rem!important;background:var(--lfld);font-size:1.5rem!important}
+.login-flds .hint{margin:1.125rem 0 0;color:var(--lmut);font-size:.9375rem}.login-flds .hint b{color:var(--ltx);font-weight:600}
+.login-btn{display:flex;box-sizing:border-box;width:100%;height:3rem;align-items:center;justify-content:center;gap:.5rem;border:1px solid transparent;border-radius:.625rem;background:var(--lbtn);color:var(--lbtx);font-size:.9375rem;font-weight:600;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s}
+.login-btn:hover{opacity:.88}.login-btn:active{transform:scale(.985)}
+.login-btn.ghost{margin-top:.75rem;border-color:var(--lln);background:none;color:var(--ltx)}
+.login :is(a,button):focus-visible{outline:2px solid var(--ltx);outline-offset:3px;border-radius:.625rem}
+.login-foot{margin:0!important;color:var(--lmut);font-size:.875rem!important}.login-foot a{text-decoration:underline;text-underline-offset:4px}
+.login-art{position:fixed;inset:.5rem .5rem .5rem 42%;display:grid;place-items:center;overflow:hidden;border-radius:1.125rem;background:radial-gradient(60rem 40rem at 60% 20%,#2b2b2b,transparent 70%),#0d0d0d}
+body:has(.login-card [data-login-alert]:not([role=status]),#passkey-login-error:not(.hidden)) .login-art:not(.on) .srv :is(.state,.halo){fill:#f87171}
+@media(max-width:1023px){.login{width:auto;min-height:calc(100svh - 13.5rem);gap:2rem;padding:1.25rem 1.5rem 1.5rem!important}.login-card{max-width:none;margin:2rem 0 auto}.login-art{position:relative;inset:auto;height:13rem;margin:.5rem .5rem 0}.login-art .acct{width:26rem;max-height:none}body:has(.login-art){display:flex;flex-direction:column-reverse;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.login-art *{animation:none!important;transition:none!important}}
+
+body:has(.login-card [data-login-alert],#passkey-error:not(.hidden)) .login-art .acct :is(.state,.halo){fill:#f87171}
+.login-card:has([role=alert]:not(.hidden)) h1 i{color:#f87171}
+.login-msg>.hidden{display:none}
+.login-art .acct{width:min(112%,60rem);height:auto;max-height:86%}
+html .login .login-card h1{white-space:normal;text-wrap:balance}
+.login-sub{margin:1rem 0 1rem;color:var(--lmut);font-size:.9375rem;line-height:1.5rem}
+.login-flds .fld>.fld-two{display:flex;justify-content:space-between;gap:1rem}
+.login-link{color:var(--lmut);font-weight:400;text-decoration:underline;text-underline-offset:4px}.login-link:hover{color:var(--ltx)}
+.login-flds{min-height:0;margin-bottom:1.5rem}
+.login-flds .fld:last-child{margin-bottom:0}
+.login-flds input.login-in:not([data-otp]){padding-inline-end:2.75rem}
+.login-flds [data-toggle-password]{right:auto;inset-inline-end:.375rem;color:var(--lmut)}
+.login-cap{margin:0 0 1.5rem;min-height:4rem}
+.login-card input:-webkit-autofill{-webkit-text-fill-color:var(--ltx);box-shadow:inset 0 0 0 99px var(--lfld)!important}
+.login-foot button{color:var(--lmut)}.login-foot #locale-btn{margin-inline-start:-.5rem;font-size:.875rem}
+html.dark #locale-list{background:#1b1b1b;border-color:#2e2e2e}
+@media(max-height:760px) and (min-width:1024px){.login-card{margin:2rem 0}}
+/* the drawing of the account, every light is a real number */
+.acct{width:100%;height:100%;overflow:visible}
+.acct .a{fill:url(#ga);stroke:#6b6b6b;stroke-width:.8}.acct .b{fill:url(#gb)}.acct .c{fill:url(#gc)}.acct .cy{fill:url(#gy)}
+.acct .e{stroke:#8a8a8a}.acct .e2{stroke:#5a5a5a}.acct .s{stroke:#0c0c0c;stroke-width:3;stroke-linecap:round}
+.acct .pit{fill:#0d0e0e;stroke:#333}.acct .grid{stroke:#fff;stroke-opacity:.035}
+.acct :is(.s0,.d2){fill:#121212}.acct .d{fill:#4e4e4e}.acct .q{fill:#d4d4d4}.acct .k{stroke:#d4d4d4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acct .wire{stroke:#3a3f3d;stroke-width:3;stroke-linejoin:round;transition:stroke .5s}
+.acct .w{stroke:#4c4c4c;stroke-width:1.6;transition:stroke .5s}.acct .ring{stroke:#4c4c4c;stroke-width:3.5;transition:stroke .5s}
+.acct .lit{fill:#2c2c2c;transition:fill .5s}.acct .l{fill:#555;transition:fill .5s}.acct .h{fill:transparent;transition:fill .5s}
+.acct .cell{fill:#262a28;transition:fill .8s}
+.acct .mem{fill:var(--on,var(--ok));opacity:.85;transform:scaleX(var(--v,0));transform-origin:8px 0;transition:transform .9s var(--out)}
+.acct .fill{fill:var(--on,var(--ok));opacity:.85;transform:scaleX(var(--v,0));transform-origin:14px 0;transition:transform .9s var(--out)}
+.acct .is-on{--on:var(--ok)}.acct .is-warn{--on:#fbbf24}.acct .is-bad{--on:#f87171}
+.acct .is-on :is(.w,.ring),.acct .wire.is-on{stroke:var(--on)}.acct .wire.is-on{opacity:.75}
+.acct .is-on .lit{fill:var(--on);fill-opacity:.8}.acct .is-on .l{fill:var(--on)}.acct .is-on .h{fill:var(--on);fill-opacity:.22}
+.acct .is-on .cell{fill:color-mix(in srgb,var(--on) calc(clamp(0,var(--v,0)*16 - var(--i),1)*85% + 6%),#262a28)}
+.acct .state{fill:var(--tc,var(--ok))}.acct .halo{fill:var(--tc,var(--ok));opacity:.22}
+.acct g[data-part],.acct .wire{transition:opacity .25s,stroke .5s}
+@media(prefers-reduced-motion:no-preference){.acct .wire.is-busy{stroke-dasharray:7 9;animation:gr-flow 1.6s linear infinite}.acct .halo{animation:gr-breathe 3.2s ease-in-out infinite}}
+@keyframes gr-flow{to{stroke-dashoffset:-16}}
+@keyframes gr-breathe{50%{opacity:.5}}
+
+/* an only logo is made for one background, the other mode gives it a plate of that color */
+html.dark .login-head img[data-only=light]{box-sizing:border-box;border-radius:.625rem;padding:.375rem .75rem;background:#fafafa}
+html:not(.dark) .login-head img[data-only=dark]{box-sizing:border-box;border-radius:.625rem;padding:.375rem .75rem;background:#0d0d0d}
+.login-head img{max-width:100%;object-fit:contain}
+/* the "split" layout says what the panel does under the drawing */
+.login-art.is-split{grid-template-rows:minmax(0,1fr) auto}.login-art.is-split .acct{max-height:100%;height:100%;width:100%}
+.login-say{box-sizing:border-box;width:100%;padding:0 3rem 2.75rem;color:#b3b3b3;font-size:.9375rem;line-height:1.5rem}
+.login-say h2{margin:0 0 .5rem;color:#fafafa;font-size:1.75rem;line-height:2.125rem;font-weight:600;letter-spacing:-.03em}
+.login-say p{max-width:34rem}.login-say ul{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;margin-top:1.25rem;color:#d4d4d4;font-size:.875rem}.login-say li{display:flex;align-items:center;gap:.5rem}
+@media(max-width:1023px){.login-say{display:none}}
+[dir=rtl] .login-art{inset:.5rem 42% .5rem .5rem}
+@media(max-width:1023px){[dir=rtl] .login-art{inset:auto}}
+.login-foot .text-gray-400{color:var(--lmut)}

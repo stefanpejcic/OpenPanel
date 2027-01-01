@@ -8,7 +8,7 @@ description: "How OpenPanel shows Arabic and other right-to-left languages, how 
 OpenPanel mirrors its interface for languages written from right to left, such as Arabic. There is nothing to turn on: the direction comes from the language each user works in.
 
 :::info
-This works from OpenPanel **2.1.4**. Older versions had a `dir` option in `openpanel.config` that changed the direction for the whole server. It is no longer used, and the update removes it.
+This works from OpenPanel **2.2.0**. Older versions had a `dir` option in `openpanel.config` that changed the direction for the whole server. It is no longer used, and the update removes it.
 :::
 
 ## Turn it on

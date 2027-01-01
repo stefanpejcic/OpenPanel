@@ -1,6 +1,6 @@
-name: Sync bootstrap theme
+name: Sync Graphite theme
 
-# copies the built-in user panel templates into github.com/stefanpejcic/bootstrap-openpanel-theme, so the starter theme always matches a release
+# copies the Graphite theme that comes with the user panel into github.com/stefanpejcic/graphite-openpanel-theme, so it always matches a release
 on:
   workflow_call:
     inputs:
@@ -22,7 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ inputs.version }}
-      THEME_REPO: stefanpejcic/bootstrap-openpanel-theme
+      THEME_REPO: stefanpejcic/graphite-openpanel-theme
+      SOURCE: openpanel/internal/web/themes/graphite
     steps:
       - name: Checkout OpenPanel at the release tag
         uses: actions/checkout@v4
@@ -30,21 +31,21 @@ jobs:
           ref: ${{ inputs.version }}
           path: openpanel-src
 
-      - name: Checkout bootstrap theme
+      - name: Checkout the theme
         uses: actions/checkout@v4
         with:
           repository: ${{ env.THEME_REPO }}
-          token: ${{ secrets.BOOTSTRAP_THEME_TOKEN || secrets.TOKEN }}
+          token: ${{ secrets.GRAPHITE_THEME_TOKEN || secrets.TOKEN }}
           path: theme
           fetch-depth: 0
 
       - name: Copy templates
         run: |
-          # the theme keeps its own readme.txt, screenshot and README, everything else mirrors the built-in templates
+          # the theme keeps its own readme.txt, screenshot and README, everything else mirrors the panel
           rsync -a --delete \
             --exclude .git --exclude .github \
             --exclude readme.txt --exclude screenshot.png --exclude README.md --exclude 'LICENSE*' \
-            openpanel-src/openpanel/internal/web/templates/ theme/
+            "openpanel-src/${SOURCE}/" theme/
           sed -i "s/^Version:.*/Version: ${VERSION}/" theme/readme.txt
           grep -q '^Version:' theme/readme.txt || echo "Version: ${VERSION}" >> theme/readme.txt
 
@@ -55,9 +56,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "Templates already match OpenPanel ${VERSION}"
+            echo "The theme already matches OpenPanel ${VERSION}"
           else
-            git commit -m "sync templates from OpenPanel ${VERSION}"
+            git commit -m "sync from OpenPanel ${VERSION}"
             git push origin HEAD
           fi
           if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then

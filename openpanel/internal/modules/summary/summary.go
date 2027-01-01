@@ -139,6 +139,7 @@ type builder struct {
 	s           *Summary
 	buckets     map[string]*Website
 	prevTotal   int
+	facts       []Fact
 	spBlocked   map[string][]time.Time // calls Snuffleupagus blocked per domain, their 500s aren't site errors
 }
 

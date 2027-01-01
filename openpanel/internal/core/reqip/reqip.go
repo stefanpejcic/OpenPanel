@@ -64,6 +64,9 @@ func lastForwardedHop(r *http.Request) (netip.Addr, bool) {
 	return a.Unmap(), err == nil
 }
 
+// IsCloudflare is true for an address of Cloudflare's proxy
+func IsCloudflare(a netip.Addr) bool { return fromCloudflare(a.Unmap()) }
+
 func fromCloudflare(a netip.Addr) bool {
 	for _, p := range cloudflareRanges {
 		if p.Contains(a) {

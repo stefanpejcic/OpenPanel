@@ -2,6 +2,8 @@ package web
 
 import (
 	"bufio"
+	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -30,9 +32,9 @@ type ThemeOption struct {
 	Name   string
 }
 
-// InstalledThemes is Default plus every folder in ThemesDir with a readme.txt, named by its Theme Name header
+// InstalledThemes is Bootstrap, the built-in templates, plus the themes that come with the panel and every folder in ThemesDir with a readme.txt, named by its Theme Name header
 func InstalledThemes() []ThemeOption {
-	out := []ThemeOption{{Folder: "default", Name: "Default"}}
+	out := []ThemeOption{{Folder: "default", Name: "Bootstrap"}}
 	entries, _ := os.ReadDir(ThemesDir)
 	var themes []ThemeOption
 	for _, e := range entries {
@@ -49,14 +51,19 @@ func InstalledThemes() []ThemeOption {
 		}
 		themes = append(themes, ThemeOption{Folder: e.Name(), Name: name})
 	}
+	for _, folder := range builtinThemes {
+		if !slices.ContainsFunc(themes, func(t ThemeOption) bool { return t.Folder == folder }) {
+			themes = append(themes, ThemeOption{Folder: folder, Name: themeHeader(builtinThemeFS(folder), "Theme Name")})
+		}
+	}
 	sort.Slice(themes, func(i, j int) bool { return strings.ToLower(themes[i].Name) < strings.ToLower(themes[j].Name) })
 	return append(out, themes...)
 }
 
-// starterTheme has the same templates as Default, it is only there to be copied into a new theme
+// starterTheme is the folder with a copy of the built-in templates, they are in the list already
 const starterTheme = "bootstrap"
 
-// UserThemes is what a user can pick from: the starter theme is left out, unless they are on it
+// UserThemes is what a user can pick from: the copy of Bootstrap is left out, unless they are on it
 func UserThemes(current string) []ThemeOption {
 	return slices.DeleteFunc(InstalledThemes(), func(t ThemeOption) bool { return t.Folder == starterTheme && t.Folder != current })
 }
@@ -68,7 +75,21 @@ func readmeHeader(path, key string) string {
 		return ""
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
+	return headerLine(f, key)
+}
+
+// themeHeader is readmeHeader for a theme's files, on disk or built in
+func themeHeader(files fs.FS, key string) string {
+	f, err := files.Open("readme.txt")
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	return headerLine(f, key)
+}
+
+func headerLine(r io.Reader, key string) string {
+	sc := bufio.NewScanner(r)
 	for i := 0; sc.Scan() && i < 30; i++ {
 		if k, v, ok := strings.Cut(sc.Text(), ":"); ok && strings.EqualFold(strings.TrimSpace(k), key) {
 			return strings.TrimSpace(v)
@@ -77,17 +98,19 @@ func readmeHeader(path, key string) string {
 	return ""
 }
 
-// ThemeScreenshot is the screenshot.png of an installed theme, "" for Default and anything that isn't a theme
-func ThemeScreenshot(folder string) string {
+// ServeThemeScreenshot sends the screenshot.png of an installed theme, a 404 for Bootstrap and anything that isn't a theme
+func ServeThemeScreenshot(w http.ResponseWriter, r *http.Request, folder string) {
 	d := themeByName(folder)
-	if d == nil || d.dir == "" {
-		return ""
+	if d == nil || d.files == nil {
+		http.NotFound(w, r)
+		return
 	}
-	p := filepath.Join(d.dir, "screenshot.png")
-	if info, err := os.Stat(p); err != nil || info.IsDir() {
-		return ""
+	if info, err := fs.Stat(d.files, "screenshot.png"); err != nil || info.IsDir() {
+		http.NotFound(w, r)
+		return
 	}
-	return p
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	http.ServeFileFS(w, r, d.files, "screenshot.png")
 }
 
 // userThemeFile holds the theme folder a user picked, next to their locale file
@@ -159,9 +182,6 @@ func (d *themeDef) folder() string {
 
 // staticTheme is the theme a /static request is for: ?t= from {{static}}, then the cookie set with the last page
 func staticTheme(r *http.Request) *themeDef {
-	if !themesVary() {
-		return defaultTheme
-	}
 	name := r.URL.Query().Get("t")
 	if name == "" {
 		if c, err := r.Cookie(themeCookie); err == nil {
@@ -176,8 +196,5 @@ func staticTheme(r *http.Request) *themeDef {
 
 // setThemeCookie remembers the page's theme for the static files it pulls in without ?t=
 func setThemeCookie(w http.ResponseWriter, d *themeDef) {
-	if !themesVary() {
-		return
-	}
 	http.SetCookie(w, &http.Cookie{Name: themeCookie, Value: d.folder(), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 31536000})
 }

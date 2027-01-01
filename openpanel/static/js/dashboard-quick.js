@@ -63,7 +63,7 @@
     get free() {
       if (this.dom.includes('/')) return [];
       const l = this.names.filter(d => d !== this.dom).sort((x, y) => !!this.sites[x] - !!this.sites[y]), m = l.filter(d => d.includes(this.dom.toLowerCase()));
-      return m.length ? m : l;
+      return m.length || this.names.includes(this.dom) ? (m.length ? m : l) : [];
     },
     get vers() { return this.lists[this.app] || [] },
     get formUrl() {

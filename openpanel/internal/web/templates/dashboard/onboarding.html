@@ -105,11 +105,14 @@
                                         <div class="ob-php-now">
                                             <small x-text="phpChoice === currentPhp ? txt.now : txt.next"></small>
                                             <strong><span x-text="'PHP ' + phpChoice"></span><span class="ob-bars" x-show="phpLevel(phpChoice)" :class="'is-' + phpLevel(phpChoice)" aria-hidden="true"><i></i><i></i><i></i></span></strong>
-                                            <small x-text="phpUntil(phpChoice) ? txt.fixes + ' ' + phpUntil(phpChoice) : (phpLevel(phpChoice) === 'unsupported' ? txt.old : '')"></small>
+                                            <small x-text="phpUntil(phpChoice) ? txt.fixes + ' ' + phpUntil(phpChoice) : ({ unsupported: txt.old, patched: txt.patched }[phpLevel(phpChoice)] || '')"></small>
                                         </div>
                                         <select x-model="phpChoice" id="onb_php" aria-label="{{.T.Get "New default PHP version"}}">
                                             <optgroup label="{{.T.Get "Supported"}}">
-                                                <template x-for="v in phpVersions.filter(v => phpLevel(v) !== 'unsupported')" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v + (phpUntil(v) ? ' (' + txt.until + ' ' + phpUntil(v) + ')' : '')"></option></template>
+                                                <template x-for="v in phpVersions.filter(v => !['patched', 'unsupported'].includes(phpLevel(v)))" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v + (phpUntil(v) ? ' (' + txt.until + ' ' + phpUntil(v) + ')' : '')"></option></template>
+                                            </optgroup>
+                                            <optgroup label="{{.T.Get "Security fixes by OpenPanel"}}" x-show="phpVersions.some(v => phpLevel(v) === 'patched')">
+                                                <template x-for="v in phpVersions.filter(v => phpLevel(v) === 'patched')" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v"></option></template>
                                             </optgroup>
                                             <optgroup label="{{.T.Get "No security fixes"}}" x-show="phpVersions.some(v => phpLevel(v) === 'unsupported')">
                                                 <template x-for="v in phpVersions.filter(v => phpLevel(v) === 'unsupported')" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v"></option></template>
@@ -517,7 +520,7 @@ function onboardingWizard(opts) {
         txt: {
             applying: '{{.T.Get "Applying..."}}', current: '{{.T.Get "Current"}}',
             now: '{{.T.Get "Default now"}}', next: '{{.T.Get "New default"}}',
-            fixes: '{{.T.Get "Security fixes until"}}', until: '{{.T.Get "until"}}', old: '{{.T.Get "No security fixes"}}',
+            fixes: '{{.T.Get "Security fixes until"}}', until: '{{.T.Get "until"}}', old: '{{.T.Get "No security fixes"}}', patched: '{{.T.Get "Security fixes by OpenPanel"}}',
             on: '{{.T.Get "On"}}', done: '{{.T.Get "Done"}}', off: '{{.T.Get "Off"}}'
         },
 

@@ -68,12 +68,17 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.HandleFunc("/openpanel", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusFound)
 	})
-	// "/" catches every unknown path, 404 it here before RequireLogin sends it to /login
+	// "/" catches every unknown path, visitors without a session get the login for it like for any other page
+	unknown := auth.RequireLogin(a)(http.HandlerFunc(http.NotFound))
 	rootHandler := auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/dashboard", http.StatusFound)
 	}))
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
+			if (r.Method == http.MethodGet || r.Method == http.MethodHead) && !strings.HasPrefix(r.URL.Path, "/api/") {
+				unknown.ServeHTTP(w, r)
+				return
+			}
 			http.NotFound(w, r)
 			return
 		}
@@ -283,6 +288,10 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		UpgradeURL:            upgradeURL,
 	}
 	page.Quick = buildQuick(a, page, d.Domains, d.UserWebsites, userContext)
+	if web.PageHas(r, "dashboard/dashboard.html", ".Hero") {
+		uid, _ := auth.UserID(r)
+		page.Hero = buildHero(a, r, page, d, uid, userContext)
+	}
 	return page
 }
 

@@ -144,7 +144,7 @@ func handlePHPWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")
 	def, _ := computeDefaultPHPVersionAndService(ctx, userContext, webServer, isLitespeed)
-	api := fetchPHPVersionsAPI(ctx)
+	api := accountVersions(ctx, userContext)
 
 	var domains []WizardDomain
 	list, _ := a.AllDomainsForUser(ctx, userID)

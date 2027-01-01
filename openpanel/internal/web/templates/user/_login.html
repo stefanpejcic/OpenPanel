@@ -93,7 +93,7 @@
     <!-- language dropdown with flags and search -->
     {{$current := .T.Locale}}
     {{$found := false}}{{range .Locales}}{{if eq .Code $current}}{{$found = true}}{{end}}{{end}}
-    <div class="relative" id="locale-dropdown">
+    {{if gt (len .Locales) 1}}<div class="relative" id="locale-dropdown">
       <button type="button" id="locale-btn" aria-haspopup="listbox" aria-expanded="false"
         aria-label="{{.T.Get "Change language"}}" class="-ml-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50">
         {{range .Locales}}{{if eq .Code $current}}
@@ -123,7 +123,7 @@
           {{end}}
         </ul>
       </div>
-    </div>
+    </div>{{else}}<span></span>{{end}}
 
   <div class="flex items-center gap-2">
 {{if not .IsEnterprise}}
@@ -135,7 +135,26 @@
 
 <script>
 (function () {
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('color-theme', dark ? 'dark' : 'light');
+    window.dispatchEvent(new Event('resize')); // the cubes are drawn again in the new colors
+  });
+
+  document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var input = document.getElementById(b.getAttribute('data-toggle-password'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', String(show));
+      b.setAttribute('aria-label', show ? {{toJSON (.T.Get "Hide password")}} : {{toJSON (.T.Get "Show password")}});
+      b.querySelector('i').className = (show ? 'ri-eye-off-line' : 'ri-eye-line') + ' text-base';
+    });
+  });
+
+  // only there when more than one language is installed
   var dropdown = document.getElementById('locale-dropdown');
+  if (!dropdown) return;
   var btn      = document.getElementById('locale-btn');
   var list     = document.getElementById('locale-list');
   var search   = document.getElementById('locale-search');
@@ -169,23 +188,6 @@
   });
   document.addEventListener('click', function (e) {
     if (!dropdown.contains(e.target)) setOpen(false);
-  });
-
-  document.getElementById('theme-btn').addEventListener('click', function () {
-    var dark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('color-theme', dark ? 'dark' : 'light');
-    window.dispatchEvent(new Event('resize')); // the cubes are drawn again in the new colors
-  });
-
-  document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var input = document.getElementById(b.getAttribute('data-toggle-password'));
-      var show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      b.setAttribute('aria-pressed', String(show));
-      b.setAttribute('aria-label', show ? {{toJSON (.T.Get "Hide password")}} : {{toJSON (.T.Get "Show password")}});
-      b.querySelector('i').className = (show ? 'ri-eye-off-line' : 'ri-eye-line') + ' text-base';
-    });
   });
 
   items.forEach(function (item) {

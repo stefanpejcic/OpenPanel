@@ -132,8 +132,9 @@ func TestRenderPHPSettingsPage(t *testing.T) {
 func TestRenderPHPInfoPage(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 	data := PHPInfoPageData{
-		LayoutData: web.LayoutData{Title: "PHP 8.2 Info", T: mgr.Translator("en")},
+		LayoutData: baseLayout(mgr, "/php/php8.2/info"),
 		Version:    "8.2", Service: "php-fpm-8.2", FileContent: "phpversion is 8.2.10",
+		Sections: []InfoSection{{Name: "session", Rows: []InfoRow{{Key: "session.gc_maxlifetime", Value: "7200", Master: "1440", HasMaster: true}}, Notes: []string{"phpversion is 8.2.10"}}},
 	}
 	w := httptest.NewRecorder()
 	if err := infoPage.Render(w, 200, data); err != nil {
@@ -143,8 +144,10 @@ func TestRenderPHPInfoPage(t *testing.T) {
 	if !strings.Contains(body, "phpversion is 8.2.10") {
 		t.Error("expected file content in body")
 	}
-	if !strings.Contains(body, "<html") {
-		t.Error("expected a standalone HTML document, not the panel shell")
+	for _, want := range []string{"session.gc_maxlifetime", "7200", "In php.ini:", `id="sidebar"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("expected %q in body", want)
+		}
 	}
 }
 

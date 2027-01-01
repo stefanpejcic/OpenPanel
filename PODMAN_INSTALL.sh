@@ -487,13 +487,15 @@ download_files() {
     local branch="110"
     [[ "$architecture" == "aarch64" ]] && branch="armcpu"
 
-    # openpanel-configuration
+    # openpanel-configuration, a beta has its own branch until the version is out
+    local config_branch="main"
+    [[ "$PANEL_VERSION" == *-beta ]] && config_branch="${PANEL_VERSION%%-beta}"
     echo "Downloading openpanel-configuration to $ETC_DIR"
 
     local tmp_extract="/tmp/openpanel-configuration-extract"
     rm -rf "$tmp_extract"
     mkdir -p "$tmp_extract"
-    curl -sSL https://github.com/stefanpejcic/openpanel-configuration/archive/refs/heads/main.tar.gz -o /tmp/main.tar.gz && tar -xzf /tmp/main.tar.gz -C "$tmp_extract" --strip-components=1
+    curl -fsSL "https://github.com/stefanpejcic/openpanel-configuration/archive/refs/heads/${config_branch}.tar.gz" -o /tmp/main.tar.gz && tar -xzf /tmp/main.tar.gz -C "$tmp_extract" --strip-components=1
     mkdir -p "$ETC_DIR"
     cp -a "${tmp_extract}/." "$ETC_DIR"
     # cp -a drags the user_tmp_t label from /tmp along, put the normal /etc labels back

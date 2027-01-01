@@ -23,7 +23,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof reportHealthIssues === 'function') {
-        reportHealthIssues('php-domains', [{"id": "php-outdated:{{.OutdatedDomains}}", "severity": {{if ge .OutdatedDomains 5}}"error"{{else}}"warning"{{end}}, "message": {{toJSON (printf "%d domains are running an outdated/unsupported PHP version." .OutdatedDomains)}}}], 24);
+        reportHealthIssues('php-domains', [{"id": "php-outdated:{{.OutdatedDomains}}", "severity": {{if ge .OutdatedDomains 5}}"error"{{else}}"warning"{{end}}, "message": {{if eq .OutdatedDomains 1}}"1 domain is running an outdated/unsupported PHP version."{{else}}{{toJSON (printf "%d domains are running an outdated/unsupported PHP version." .OutdatedDomains)}}{{end}}}], 24);
     }
 });
 </script>
@@ -133,6 +133,10 @@ function phpMerge() {
                             {{else if eq .Level "secure"}}
                             <div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div>
                             <div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div>
+                            <div class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            {{else if eq .Level "patched"}}
+                            <div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div>
+                            <div class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
                             <div class="h-3.5 w-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
                             {{else if eq .Level "unsupported"}}
                             <div class="h-3.5 w-1 rounded-sm bg-red-500"></div>

@@ -309,7 +309,7 @@
                x-data="{ r: { disk: {}, inodes: {}, cpu: {}, mem: {} }, ring(p) { p = parseFloat(p) || 0; return p >= 90 ? 'stroke-red-500' : p >= 70 ? 'stroke-yellow-500' : 'stroke-blue-500' } }"
                @dashboard-resources.window="r = $event.detail">
         <div class="grid grid-cols-1 gap-2 p-6 sm:grid-cols-2">
-          <a href="/disk-usage" class="flex min-w-0 items-center gap-3 rounded-md bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800/80">
+          <a{{if $.UserAllowed.disk_usage}} href="/disk-usage"{{end}} class="flex min-w-0 items-center gap-3 rounded-md bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800/80">
             <span class="relative inline-grid size-12 shrink-0 place-items-center">
               <svg viewBox="0 0 36 36" class="size-12 -rotate-90" aria-hidden="true">
               <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="3.5" class="stroke-gray-200 dark:stroke-gray-800"></circle>
@@ -322,7 +322,7 @@
               <span class="mt-0.5 block truncate text-xs text-gray-500 tabular-nums" x-text="r.disk.allocated ? r.disk.used + ' {{$root.T.Get "of"}} ' + r.disk.allocated : (r.disk.used || '')"></span>
             </span>
           </a>
-          <a href="/inodes-explorer" class="flex min-w-0 items-center gap-3 rounded-md bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800/80">
+          <a{{if $.UserAllowed.inodes}} href="/inodes-explorer"{{end}} class="flex min-w-0 items-center gap-3 rounded-md bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800/80">
             <span class="relative inline-grid size-12 shrink-0 place-items-center">
               <svg viewBox="0 0 36 36" class="size-12 -rotate-90" aria-hidden="true">
               <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="3.5" class="stroke-gray-200 dark:stroke-gray-800"></circle>

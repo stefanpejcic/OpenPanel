@@ -236,7 +236,7 @@ function usageChartOptions() {
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, tooltip: Object.assign(opChart.tooltip(), { callbacks: { label: c => c.dataset.label + ': ' + c.formattedValue + '%' } }) },
         scales: {
-            x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+            x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 24, maxTicksLimit: 4 } },
             y: { min: 0, suggestedMax: 100, ticks: { maxTicksLimit: 5, callback: v => v + '%' } }
         }
     };

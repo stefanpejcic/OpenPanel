@@ -87,7 +87,7 @@ jobs:
             URL=https://github.com/stefanpejcic/opencli/releases/latest/download
             TMP=$(mktemp -d); trap "rm -rf $TMP" EXIT; cd "$TMP"
             curl -fsSL --retry 3 -O "$URL/$FILE" -O "$URL/SHA256SUMS"
-            # releases before 2.1.4 have no file agent of their own
+            # releases before 2.2.0 have no file agent of their own
             if grep -q " $AGENT\$" SHA256SUMS; then curl -fsSL --retry 3 -O "$URL/$AGENT"; fi
             sha256sum --ignore-missing -c SHA256SUMS
             if [ -f "$AGENT" ] && ! cmp -s "$AGENT" "$BIN-fsagent"; then

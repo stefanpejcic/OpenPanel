@@ -1,0 +1,11 @@
+{{define "content"}}
+<!-- START templates/user/reset_password/link_is_sent.html -->
+<div>
+    <div>
+        <h1 aria-label="{{.T.Get "Password reset link sent"}}">{{.T.Get "Check your email"}}<i>.</i></h1>
+        <p class="login-sub">{{.T.Get "Please check your email and click the link within the next 15 minutes to reset your password."}}</p>
+        <a href="/login" class="login-btn ghost">{{.T.Get "Back to login"}}</a>
+    </div>
+</div>
+<!-- END templates/user/reset_password/link_is_sent.html -->
+{{end}}

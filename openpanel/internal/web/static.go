@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -46,12 +47,12 @@ func NewStaticAssets(fsys fs.FS, overrideDir string, customCode bool) (*StaticAs
 		rel := strings.TrimPrefix(r.URL.Path, "/")
 		// a theme can ship its own static files, the request says which theme through ?t= or the page's cookie
 		theme := staticTheme(r)
-		if diskPath := theme.staticPath(rel); diskPath != "" {
+		if own := theme.staticPath(rel); own != "" {
 			if h := themeAssetHash(theme, rel); h != "" {
 				w.Header().Set("ETag", `"`+h+`"`)
 			}
 			w.Header().Set("Cache-Control", staticCacheControl(rel, r.URL.Query().Get("v") != ""))
-			http.ServeFile(w, r, diskPath)
+			http.ServeFileFS(w, r, theme.files, own)
 			return
 		}
 		if diskPath, ok := overrides[rel]; ok {
@@ -101,7 +102,7 @@ func StaticFile(rel string) string {
 	return StaticURL(rel)
 }
 
-// themeStaticURL is {{static}} for theme d, ?t= names the theme when accounts can have different ones so a cached file never comes from another theme
+// themeStaticURL is {{static}} for theme d, ?t= names the theme since accounts can have different ones, so a cached file never comes from another theme
 func themeStaticURL(d *themeDef, rel string) string {
 	u := "/static/" + rel
 	sep := "?"
@@ -114,10 +115,7 @@ func themeStaticURL(d *themeDef, rel string) string {
 		u += sep + "v=" + h
 		sep = "&"
 	}
-	if themesVary() {
-		u += sep + "t=" + d.folder()
-	}
-	return u
+	return u + sep + "t=" + d.folder()
 }
 
 // isStaticDir is true when rel is a folder in theme d's static files or the built-in ones
@@ -125,8 +123,8 @@ func isStaticDir(d *themeDef, rel string) bool {
 	if !fs.ValidPath(rel) {
 		return false
 	}
-	if d != nil && d.dir != "" {
-		if info, err := os.Stat(filepath.Join(d.dir, "static", filepath.FromSlash(rel))); err == nil {
+	if d != nil && d.files != nil {
+		if info, err := fs.Stat(d.files, path.Join("static", rel)); err == nil {
 			return info.IsDir()
 		}
 	}
@@ -145,13 +143,17 @@ func themeAssetHash(d *themeDef, rel string) string {
 	if _, ok := overridablePaths[rel]; ok {
 		return ""
 	}
-	key := d.folder() + "|" + rel
+	// by dir, a theme folder and the built-in theme with the same name have different files
+	key := "|" + rel
+	if d != nil {
+		key = d.dir + key
+	}
 	if v, ok := assetHashes.Load(key); ok {
 		return v.(string)
 	}
 	h := ""
-	if diskPath := d.staticPath(rel); diskPath != "" {
-		if b, err := os.ReadFile(diskPath); err == nil {
+	if own := d.staticPath(rel); own != "" {
+		if b, err := fs.ReadFile(d.files, own); err == nil {
 			sum := sha256.Sum256(b)
 			h = hex.EncodeToString(sum[:6])
 		}

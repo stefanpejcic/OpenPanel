@@ -47,7 +47,7 @@ func TestFeaturesJSONEmbedded(t *testing.T) {
 	}
 }
 
-func TestSearchFeaturesFiltersByModuleAndFitsTheCap(t *testing.T) {
+func TestSearchFeaturesFiltersByModule(t *testing.T) {
 	var routes []map[string]string
 	_ = json.Unmarshal(searchdata.FeaturesJSON, &routes)
 
@@ -66,9 +66,6 @@ func TestSearchFeaturesFiltersByModuleAndFitsTheCap(t *testing.T) {
 	}
 	if count == 0 {
 		t.Fatal("expected at least one route to pass the allow-everything filter")
-	}
-	if count > 150 {
-		t.Fatalf("filter.json has %d routes, searchFeatures cuts the list at 150", count)
 	}
 
 }
@@ -94,5 +91,28 @@ func TestFeaturePagesAreTranslated(t *testing.T) {
 	}
 	if _, ok := names["/sites"]; ok {
 		t.Error("Sites shows without any app in the plan")
+	}
+}
+
+func TestEveryPageIsInSearchOnce(t *testing.T) {
+	var pages []map[string]string
+	if err := json.Unmarshal(searchdata.FeaturesJSON, &pages); err != nil {
+		t.Fatal(err)
+	}
+	all, seen := map[string]bool{}, map[string]bool{}
+	for _, p := range pages {
+		all[p["module"]] = true
+	}
+	for _, p := range featurePages(i18n.NewManager(t.TempDir(), nil).Translator("en"), all) {
+		link := strings.TrimSuffix(p["link"], "/")
+		if seen[link] && link != "" {
+			t.Errorf("%s is listed twice", link)
+		}
+		seen[link] = true
+	}
+	for _, want := range []string{"/php/info", "/malware-scanner/quarantine", "/cronjobs/new", "/ftp/new", "/wordpress/install"} {
+		if !seen[want] {
+			t.Errorf("%s is missing", want)
+		}
 	}
 }

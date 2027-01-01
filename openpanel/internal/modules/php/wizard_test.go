@@ -25,7 +25,7 @@ func TestWizardVersions(t *testing.T) {
 		{Version: "8.5", Label: "Supported (Latest)", Level: "good", Installed: true, InUse: true},
 		{Version: "8.3", Label: "Security-Fixes Only", Level: "secure", Installed: true},
 		{Version: "7.4", Label: "Unsupported", Level: "unsupported", Installed: true, InUse: true},
-		{Version: "8.4", Label: "Supported", Level: "secure"},
+		{Version: "8.4", Label: "Supported", Level: "good"},
 		{Version: "8.1", Label: "Unsupported", Level: "unsupported"},
 	}
 	if len(got) != len(want) {
