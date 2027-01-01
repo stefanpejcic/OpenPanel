@@ -50,6 +50,7 @@
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
                         <a href="/emails/deliverability/{{$d.DomainURL}}" class="punycode font-medium text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50">{{$d.DomainURL}}</a>
                         <span class="dns-hint ml-2 hidden text-xs text-gray-500 dark:text-gray-400">{{$.T.Get "DNS at another provider"}}</span>
+                        <a href="/emails/deliverability/{{$d.DomainURL}}" class="dns-todo mt-0.5 hidden text-xs text-blue-500 hover:underline hover:underline-offset-4"></a>
                     </td>
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-center spf-cell"><span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$.T.Get "Checking..."}}</span></td>
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-center dkim-cell"><span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$.T.Get "Checking..."}}</span></td>
@@ -95,7 +96,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (result.dns && result.dns.status === 'external') {
                     const hint = row.querySelector('.dns-hint');
                     hint.title = (result.dns.nameservers || []).join(', ');
-                    hint.classList.remove('hidden');
+                    // what to do, instead of only three times "Missing"
+                    const todo = [result.spf, result.dkim, result.dmarc].filter(rec => ['missing', 'mismatch', 'wrong_ip'].includes(rec.status) && rec.expected).length;
+                    if (todo) {
+                        const link = row.querySelector('.dns-todo');
+                        link.textContent = todo === 1 ? {{toJSON (.T.Get "Add 1 record at your DNS provider")}} : {{toJSON (.T.Get "Add %d records at your DNS provider")}}.replace('%d', todo);
+                        link.classList.replace('hidden', 'block');
+                    } else {
+                        hint.classList.remove('hidden');
+                    }
                 }
 
                 const hasProblem = ['missing', 'mismatch', 'wrong_ip'].includes(result.spf.status)

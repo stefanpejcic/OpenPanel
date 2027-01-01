@@ -78,6 +78,31 @@ function dkimGenerateBlock() {
     </div>`;
 }
 
+// the records that still have to go in at the DNS provider, none when the server publishes them itself
+function recordsToAdd(data) {
+    if (!data.dns || data.dns.status !== 'external') return [];
+    return [data.spf, data.dkim, data.dmarc].filter(rec => ['missing', 'mismatch', 'wrong_ip'].includes(rec.status) && rec.expected);
+}
+
+function copyRecordsBlock(records) {
+    if (!records.length) return '';
+    const title = records.length === 1 ? {{toJSON (.T.Get "Add 1 record at your DNS provider")}} : {{toJSON (.T.Get "Add %d records at your DNS provider")}}.replace('%d', records.length);
+    return `<div id="recordsToAdd" class="rounded-md border border-gray-200 dark:border-gray-800">
+        <div class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
+            <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-50">${escapeText(title)}</h2>
+            <button type="button" id="copyRecordsBtn" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border h-8 px-2.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-transparent text-white bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 dark:bg-blue-500 dark:hover:bg-blue-600 dark:disabled:bg-blue-800 dark:disabled:text-blue-400 sm:w-fit">
+                <i class="ri-file-copy-line text-base leading-none" aria-hidden="true"></i><span>${escapeText(records.length === 1 ? {{toJSON (.T.Get "Copy")}} : {{toJSON (.T.Get "Copy all")}})}</span>
+            </button>
+        </div>
+        <pre class="overflow-x-auto p-4 font-mono text-xs whitespace-pre-wrap break-all text-gray-900 dark:text-gray-50">${escapeText(recordsText(records))}</pre>
+        <p class="border-t border-gray-200 px-4 py-3 text-xs text-gray-500 dark:border-gray-800">${escapeText({{toJSON (.T.Get "Where a record with that name and the same start already exists, change it instead of adding a second one. New records are visible after a few minutes, at some providers after a few hours.")}})}</p>
+    </div>`;
+}
+
+function recordsText(records) {
+    return records.map(rec => {{toJSON (.T.Get "Type")}} + ': ' + rec.type + '\n' + {{toJSON (.T.Get "Name")}} + ': ' + rec.name + '\n' + {{toJSON (.T.Get "Value")}} + ': ' + rec.expected).join('\n\n');
+}
+
 // where the domain's DNS is served: records only appear by themselves when this server hosts the zone
 function dnsHostingBlock(dns) {
     if (!dns || !dns.nameservers || !dns.nameservers.length) return '';
@@ -128,11 +153,20 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('deliverabilityLoading').classList.add('hidden');
             const result = document.getElementById('deliverabilityResult');
             result.classList.remove('hidden');
+            const todo = recordsToAdd(data);
             result.innerHTML =
-                dnsHostingBlock(data.dns) +
+                dnsHostingBlock(data.dns) + copyRecordsBlock(todo) +
                 recordTable('SPF', data.spf) +
                 recordTable('DKIM', data.dkim) + (data.dkim_key_missing ? dkimGenerateBlock() : '') +
                 recordTable('DMARC', data.dmarc);
+            const copyBtn = document.getElementById('copyRecordsBtn');
+            if (copyBtn) copyBtn.addEventListener('click', function () {
+                const label = copyBtn.querySelector('span'), before = label.textContent;
+                copyToClipboard(recordsText(todo)).then(function () {
+                    label.textContent = {{toJSON (.T.Get "Copied")}};
+                    setTimeout(function () { label.textContent = before; }, 2000);
+                });
+            });
             if (data.mx) {
                 result.insertAdjacentHTML('beforeend', recordTable({{toJSON (.T.Get "Incoming mail (MX)")}}, data.mx, ({
                     local: {{toJSON (.T.Get "Mail sent to this domain is delivered to this server.")}},
