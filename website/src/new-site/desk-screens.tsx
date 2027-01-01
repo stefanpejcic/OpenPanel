@@ -15,6 +15,11 @@ const DIM = "var(--np-6b6b6b)";
 const LINE = "var(--np-2a2a2a)";
 const BG = "var(--np-0a0a0a)";
 const CARD = "var(--np-161616)";
+const HAIR = "color-mix(in srgb, var(--np-ededed) 10%, transparent)";
+// the dark frame of the Graphite theme, the same in light and dark
+const SHELL = "#0b0b0b";
+const ON = "#fafafa";
+const SOFT = "#a8a8a8";
 
 /* ------------------------------------------------------------------ */
 /* pieces                                                              */
@@ -48,26 +53,76 @@ const R = ({ x, y, w, h, r = 0, fill = "none", stroke }: { x: number; y: number;
 const Tick = ({ x, y, color = GREEN }: { x: number; y: number; color?: string }) => <polyline points={`${x},${y} ${x + 4},${y + 4} ${x + 11},${y - 4}`} style={{ fill: "none", stroke: color, strokeWidth: 2 }} />;
 const Button = ({ x, y, w, press, children }: { x: number; y: number; w: number; press: number; children: string }) => (
     <>
-        <R x={x} y={y} w={w} h={28} r={14} fill={INK} />
+        <R x={x} y={y} w={w} h={28} r={8} fill={INK} />
         <T x={x + w / 2} y={y + 18.5} mid bold fill="var(--np-000)">
             {children}
         </T>
         <At from={press} to={press + 0.06}>
-            <R x={x - 4} y={y - 4} w={w + 8} h={36} r={18} stroke={GREEN} />
+            <R x={x - 4} y={y - 4} w={w + 8} h={36} r={11} stroke={GREEN} />
         </At>
     </>
 );
+// the banner with the name of the page
 const Bar = ({ title, right }: { title: string; right?: string }) => (
     <>
-        <R x={0} y={0} w={W} h={38} fill={CARD} />
-        <T x={18} y={24} size={14} bold>
+        <R x={8} y={8} w={W - 16} h={36} r={9} fill="#202020" />
+        <path d={`M${W - 150},8h133a9,9 0 0 1 9,9v18a9,9 0 0 1 -9,9h-169Z`} style={{ fill: "#2c2c2c" }} />
+        <path d={`M${W - 70},8h53a9,9 0 0 1 9,9v18a9,9 0 0 1 -9,9h-89Z`} style={{ fill: "#383838" }} />
+        <T x={22} y={31} size={15} bold fill={ON}>
             {title}
         </T>
         {right && (
-            <T x={W - 18} y={24} size={12} fill={MID} end>
+            <T x={W - 22} y={30.5} size={12} fill="#c9c9c9" end>
                 {right}
             </T>
         )}
+    </>
+);
+// the menu of OpenPanel and OpenAdmin: websites, backups, security, usage, settings
+const ICONS = ["M0,1h12v10h-12ZM0,4.5h12", "M0,1h12v3h-12ZM1,4v7h10v-7M4.5,7h3", "M6,0l5.5,2v4q0,4 -5.5,6q-5.5,-2 -5.5,-6v-4Z", "M0,12h12M2,9v-4M6,9v-8M10,9v-6", "M0,3h12M0,9h12M4,1v4M8,7v4"];
+const Panel = ({ menu, children }: { menu: number; children: React.ReactNode }) => (
+    <>
+        <R x={0} y={0} w={W} h={H} fill={SHELL} />
+        <path d="M18,4l7,4v8l-7,4l-7,-4v-8Z" style={{ fill: ON }} />
+        <path d="M15,9.5l6,1.5v5.5l-2.5,-1.5v-2.5l-3.5,-1Z" style={{ fill: SHELL }} />
+        {ICONS.map((d, i) => (
+            <React.Fragment key={d}>
+                {i === menu && <R x={5} y={33 + i * 30} w={26} h={26} r={7} fill="#2b2b2b" />}
+                <path d={d} transform={`translate(12 ${40 + i * 30})`} style={{ fill: "none", stroke: i === menu ? ON : "#7d7d7d", strokeWidth: 1.4, strokeLinejoin: "round" }} />
+            </React.Fragment>
+        ))}
+        <circle cx={18} cy={242} r={8} style={{ fill: "#2b2b2b" }} />
+        <circle cx={18} cy={240} r={2.6} style={{ fill: SOFT }} />
+        <path d="M13.5,246q4.5,-5 9,0" style={{ fill: "none", stroke: SOFT, strokeWidth: 1.6 }} />
+        <R x={304} y={4} w={88} h={15} r={5} fill="#1d1d1d" />
+        <circle cx={313} cy={11} r={2.8} style={{ fill: "none", stroke: SOFT }} />
+        <path d="M315,13l2.4,2.4" style={{ stroke: SOFT }} />
+        <T x={322} y={14.8} size={9} fill={SOFT}>
+            Search
+        </T>
+        <T x={386} y={14.8} size={8} fill={SOFT} end>
+            Ctrl K
+        </T>
+        <g transform="translate(36 23) scale(.9)">
+            <R x={0} y={0} w={W} h={H} r={11} fill={BG} />
+            {children}
+        </g>
+    </>
+);
+// a terminal is dark in both themes
+const TermBar = ({ host, children }: { host?: boolean; children: string }) => (
+    <>
+        <R x={0} y={0} w={W} h={H} fill={SHELL} />
+        <R x={0} y={0} w={W} h={38} fill="#1c1c1c" />
+        {["#f87171", "#fbbf24", "#34d399"].map((color, i) => (
+            <circle key={color} cx={20 + i * 15} cy={19} r={4.5} style={{ fill: color }} />
+        ))}
+        <T x={W / 2} y={24} size={13} mid bold fill={ON}>
+            Terminal
+        </T>
+        <text {...(host ? { "data-shell-host": "" } : {})} x={W - 18} y={24} fontSize={12} textAnchor="end" style={{ fill: SOFT }}>
+            {children}
+        </text>
     </>
 );
 
@@ -282,7 +337,7 @@ const BACKUPS: [string, string][] = [
     ["Monday, 03:00", "1.2 GB"],
 ];
 const Restore = ({ at, right, infected, done }: { at: number; right: string; infected?: boolean; done: string }) => (
-    <>
+    <Panel menu={1}>
         <Bar title="Backups" right={right} />
         <At from={at + 0.14}>
             <R x={10} y={91} w={W - 20} h={40} r={6} fill={CARD} stroke={GREEN} />
@@ -306,7 +361,7 @@ const Restore = ({ at, right, infected, done }: { at: number; right: string; inf
         <At from={at + 0.14}>
             <circle cx={28} cy={111} r={3.5} style={{ fill: GREEN }} />
         </At>
-        <R x={0} y={196} w={W} h={1} fill={LINE} />
+        <R x={0} y={196} w={W} h={1} fill={HAIR} />
         <At from={0} to={at + 0.3}>
             <T x={18} y={233} fill={MID}>
                 Files, database, email
@@ -330,13 +385,13 @@ const Restore = ({ at, right, infected, done }: { at: number; right: string; inf
         <Button x={W - 106} y={214} w={88} press={at + 0.24}>
             Restore
         </Button>
-    </>
+    </Panel>
 );
 
 const SITES = ["shop.com", "studio.io", "lawfirm.com", "bakery.com"];
 const updated = (i: number) => 2.42 + i * 0.1;
 const Updates = () => (
-    <>
+    <Panel menu={0}>
         <Bar title="WP Manager" right="4 websites" />
         {SITES.map((site, i) => (
             <React.Fragment key={site}>
@@ -359,7 +414,7 @@ const Updates = () => (
                         7.1.4
                     </T>
                 </At>
-                <R x={18} y={80 + i * 36} w={W - 36} h={1} fill={LINE} />
+                <R x={18} y={80 + i * 36} w={W - 36} h={1} fill={HAIR} />
             </React.Fragment>
         ))}
         <At from={2.1}>
@@ -370,11 +425,11 @@ const Updates = () => (
         <Button x={W - 100} y={214} w={82} press={2.32}>
             Update
         </Button>
-    </>
+    </Panel>
 );
 
 const Clone = () => (
-    <>
+    <Panel menu={0}>
         <Bar title="Clone website" right="shop.com" />
         {[
             ["From", "shop.com"],
@@ -399,13 +454,13 @@ const Clone = () => (
         <Button x={W - 88} y={214} w={70} press={3.06}>
             Clone
         </Button>
-    </>
+    </Panel>
 );
 
 const CHECKS = ["Home", "Cart", "Checkout"];
 const Test = () => (
-    <>
-        <R x={0} y={0} w={148} h={H} fill={CARD} />
+    <Panel menu={0}>
+        <R x={8} y={8} w={142} h={H - 16} r={9} fill={CARD} />
         <T x={16} y={28} size={14} bold>
             Git
         </T>
@@ -438,8 +493,8 @@ const Test = () => (
             </React.Fragment>
         ))}
         {/* the staging website, first with the old theme, then with the new one */}
-        <R x={164} y={16} w={220} h={22} r={11} fill={CARD} />
-        <T x={176} y={31} size={11.5} fill={MID}>
+        <R x={164} y={12} w={220} h={24} r={7} fill={CARD} stroke={HAIR} />
+        <T x={176} y={28} size={11.5} fill={MID}>
             staging.shop.com
         </T>
         <At from={0} to={4.36}>
@@ -453,7 +508,7 @@ const Test = () => (
             <T x={180} y={84} size={17} bold>
                 Winter sale
             </T>
-            <R x={180} y={98} w={62} h={20} r={10} fill={GREEN} />
+            <R x={180} y={98} w={62} h={20} r={6} fill={GREEN} />
             <T x={211} y={112} size={11} mid bold fill="var(--np-000)">
                 Shop now
             </T>
@@ -465,19 +520,19 @@ const Test = () => (
                 </React.Fragment>
             ))}
         </At>
-    </>
+    </Panel>
 );
 
 const MERGE: [number, string, string][] = [
-    [0, "$ git checkout main", INK],
-    [5.04, "$ git merge staging", INK],
-    [5.08, "  Fast-forward, 12 files changed", MID],
-    [5.12, "$ git push origin main", INK],
-    [5.17, "  main -> main", MID],
+    [0, "$ git checkout main", ON],
+    [5.04, "$ git merge staging", ON],
+    [5.08, "  Fast-forward, 12 files changed", SOFT],
+    [5.12, "$ git push origin main", ON],
+    [5.17, "  main -> main", SOFT],
 ];
 const Merge = () => (
     <>
-        <Bar title="Terminal" right="shop-theme" />
+        <TermBar>shop-theme</TermBar>
         {MERGE.map(([from, text, fill], i) => (
             <At key={text} from={from}>
                 <T x={18} y={68 + i * 25} mono fill={fill}>
@@ -486,9 +541,9 @@ const Merge = () => (
             </At>
         ))}
         <At from={5.22}>
-            <R x={14} y={196} w={W - 28} h={46} r={8} fill="color-mix(in srgb, var(--np-3ecf72) 14%, transparent)" />
-            <Tick x={28} y={219} />
-            <T x={50} y={224} size={14} fill={GREEN}>
+            <R x={14} y={196} w={W - 28} h={46} r={8} fill="#12291f" />
+            <Tick x={28} y={219} color="#34d399" />
+            <T x={50} y={224} size={14} fill="#34d399">
                 OpenPanel: deployed to shop.com
             </T>
         </At>
@@ -501,26 +556,20 @@ const Merge = () => (
 
 const Pill = ({ x, y, w, color, children }: { x: number; y: number; w: number; color: string; children: string }) => (
     <>
-        <R x={x} y={y} w={w} h={18} r={9} fill={`color-mix(in srgb, ${color} 16%, transparent)`} />
-        <T x={x + w / 2} y={y + 13} size={11} mid fill={color}>
+        <R x={x} y={y} w={w} h={18} r={6} fill={`color-mix(in srgb, ${color} 13%, transparent)`} />
+        <circle cx={x + 10} cy={y + 9} r={2.6} style={{ fill: color }} />
+        <T x={x + w / 2 + 5} y={y + 13} size={11} mid fill={color}>
             {children}
         </T>
     </>
 );
 
 // before the alert: draw() in desk-scene.tsx writes the rows, still pictures keep the full disk
-export const TONES = { typed: INK, plain: MID, bad: RED, good: GREEN };
+export const TONES = { typed: ON, plain: SOFT, bad: "#f87171", good: "#34d399" };
 const STILL_ROWS = terminalAt(17).rows;
 export const Shell = () => (
     <>
-        <R x={0} y={0} w={W} h={H} fill={BG} />
-        <R x={0} y={0} w={W} h={38} fill={CARD} />
-        <T x={18} y={24} size={14} bold>
-            Terminal
-        </T>
-        <text data-shell-host="" x={W - 18} y={24} fontSize={12} textAnchor="end" style={{ fill: MID }}>
-            node1
-        </text>
+        <TermBar host>node1</TermBar>
         {Array.from({ length: ROWS }, (_, i) => (
             <text key={i} data-shell="" x={16} y={62 + i * 22} fontSize={12} style={{ fill: TONES[STILL_ROWS[i]?.tone ?? "plain"], fontFamily: "var(--ifm-font-family-monospace)", whiteSpace: "pre" }}>
                 {STILL_ROWS[i]?.text ?? ""}
@@ -548,11 +597,11 @@ const Nodes = () => {
     const country = useContext(Country);
     return (
         <>
-            <R x={0} y={0} w={W} h={H} fill={BG} />
+            <R x={0} y={0} w={W} h={H} r={11} fill={BG} />
             <Bar title="Monitoring" right="3 servers" />
             {NODES.map((name, i) => (
                 <React.Fragment key={name}>
-                    {i > 0 && <R x={18} y={40 + i * 74} w={W - 36} h={1} fill={LINE} />}
+                    {i > 0 && <R x={18} y={40 + i * 74} w={W - 36} h={1} fill={HAIR} />}
                     <circle data-node={i} cx={24} cy={78 + i * 74} r={5} style={{ fill: GREEN }} />
                     <T x={40} y={83 + i * 74} size={15}>
                         {name}
@@ -566,7 +615,7 @@ const Nodes = () => {
 };
 
 const Usage = () => (
-    <>
+    <Panel menu={3}>
         <Bar title="Resource usage" right="node1" />
         {USAGE.map(([name, cpu], i) => (
             <React.Fragment key={name}>
@@ -599,7 +648,7 @@ const Usage = () => (
                 )}
             </React.Fragment>
         ))}
-        <R x={0} y={206} w={W} h={1} fill={LINE} />
+        <R x={0} y={206} w={W} h={1} fill={HAIR} />
         <T x={18} y={237} fill={MID}>
             Server CPU
         </T>
@@ -609,7 +658,7 @@ const Usage = () => (
         <At from={-9} to={NODES_UNTIL}>
             <Nodes />
         </At>
-    </>
+    </Panel>
 );
 
 const ATTACKS: [string, string, string][] = [
@@ -619,7 +668,7 @@ const ATTACKS: [string, string, string][] = [
     ["XSS", "studio.io/?s=", "WAF"],
 ];
 const Attacks = () => (
-    <>
+    <Panel menu={2}>
         <Bar title="Security" right="last hour" />
         {ATTACKS.map(([name, where, by], i) => (
             <At key={name} from={i ? 1.1 + i * 0.13 : 0}>
@@ -635,18 +684,18 @@ const Attacks = () => (
                 <Pill x={W - 92} y={58 + i * 38} w={72} color={RED}>
                     blocked
                 </Pill>
-                <R x={18} y={86 + i * 38} w={W - 36} h={1} fill={LINE} />
+                <R x={18} y={86 + i * 38} w={W - 36} h={1} fill={HAIR} />
             </At>
         ))}
         <Tick x={18} y={228} />
         <T x={38} y={233} fill={GREEN}>
             Visitors get through
         </T>
-    </>
+    </Panel>
 );
 
 const Malware = () => (
-    <>
+    <Panel menu={2}>
         <Bar title="Malware scanner" right="real-time" />
         <T x={18} y={68} fill={MID}>
             New file in the account studio
@@ -691,12 +740,12 @@ const Malware = () => (
                 studio.io stays online
             </T>
         </At>
-    </>
+    </Panel>
 );
 
 const IMPORTED = ["Files", "Databases", "Email accounts", "Domains"];
 const Import = () => (
-    <>
+    <Panel menu={4}>
         <Bar title="Import account" right="from cPanel" />
         <R x={18} y={54} w={W - 36} h={34} r={6} fill={CARD} stroke={LINE} />
         <T x={32} y={76} mono size={12.5}>
@@ -720,7 +769,7 @@ const Import = () => (
                 Account agency is ready
             </T>
         </At>
-    </>
+    </Panel>
 );
 
 export const AGENCY_SCREENS = [Slack, () => <Restore at={1} right="shop.com" infected done="Restored, website online" />, Updates, Clone, Test, Merge];
