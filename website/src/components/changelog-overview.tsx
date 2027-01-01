@@ -6,6 +6,7 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.2.0", "A new design", "OpenAdmin has a new look, and Graphite, Golub and Gavran bring it to your users: the panel, webmail and databases."],
     ["2.1.3", "Disk health monitoring", "Dedicated servers read the SMART data of their disks every hour, and you get an alert before a disk fails."],
     ["2.1.2", "Transfer a domain to another user", "A domain moves with its files, databases, apps, email, FTP and SSL, and everything goes back to the old user if a step fails."],
     ["2.1.1", "Move accounts without errors", "Websites stay online while an account moves to another server: visitors wait a few seconds at most, and every requirement is checked before anything is copied."],

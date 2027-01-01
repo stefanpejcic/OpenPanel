@@ -362,7 +362,7 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 
 ## Version
 
-Latest OpenPanel version is: **2.1.3** - [View Changelog](https://openpanel.com/docs/changelog/2.1.3/)
+Latest OpenPanel version is: **2.2.0** - [View Changelog](https://openpanel.com/docs/changelog/2.2.0/)
 
 ## Contribute & Security
 

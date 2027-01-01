@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { amber, Box, Btn, Card, Caret, dim, Field, green, Head, ink, line, Meter, mid, Show, Steps, Tag, typeText, useLoop, wait, wideOnly, foot } from "./flow-kit";
 import { I, Ico } from "./ui";
 
-const VERSION = "2.1.3";
+const VERSION = "2.2.0";
 
 type Server = { name: string; ip: string; users: number; load: string; cpus: number; ram: number; disk: number };
 const SERVERS: Server[] = [

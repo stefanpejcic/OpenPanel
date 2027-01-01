@@ -23,8 +23,20 @@ const Hi = ({ children }: { children: React.ReactNode }) => (
 
 const messages: Message[] = [
     {
-        id: "multi-server",
+        id: "new-design",
         tag: "New",
+        text: (
+            <>
+                <Hi>OpenPanel 2.2</Hi>: a new design for OpenAdmin, and Graphite, a new theme for your users.
+            </>
+        ),
+        short: <><Hi>OpenPanel 2.2</Hi>, a new design</>,
+        href: "/blog/openpanel-2-2-new-design/?utm_source=docs&utm_content=new-design",
+        cta: "See what's new",
+    },
+    {
+        id: "multi-server",
+        tag: "Multi-server",
         text: (
             <>
                 <Hi>Multi-server</Hi> in 2.0.20: manage every OpenPanel server from one OpenAdmin.
@@ -107,7 +119,7 @@ export const TopAnnouncement = () => {
     const [m, setM] = React.useState<Message | null>(null);
 
     React.useEffect(() => {
-        // the first message gets half of the views and the rest are split evenly
+        // the new design gets half of the views and the rest are split evenly
         setM(
             Math.random() < 0.5
                 ? messages[0]

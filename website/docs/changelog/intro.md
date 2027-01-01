@@ -5,19 +5,19 @@
 | Version| Release date | 
 |---|---|
 |__[1.7.67](/docs/changelog/1.7.67)__|  |
-|__[2.2.0](/docs/changelog/2.2.0)__|  |
 |__[2.2.1](/docs/changelog/2.2.1)__|  |
 
 ### Latest
 
 | Version| Release date | 
 |---|---|
-|__[2.1.3](/docs/changelog/2.1.3)__| December 30, 2026 |
+|__[2.2.0](/docs/changelog/2.2.0)__| January 1, 2027 |
 
 ### Previous versions
 
 | Version| Release date | 
 |---|---|
+|__[2.1.3](/docs/changelog/2.1.3)__| December 30, 2026 |
 |__[2.1.2](/docs/changelog/2.1.2)__| December 28, 2026 |
 |__[2.1.1](/docs/changelog/2.1.1)__| December 27, 2026 |
 |__[2.1.0](/docs/changelog/2.1.0)__| December 27, 2026 |
