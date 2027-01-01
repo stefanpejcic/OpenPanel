@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # Podman
 
-*OpenAdmin > Services > Podman* gives Administrators visibility into the host's Podman installation and lets them manage the shared image store. It's only available to Administrators and Users, not Resellers. It has five tabs: **Info**, **Images**, **Volumes**, **Networks**, and **Disk Usage**.
+*OpenAdmin > Services > Podman* gives Administrators visibility into the host's Podman installation and lets them manage the shared image store. It's only available to Administrators and Users, not Resellers. The menu on the left has five pages: **Info**, **Images**, **Volumes**, **Networks**, and **Disk Usage**.
 
 ### Info
 

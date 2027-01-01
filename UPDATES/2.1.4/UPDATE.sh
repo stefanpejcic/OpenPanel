@@ -554,3 +554,27 @@ drop_dir_option() {
     rm -f "$tmp"
 }
 drop_dir_option
+
+# new look of the pages for suspended and empty websites and of the welcome mail of a mailbox, a file that was changed on this server stays as it is
+PAGES_DIR="${PAGES_DIR:-/etc/openpanel}"
+PAGES_RAW="${PAGES_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/main}"
+new_pages() {
+    local file sums tmp
+    tmp=$(mktemp) || return 0
+    while read -r file sums; do
+        [ -f "$PAGES_DIR/$file" ] && [ ! -L "$PAGES_DIR/$file" ] || continue
+        case " $sums " in *" $(sha256sum "$PAGES_DIR/$file" | cut -d' ' -f1) "*) ;; *) continue ;; esac
+        # written into the same file, its owner and mode stay
+        curl -fsSL --retry 3 -m 60 "$PAGES_RAW/$file" -o "$tmp" && grep -q '</html>' "$tmp" && cat "$tmp" > "$PAGES_DIR/$file"
+    done <<'PAGES'
+nginx/default_page.html 49b01e6188a165112f068b28544280eecab6cbdefc91d4b4d4ec5e90c42d3536 58ca55d6b6dfda80c1e7143bf771304a77fbd968526bf3ab3931fa707f29ec37
+caddy/templates/suspended_domain.html 9c104a529a9a442a6f56784a755a62206f3da530d30d9137e60aac80bd979b7a
+caddy/templates/suspended_user.html 1f079e49ce85050625a8f6e1dcc26e19923704a1695e6772e9ea3a918b254a20
+caddy/templates/suspended/billing.html b64c8fbcc8829e22595f89436b71bd37aeffb2644da0cf8f1e2434f0b5c1fadc
+caddy/templates/suspended/dmca.html fae5989276311f6fb798db0230a78aa94dfabd2f983ca256563eec65ab4fa48c
+caddy/templates/suspended/phishing.html 2b5cf5b1cb578d983c8d8cd7240c8e6e23e5a30902da79cb644b518f3c6f5189
+openpanel/custom_code/welcome.html 24a99ab2b10c08dbb98845bd55cac4b62206d3b9f8687f22a91d7c6736be6025
+PAGES
+    rm -f "$tmp"
+}
+new_pages

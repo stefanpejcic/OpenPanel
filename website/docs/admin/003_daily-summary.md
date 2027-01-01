@@ -4,9 +4,9 @@ sidebar_position: 3
 
 # Daily summary
 
-The **Daily summary** tab, next to **Dashboard**, **Notifications** and **License**, shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
+The **Daily summary** page, under **Dashboard**, shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
 
-An orange exclamation mark on the tab means something needs attention. It goes away once you open the tab, until the summary of a newer day needs attention again.
+A mark next to it in the menu means something needs attention. It goes away once you open the page, until the summary of a newer day needs attention again.
 
 ## How it's made
 
@@ -33,11 +33,11 @@ Resellers see only their own accounts, worked out from the account summaries whe
 
 ## What it shows
 
-Use the day picker on the right of the tab bar to open one of the saved days.
+Use the day picker in the top bar to open one of the saved days.
 
 ### Totals
 
-The top of the page shows the day, how many servers and accounts it covers, and a one-line summary, with the totals for that day:
+The top of the page says how many things need attention that day, and draws the day as 24 columns, one for each hour. The height is the number of requests, the busiest hour is green and server errors are red. Under it are the totals:
 
 - **Requests**, with the change from the day before
 - **Visitors**

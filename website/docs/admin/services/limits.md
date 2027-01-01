@@ -13,7 +13,7 @@ The **Service limits** section shows what each system service uses right now and
 
 Each row is one service container with:
 
-- a status dot, green when it's running, orange or red when it's close to a limit, gray when it isn't running
+- a status dot, green when it's running, yellow or red when it's close to a limit, gray when it isn't running
 - **CPU** and **Memory**: a ring with the current usage against the limit, the usage and the allocated limit
 - **Processes**: how many processes the container runs
 

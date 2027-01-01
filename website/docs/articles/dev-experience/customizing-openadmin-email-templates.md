@@ -17,7 +17,9 @@ This directory doesn't exist by default. To customize a template, copy the origi
 | `email_admin_notifications.html` | Generic admin notification emails | [view on GitHub](https://github.com/stefanpejcic/openadmin/blob/main/internal/webtemplates/email_admin_notifications.html) |
 | `email_daily_system_report.html` | The daily usage report email (CPU/RAM/disk usage, user/domain/website counts) | [view on GitHub](https://github.com/stefanpejcic/openadmin/blob/main/internal/webtemplates/email_daily_system_report.html) |
 
-Each file is a standard Go `html/template` file and can use the same `{{.Field}}` placeholders as the built-in template it replaces (e.g. `{{.Title}}`, `{{.Message}}`, `{{.Hostname}}`).
+Each file is a standard Go `html/template` file and can use the same `{{.Field}}` placeholders as the built-in template it replaces (e.g. `{{.Title}}`, `{{.Message}}`, `{{.Hostname}}`). The welcome email also has `{{.Login}}`, the rows with the address, username and password, and `{{.LoginURL}}`.
+
+The built-in emails got a new look in version 2.1.4. Your own versions stay as you made them.
 
 ## Password reset email
 

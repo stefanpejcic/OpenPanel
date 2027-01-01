@@ -203,10 +203,12 @@ Example response:
 
 ## Single user
 
-To view detailed information about a user, and edit their settings, click on their username in the users table. The user page has tabs for Overview, Services, Storage, Volumes, Resource usage, Activity and Login log, and a menu with Permissions, Export, Suspend (replaced by a single Unsuspend action if the account is already suspended) and Delete. Every account setting is edited in place on the [Overview](#overview) tab. On a tablet the menu shows only icons, hover one to see its name.
+To view detailed information about a user, and edit their settings, click on their username in the users table. The menu on the left of the page has Overview, Services, Storage, Volumes, Networks, Resource usage, Activity and Login log, and below them Permissions, Export, Suspend (Unsuspend if the account is already suspended) and Delete. Every account setting is edited in place on the [Overview](#overview) tab. On a tablet the menu shows only icons, hover one to see its name.
 
 Next to **Log in as user** at the top of the page is the account's private note. Only admins and resellers see it, never the user. Click the dashed field to write one, it's saved as soon as you leave the field. A saved note shows in yellow, hover it and click the pencil to change or clear it.
 
+
+The drawing at the top shows the account as it runs: its domains, web server, PHP versions, databases and other services, each as one block. Green is a running container, yellow one that is at 90% of its CPU, memory or process limit, and red one that stopped with an error, keeps restarting or fails its health check. Point at a block for the numbers, click it to open the service.
 
 ### Statistics
 
@@ -249,7 +251,7 @@ Click the arrows next to Name, Image, CPU, Memory or PIDs to sort the services.
 
 Click the pencil next to a service's CPU, Memory or PIDs to change its limit, it's saved without reloading the page and applied to the running container right away. `0` removes a process limit right away. For CPU or memory, `0` is saved and the page offers to restart the service, since a running container can't drop those limits. Restarting it recreates the container with the new limits.
 
-Click a service name to see its details: status (green running, orange starting or paused, red stopped or not created), when it started, restarts, image, restart policy, what it depends on, networks with their IPs, ports, volumes, command and healthcheck. **Edit service** in the details opens just that service's part of `docker-compose.yml` and the `.env` variables it uses, one field each. Variables that pick an image tag are a select of the tags on Docker Hub, and ports are read only since OpenPanel sets them. The changes are checked before they're saved, then the page offers to restart the service so they apply.
+Click a service name to see its details: status (green running, yellow starting or paused, red stopped or not created), when it started, restarts, image, restart policy, what it depends on, networks with their IPs, ports, volumes, command and healthcheck. **Edit service** in the details opens just that service's part of `docker-compose.yml` and the `.env` variables it uses, one field each. Variables that pick an image tag are a select of the tags on Docker Hub, and ports are read only since OpenPanel sets them. The changes are checked before they're saved, then the page offers to restart the service so they apply.
 
 An 'Edit Services' button also lets Administrators edit the raw service configuration of the whole account.
 

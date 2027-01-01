@@ -15,17 +15,19 @@ Every domain on the server is checked the same way as on the user's own **Emails
 
 | Record | OK when |
 |---|---|
-| **DKIM** | The `mail._domainkey` TXT record matches the DKIM key the mail server generated for the domain. **Mismatch** means a different key is published. |
+| **DKIM** | The `mail._domainkey` TXT record matches the DKIM key the mail server generated for the domain. **Mismatch** means a different key is published. **Not verified** means a record is published, but the server has no key for the domain to compare it with. |
 | **SPF** | The domain's SPF record allows the owner's dedicated IP address, or the server's IP when the user has none. **Wrong IP** means an SPF record exists but doesn't include that address. |
 | **DMARC** | A `_dmarc` TXT record exists. |
 
-**Status** is **Good** when all three are OK, otherwise **Needs changes**. Click **Edit DNS** to open the domain in the [DNS Zone Editor](/docs/admin/domains/dns).
+**No answer** means DNS didn't answer in time, so it isn't known if the record exists.
 
-When the PTR record (reverse DNS) of the server's IP is missing or wrong, a line at the top of the page says so and what it should be, with a link to the check in the [Security center](/docs/admin/security/center).
+**Status** is **Good** when all three are OK and **Needs changes** when a record is missing or wrong. It's **Not verified** when nothing is wrong but a record couldn't be compared or DNS didn't answer. Click **Edit DNS** to open the domain in the [DNS Zone Editor](/docs/admin/domains/dns).
 
-Use the search box to filter by domain or owner, and click a column name to sort by it.
+When the PTR record (reverse DNS) of the server's IP is missing or wrong, a notification says so and what it should be when you open the page. The check is in the [Security center](/docs/admin/security/center).
 
-The records are looked up in DNS a few domains at a time and the results are kept for 5 minutes. Click **Check again** to look them up right away, for example after changing a DNS zone.
+The page shows 100 domains at a time. Search by domain or owner, filter by status, or click a column name to sort by it. All three work on all domains, not only the ones on the open page.
+
+Only the domains on the open page are looked up while it opens, for up to 2 seconds. The rest are checked in the background and show **Checking** until their first result is in, reload the page to see them. Results are kept for 5 minutes. Click **Check again** to look them up right away, for example after changing a DNS zone.
 
 ## Domain details
 

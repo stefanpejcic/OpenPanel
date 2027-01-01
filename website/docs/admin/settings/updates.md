@@ -43,7 +43,7 @@ A recommendation is shown under the list for the two options that skip security 
 Both link to [how to update manually](/docs/opencli/update/), and also say how many days ago the last update ran when that's over a month (Never) or 90 days (Major versions only).
 
 ## Update history
-Every update that ran on this server, newest first, with the version, how it ended and when. **Completed** means everything went well. For an update with errors the first error is shown under the version, and **Failed** means the new version was not installed. Click an update to open its log.
+Every update that ran on this server, newest first, with the version, how it ended and when. **Completed** means everything went well. For an update with errors the first error is shown under the version, and **Failed** means the new version was not installed. Click an update to open it: every step with the time it took, and the errors and warnings in red and yellow. The full log can be searched, copied, downloaded or deleted.
 
 ![Update history section with the version, result and time of each update](/img/openadmin-screenshots/settings/updates-logs.png#gh-light-mode-only)
 ![Update history section with the version, result and time of each update](/img/openadmin-screenshots/settings/updates-logs_dark.png#gh-dark-mode-only)
