@@ -1240,7 +1240,7 @@ export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
 };
 
 export const FinalCta = () => (
-    <section id="playground" className="op-night op-stage mt-24 mb-10 py-16" style={{ scrollMarginTop: "6rem" }}>
+    <section id="playground" className="op-night op-stage mt-24 py-16" style={{ scrollMarginTop: "6rem" }}>
         <div className={s.closerArt}>
             <ServerArt busy />
         </div>

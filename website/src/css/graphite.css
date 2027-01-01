@@ -136,11 +136,10 @@ html[data-theme="light"] .op-sheet.op-sheet.op-sheet.op-sheet {
 .op-night.op-first {
     border-radius: 0 0 14px 14px;
 }
-/* as wide as the screen, with a small edge around it */
-.op-stage {
-    width: calc(100% - 24px);
-    max-width: 1456px;
-    margin-inline: auto;
+/* the closing call to action, from edge to edge on top of the footer */
+.op-night.op-stage {
+    border-radius: 14px 14px 0 0;
+    box-shadow: none;
 }
 
 /* --- the menus of the header ------------------------------------------------ */

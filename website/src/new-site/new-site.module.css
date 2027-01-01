@@ -468,12 +468,11 @@
     --p: 0;
     position: relative;
     height: 220vh;
-    margin-bottom: 40px;
 }
 .closer .closerStick {
     position: sticky;
     top: 80px;
-    height: calc(100vh - 92px);
+    height: calc(100vh - 80px);
     display: flex;
     align-items: center;
 }
