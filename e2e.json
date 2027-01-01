@@ -3,40 +3,16 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2027-01-01T04:21:56.502Z",
-   "duration_s": 4698,
-   "passed": 788,
-   "failed": 14,
+   "started": "2027-01-01T07:54:39.805Z",
+   "duration_s": 4461,
+   "passed": 798,
+   "failed": 5,
    "flaky": 0,
-   "skipped": 71,
+   "skipped": 70,
    "total": 873,
-   "commit": "7b7c5dd",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/53087607116",
+   "commit": "340bcdc",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/53109410189",
    "failed_tests": [
-    {
-     "file": "server_root_password.spec.ts",
-     "title": "root password page loads with expected fields"
-    },
-    {
-     "file": "server_root_password.spec.ts",
-     "title": "password field rejects apostrophe via pattern attribute"
-    },
-    {
-     "file": "a-plans.spec.ts",
-     "title": "check columns for hosting plans"
-    },
-    {
-     "file": "dashboard_layout.spec.ts",
-     "title": "a saved order and width survive a reload, an empty layout resets them"
-    },
-    {
-     "file": "domains_ratelimit.spec.ts",
-     "title": "a custom per-IP limit is enforced with 429"
-    },
-    {
-     "file": "emails_accounts_effect.spec.ts",
-     "title": "a receive restriction refuses mail and lifting it accepts it again"
-    },
     {
      "file": "login_page.spec.ts",
      "title": "the login page asks for a passkey only after the button"
@@ -44,18 +20,6 @@
     {
      "file": "reseller_features.spec.ts",
      "title": "users of the reseller see it in OpenPanel, others don't"
-    },
-    {
-     "file": "reseller_plans.spec.ts",
-     "title": "create, edit and delete a reseller package"
-    },
-    {
-     "file": "server_timezone.spec.ts",
-     "title": "a city that is typed or clicked on the map is picked"
-    },
-    {
-     "file": "settings_defaults.spec.ts",
-     "title": "the raw template files are saved"
     },
     {
      "file": "settings_defaults.spec.ts",
@@ -74,27 +38,39 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-25T20:32:37.427Z",
-   "duration_s": 1455,
-   "passed": 862,
-   "failed": 3,
+   "started": "2027-01-01T14:58:04.650Z",
+   "duration_s": 1597,
+   "passed": 1002,
+   "failed": 6,
    "flaky": 0,
-   "skipped": 82,
-   "total": 947,
-   "commit": "7cb386b",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51843471500",
+   "skipped": 94,
+   "total": 1102,
+   "commit": "057bf31",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/53154234526",
    "failed_tests": [
     {
-     "file": "java.spec.ts",
-     "title": "2. install app"
+     "file": "serial/rtl.spec.ts",
+     "title": "Arabic mirrors the pages, not the code on them"
     },
     {
-     "file": "lib/cms.ts",
-     "title": "moodle: restore that backup"
+     "file": "api_other_account.spec.ts",
+     "title": "the other account didn't change"
     },
     {
-     "file": "waf.spec.ts",
-     "title": "waf on/off and disabled rules for domain"
+     "file": "domain_redirect_hsts.spec.ts",
+     "title": "HSTS on and off sends and removes the header"
+    },
+    {
+     "file": "phone.spec.ts",
+     "title": "no page is wider than the screen"
+    },
+    {
+     "file": "sites_scan.spec.ts",
+     "title": "the scan offers a site that is only on the disk and lists it"
+    },
+    {
+     "file": "webserver_reload.spec.ts",
+     "title": "websites answer after a reload while a slow request is running"
     }
    ]
   }
