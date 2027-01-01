@@ -365,6 +365,17 @@ const fakeBotControl = async page => {
   });
 };
 
+// the demo never updates itself, show the choice a new server has; nothing is saved
+const updatesCard = title => async page => {
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll('main input[type=radio]')][0];
+    all?.click();
+    const off = [...document.querySelectorAll('main *')].find(e => !e.children.length && e.textContent.trim() === 'Off');
+    if (off) off.textContent = 'All versions';
+  });
+  await cardOf(title)(page);
+};
+
 export const pages = {
   'accounts/users': {
     url: '/users',
@@ -943,10 +954,10 @@ export const pages = {
   'settings/updates': {
     url: '/settings/updates',
     shots: [
-      { name: 'current', alt: 'Current version section with the installed and latest version and the changelog link', prepare: markSectionId('Current version'), crop: { from: '[data-shot=section]', pad: 16 } },
-      { name: 'auto', alt: 'Auto Updates section with the update preference dropdown', prepare: markSectionId('Auto Updates'), crop: { from: '[data-shot=section]', pad: 16 } },
-      { name: 'logs', alt: 'Update Logs section listing the update log files', prepare: markSectionId('Update Logs'), crop: { from: '[data-shot=section]', pad: 16 } },
-      { name: 'rollback', alt: 'Rollback section for returning to a previous version', prepare: markSectionId('Rollback'), crop: { from: '[data-shot=section]', pad: 16 } },
+      { name: 'current', alt: 'Current version section with the installed and latest version, the last update and automatic updates', prepare: updatesCard('Current version'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'auto', alt: 'Automatic updates section with the four choices', prepare: updatesCard('Automatic updates'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'logs', alt: 'Update history section with the version, result and time of each update', prepare: updatesCard('Update history'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'rollback', alt: 'Rollback section for returning to a previous version', prepare: updatesCard('Rollback'), crop: { from: '[data-shot=card]', pad: 12 } },
     ],
   },
   'settings/api': {
