@@ -184,7 +184,17 @@ func handleAccountSettings(a *appctx.App, w http.ResponseWriter, r *http.Request
 		sess, _ := a.Sessions.Get(r, session.CookieName)
 		ip := reqip.ClientIP(r)
 
-		if newPassword != "" && newPassword == confirmPassword {
+		changesPassword := newPassword != "" && newPassword == confirmPassword
+		if changesPassword || newEmail != currentEmail {
+			if errMsg := checkCurrentPassword(a, r, sess, userID, currentUsername); errMsg != "" {
+				flash.Add(sess, "error", errMsg)
+				_ = a.Sessions.Save(r, w, sess)
+				http.Redirect(w, r, "/account", http.StatusFound)
+				return
+			}
+		}
+
+		if changesPassword {
 			if errMsg := updatePasswordByID(ctx, a, sess, userID, newPassword); errMsg != "" {
 				flash.Add(sess, "error", passwordErrorText(a, r, errMsg))
 			} else {

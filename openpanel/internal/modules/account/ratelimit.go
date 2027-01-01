@@ -31,9 +31,12 @@ type window struct {
 	count int
 }
 
+var loginLimiters sync.Map // one per app, the login page and the account page count together
+
 func newLoginRateLimiter(a *appctx.App) *loginRateLimiter {
 	limit := web.AtoiDefault(a.Config.Get("login_ratelimit", ""), 5)
-	return &loginRateLimiter{limit: limit, windows: map[string]*window{}}
+	l, _ := loginLimiters.LoadOrStore(a, &loginRateLimiter{limit: limit, windows: map[string]*window{}})
+	return l.(*loginRateLimiter)
 }
 
 func (l *loginRateLimiter) Allow(ip string) bool {
@@ -86,6 +89,25 @@ func clearFailedAttempts(ip string) {
 
 // handleRateLimitExceeded logs the throttled attempt, tracks a separate in-memory failure counter per IP, and temporarily blocks the IP via CSF once that counter passes login_blocklimit
 func handleRateLimitExceeded(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	countRateLimited(a, r)
+
+	if strings.HasPrefix(r.URL.Path, "/api/") {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusTooManyRequests)
+		fmt.Fprintf(w, `{"error":"rate_limit_exceeded","message":"Too many requests. Please try again later."}`)
+		return
+	}
+
+	sess, _ := a.Sessions.Get(r, session.CookieName)
+	locale := resolveLocale(a, r, sess)
+	t := a.I18n.Translator(locale)
+	flash.Add(sess, "warning", t.Get("Too many failed login attempts. Please try again later."))
+	_ = a.Sessions.Save(r, w, sess)
+	http.Redirect(w, r, "/login", http.StatusFound)
+}
+
+// countRateLimited logs an attempt over the limit and blocks the address after login_blocklimit of them
+func countRateLimited(a *appctx.App, r *http.Request) {
 	ip := reqip.ClientIP(r)
 	postLimit := web.AtoiDefault(a.Config.Get("login_ratelimit", ""), 5)
 	blockLimit := web.AtoiDefault(a.Config.Get("login_blocklimit", ""), 20)
@@ -101,20 +123,6 @@ func handleRateLimitExceeded(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	if count > blockLimit {
 		blockIPTemporarily(ip, blockLimit)
 	}
-
-	if strings.HasPrefix(r.URL.Path, "/api/") {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusTooManyRequests)
-		fmt.Fprintf(w, `{"error":"rate_limit_exceeded","message":"Too many requests. Please try again later."}`)
-		return
-	}
-
-	sess, _ := a.Sessions.Get(r, session.CookieName)
-	locale := resolveLocale(a, r, sess)
-	t := a.I18n.Translator(locale)
-	flash.Add(sess, "warning", t.Get("Too many failed login attempts. Please try again later."))
-	_ = a.Sessions.Save(r, w, sess)
-	http.Redirect(w, r, "/login", http.StatusFound)
 }
 
 // blockIPTemporarily appends a CSF tempban entry if CSF is installed, otherwise just logs that it couldn't

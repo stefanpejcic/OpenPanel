@@ -328,7 +328,7 @@ func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, s
 
 	sess.Values["user_id"] = userID
 	sess.Values["user_ip"] = ip
-	if err := logUserLogin(a, r, sess, userID, username, ip); err != nil {
+	if err := logUserLogin(a, r, sess, userID, username, ip, notifyKind); err != nil {
 		log.Printf("LOGIN - failed to record login session: %v", err)
 	}
 	if err := a.Sessions.Save(r, w, sess); err != nil {
@@ -341,7 +341,7 @@ func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, s
 }
 
 // logUserLogin creates the Redis-backed session record RequireLogin validates on every later request, the .lastlogin history is written in the background
-func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username, ip string) error {
+func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username, ip, via string) error {
 	// the new login's grant first: the agents act for the account only with it, the folder below is written through one
 	grants.Use(r.Context(), grants.From(r.Context()))
 	userFolder := filepath.Join("/etc/openpanel/openpanel/core/users", username)
@@ -362,6 +362,7 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 		"ip_address": ip,
 		"created_at": time.Now().UTC().Format(isoLayout),
 		"username":   username,
+		"login":      via,
 	}
 	if g := grants.From(r.Context()); g != "" {
 		data["grant"] = g
@@ -480,7 +481,7 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = tenantfs.Remove(tokenPath)
-	if err := logUserLogin(a, r, sess, userID, loginUsername, ip); err != nil {
+	if err := logUserLogin(a, r, sess, userID, loginUsername, ip, loginAutologin); err != nil {
 		log.Printf("LOGIN - failed to record autologin session: %v", err)
 	}
 	if impersonate != "" || r.Form.Get(session.SupportKey) != "" {

@@ -32,6 +32,7 @@ import (
 type fakeUser struct {
 	username, email, context string
 	twofa                    bool
+	password                 string // stored hash
 }
 
 type fakeToken struct {
@@ -215,6 +216,17 @@ func (st *fakeStmt) Query(args []driver.Value) (driver.Rows, error) {
 			}
 		}
 		return &fakeRows{cols: []string{"id", "u", "e"}}, nil
+	case strings.Contains(st.q, "SELECT id, twofa_enabled FROM users WHERE username"):
+		for id, u := range s.users {
+			if u.username == args[0].(string) {
+				return &fakeRows{cols: []string{"id", "t"}, vals: [][]driver.Value{{int64(id), u.twofa}}}, nil
+			}
+		}
+		return &fakeRows{cols: []string{"id", "t"}}, nil
+	case strings.Contains(st.q, "SELECT password FROM users WHERE id"):
+		if u := s.users[argInt(args[0])]; u != nil {
+			return &fakeRows{cols: []string{"p"}, vals: [][]driver.Value{{u.password}}}, nil
+		}
 	case strings.Contains(st.q, "SELECT SHA2(password,256) FROM users WHERE id"):
 		if u := s.users[argInt(args[0])]; u != nil {
 			return &fakeRows{cols: []string{"p"}, vals: [][]driver.Value{{"$2b$12$fakehash"}}}, nil

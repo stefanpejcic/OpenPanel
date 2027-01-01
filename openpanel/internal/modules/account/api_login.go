@@ -99,7 +99,7 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	knownIP := loginIPIsKnown(result.Username, ip)
 	// api clients get the jwt, the browser's own panel cookie is left alone
 	apiSess := &sessions.Session{Values: map[interface{}]interface{}{}}
-	if err := logUserLogin(a, r, apiSess, result.UserID, result.Username, ip); err != nil {
+	if err := logUserLogin(a, r, apiSess, result.UserID, result.Username, ip, "api"); err != nil {
 		writeAPIJSON(w, http.StatusInternalServerError, map[string]any{"error": "internal_error"})
 		return
 	}

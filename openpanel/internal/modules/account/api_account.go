@@ -74,6 +74,12 @@ func apiAccountUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	newPassword := strings.TrimSpace(body.Password)
 	newUsername := strings.TrimSpace(body.Username)
 
+	// the AI assistant runs on the browser's login, the account page asks for the current password there
+	if auth.Via(r) == auth.ViaAI && (newPassword != "" || newEmail != "" && newEmail != currentEmail) {
+		writeAPIAccountJSON(w, http.StatusForbidden, map[string]string{"error": "Change the email or the password on the Email & password page, it asks for the current password."})
+		return
+	}
+
 	ip := reqip.ClientIP(r)
 	var actions []string
 

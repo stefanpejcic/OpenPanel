@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mcptokens"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -35,6 +36,7 @@ type AccountPageData struct {
 	web.LayoutData
 	PermitUsernameChangeByUser bool
 	CurrentEmail               string
+	AskPassword                bool // the current password is needed for a new email or password
 	// the side cards: 2FA state and where this and the previous login came from
 	TwofaEnabled          bool
 	ThisIP                string
@@ -56,6 +58,8 @@ func renderAccountPage(a *appctx.App, w http.ResponseWriter, r *http.Request, pe
 	currentEmail, _ := injected["current_email"].(string)
 	data := AccountPageData{LayoutData: layout, PermitUsernameChangeByUser: permitUsernameChange == "yes", CurrentEmail: currentEmail, ThisIP: reqip.ClientIP(r), PasskeyCount: -1}
 	if userID, ok := auth.UserID(r); ok {
+		sess, _ := a.Sessions.Get(r, session.CookieName)
+		data.AskPassword = needsCurrentPassword(r.Context(), a, sess, userID)
 		if st, err := a.Get2FAStatusForUser(r.Context(), userID); err == nil {
 			data.TwofaEnabled = st.Enabled
 		}
