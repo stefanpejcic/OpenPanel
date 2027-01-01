@@ -26,6 +26,45 @@ raise_aio_limit() {
 }
 raise_aio_limit
 
+# an idle Redis or Valkey wakes up 10 times a second for its own upkeep, with hz 2 it uses about 80% less CPU and answers requests as fast as before
+# in the compose files it counts once the container is recreated, the running ones get it now without a restart; another hz set by the user stays
+ACCOUNTS_ROOT="${ACCOUNTS_ROOT:-}"
+calm_idle_caches() {
+    python3 - "$ACCOUNTS_ROOT" "${COMPOSE_TEMPLATES:-/etc/openpanel/docker/compose/2.0}" <<'PY' || echo "hz of Redis and Valkey could not be set in the compose files of accounts"
+import glob, os, re, stat, sys
+
+LIST = re.compile(r'(?m)^( +command: *\[ *"(?:redis|valkey)-server".*?) *\]( *)$')
+SHELL = re.compile(r'(?m)^( +command: *\[ *"sh", *"-c", *".*docker-entrypoint\.sh (?:redis|valkey)-server)(?= )(.*)$')
+done = 0
+for path in sorted(glob.glob(sys.argv[1] + "/home/*/docker-compose.yml")) + [sys.argv[2] + "/docker-compose.yml"]:
+    try:
+        # accounts own these files, a link in their place is not followed
+        fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        continue
+    with os.fdopen(fd, "r+b") as f:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > 1 << 20:
+            continue
+        old = f.read().decode("utf-8", "surrogateescape")
+        new = LIST.sub(lambda m: m[0] if "--hz" in m[0] else m[1] + ', "--hz", "2"]' + m[2], old)
+        new = SHELL.sub(lambda m: m[0] if "--hz" in m[0] else m[1] + " --hz 2" + m[2], new)
+        if new != old:
+            # in place so the owner and mode stay, the new text is never shorter
+            f.seek(0)
+            f.write(new.encode("utf-8", "surrogateescape"))
+            done += 1
+if done:
+    print(f"Redis and Valkey use less CPU when idle: {done} compose files updated")
+PY
+    local pid uid
+    for pid in $(pgrep -x 'redis-server|valkey-server'); do
+        uid=$(sed -nE 's/.*user-([0-9]+)\.slice.*/\1/p' "/proc/$pid/cgroup" 2>/dev/null | head -n1)
+        [ -S "/run/user/${uid:-none}/podman/podman.sock" ] && echo "$uid $(cat "/proc/$pid/comm")"
+    done | sort -u | sed 's/-server$//' | xargs -r -P 8 -L 1 bash -c 'timeout 20 podman --url "unix:///run/user/$0/podman/podman.sock" exec "$1" sh -c "c=\$(command -v $1-cli) && [ \"\$(\$c config get hz | tail -n1)\" = 10 ] && \$c config set hz 2" >/dev/null 2>&1; true'
+}
+calm_idle_caches
+
 # cron jobs of accounts are started by one opencli command every minute, a cron container and docker-proxy per account took about 50 MB each
 # an account that can't be moved keeps its cron container and its jobs run like before; copies of the old files are in core/users/<account>/cron-before-migrate
 CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"
