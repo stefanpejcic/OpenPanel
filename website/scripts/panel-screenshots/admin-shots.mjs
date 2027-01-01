@@ -17,6 +17,12 @@ const DEMO_NAMES = {
   // the e2e test server, longer names first so the short ones don't match inside them
   stefan2stefan2: 'anna',
   testinguser2: 'lucas',
+  e2elocal: 'admin',
+  dashmail: 'oliver',
+  dashdb: 'sofia',
+  dashftp: 'nina',
+  dashbox: 'peter',
+  dashdom: 'laura',
   'daliradi.com': 'mycafe.com',
   'wrerrw@': 'info@',
   daliradi_com: 'mycafe_com',

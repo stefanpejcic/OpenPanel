@@ -8,7 +8,7 @@ OpenAdmin UI can be navigated using keyboard shortcuts.
 
 ## Available shortcuts
 
-To view all available shortcuts: `Ctrl` + `K` 
+To view all available shortcuts, press `?` on any page. `Ctrl` + `K` or `F` opens the search.
 
 | Shortcut                     | Action                          | URL Path                      |
 |-----------------------------|----------------------------------|-------------------------------|

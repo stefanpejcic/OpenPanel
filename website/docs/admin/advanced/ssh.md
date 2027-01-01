@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # SSH access
 
-*OpenAdmin > Server > SSH Access* allows Administrators to view and modify current server SSH configuration. The current SSH service status (active/inactive) is shown in the top-right of the page.
+*OpenAdmin > Server > SSH Access* allows Administrators to view and modify current server SSH configuration. The current SSH service status (active/inactive) is shown at the top of the page.
 
 ![SSH Access page with the port, root login and authentication settings and the menu of its sections](/img/openadmin-screenshots/advanced/ssh-basic.png#gh-light-mode-only)
 ![SSH Access page with the port, root login and authentication settings and the menu of its sections](/img/openadmin-screenshots/advanced/ssh-basic_dark.png#gh-dark-mode-only)

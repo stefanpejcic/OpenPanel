@@ -5,28 +5,28 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { Caret, line, Show, typeText, useLoop, wait } from "./flow-kit";
-import { I, Ico, SIDEBAR } from "./ui";
+import { Btn, Card, Caret, dim, foot, Head, ink, line, MiniWeb, Show, Tabs, Tag, typeText, useLoop, wait } from "./flow-kit";
+import { I, Ico } from "./ui";
 
 /* ------------------------------------------------------------------ */
 /* AI Assistant open over the dashboard                                 */
 /* ------------------------------------------------------------------ */
 
 const SITES = [
-    { name: "api.shop-eu.com", type: "Python", icon: I.term },
-    { name: "app.shop-eu.com", type: "Node.js", icon: I.box },
-    { name: "blog.shop-eu.com", type: "WordPress", icon: I.globe },
+    { name: "api.shop-eu.com", type: "Python" },
+    { name: "app.shop-eu.com", type: "Node.js" },
+    { name: "blog.shop-eu.com", type: "WordPress" },
 ];
 
 const Q1 = "How do I point my domain to this server?";
 const Q2 = "Which domains do I have?";
 
 const Code = ({ children }: { children: React.ReactNode }) => (
-    <span className="rounded bg-[color:var(--np-1c1c1c)] px-1.5 py-0.5 font-mono text-[11.5px] text-[color:var(--np-ededed)]">{children}</span>
+    <span className="rounded-[6px] bg-[color:var(--np-1c1c1c)] px-1.5 py-0.5 font-mono text-[11.5px] text-[color:var(--np-ededed)]">{children}</span>
 );
 
 const Bubble = ({ children }: { children: React.ReactNode }) => (
-    <div className="ml-auto w-fit max-w-[90%] rounded-lg bg-[color:var(--np-1c1c1c)] px-3.5 py-2.5 text-[color:var(--np-ededed)]">{children}</div>
+    <div className="ml-auto w-fit max-w-[90%] rounded-[13px] bg-[color:var(--np-1c1c1c)] px-3.5 py-2.5 text-[color:var(--np-ededed)]">{children}</div>
 );
 
 export const AssistantFlow = () => {
@@ -61,47 +61,25 @@ export const AssistantFlow = () => {
 
     return (
         <div ref={root} className="flex text-[13px] leading-[20px]">
-            <div className={clsx("hidden landing-sm:flex flex-col gap-5 px-4 py-5 border-r text-[color:var(--np-6b6b6b)]", line)}>
-                {SIDEBAR.map((d, i) => (
-                    <Ico key={i} d={d} size={16} className={i === 0 ? "text-[color:var(--np-ededed)]" : undefined} />
-                ))}
+            <div className="hidden min-w-0 flex-1 landing-sm:block">
+                <Head title="Welcome back" sub="3 websites, 2 domains" art="" />
+                <Card className="m-3 overflow-hidden">
+                    <div className={clsx("px-4 pt-3.5 pb-2 text-[14px] font-semibold tracking-[-0.02em]", ink)}>Websites</div>
+                    {SITES.map((x) => (
+                        <div key={x.name} className={clsx("flex items-center gap-3 border-t px-4 py-3", line)}>
+                            <MiniWeb className="h-[30px] w-[46px]" />
+                            <span className="min-w-0 flex-1 leading-[16px]">
+                                <span className={clsx("block truncate text-[12.5px] font-semibold", ink)}>{x.name}</span>
+                                <span className={clsx("block text-[11.5px]", dim)}>{x.type}</span>
+                            </span>
+                        </div>
+                    ))}
+                </Card>
             </div>
 
-            <div className="hidden landing-sm:block flex-1 min-w-0 py-5 opacity-70">
-                <div className="px-5">
-                    <div className="text-[15px] text-[color:var(--np-ededed)]">Welcome back</div>
-                    <div className="mt-4 flex gap-6">
-                        {[
-                            ["Websites", "3", "40"],
-                            ["Domains", "2", "40"],
-                        ].map(([k, v, max]) => (
-                            <div key={k}>
-                                <div className="text-[11.5px] text-[color:var(--np-6b6b6b)]">{k}</div>
-                                <div className="text-[15px] text-[color:var(--np-ededed)]">
-                                    {v} <span className="text-[color:var(--np-6b6b6b)]">/ {max}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                <div className={clsx("mt-5 border-t px-5 pt-4 pb-3 text-[color:var(--np-ededed)]", line)}>Websites</div>
-                {SITES.map((x) => (
-                    <div key={x.name} className={clsx("border-t px-5 py-3 flex items-center gap-2.5", line)}>
-                        <span className="w-7 h-7 shrink-0 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center text-[color:var(--np-8a8a8a)]">
-                            <Ico d={x.icon} size={13} />
-                        </span>
-                        <span className="min-w-0 flex-1 leading-[16px]">
-                            <span className="block truncate text-[12.5px] text-[color:var(--np-ededed)]">{x.name}</span>
-                            <span className="block text-[11px] text-[color:var(--np-6b6b6b)]">{x.type}</span>
-                        </span>
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--np-3ecf72)]" />
-                    </div>
-                ))}
-            </div>
-
-            <div className={clsx("w-full landing-sm:w-[330px] shrink-0 landing-sm:border-l bg-[color:var(--np-0f0f0f)] flex flex-col", line)}>
-                <div className={clsx("flex items-center gap-2 px-4 py-3 border-b text-[color:var(--np-ededed)]", line)}>
-                    <span className="rounded bg-[color:var(--np-ededed)] px-1.5 text-[10.5px] font-semibold leading-[18px] text-[color:var(--np-000)]">AI</span>
+            <div className={clsx("w-full landing-sm:w-[330px] shrink-0 landing-sm:border-l bg-[color:var(--np-0a0a0a)] flex flex-col", line)}>
+                <div className={clsx("flex items-center gap-2 px-4 py-3 border-b font-semibold tracking-[-0.02em] text-[color:var(--np-ededed)]", line)}>
+                    <span className="rounded-[6px] bg-[color:var(--np-ededed)] px-1.5 text-[10.5px] font-semibold leading-[18px] text-[color:var(--np-000)]">AI</span>
                     AI Assistant
                     <Ico d="M6 6l12 12M18 6L6 18" size={14} className="ml-auto text-[color:var(--np-6b6b6b)]" />
                 </div>
@@ -137,7 +115,7 @@ export const AssistantFlow = () => {
                 <div className={clsx("border-t p-3 flex items-center gap-2", line)}>
                     <span
                         className={clsx(
-                            "flex-1 min-w-0 truncate rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-3 py-2 text-[12.5px]",
+                            "flex-1 min-w-0 truncate rounded-[9px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2 text-[12.5px]",
                             typed ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-6b6b6b)]",
                         )}
                     >
@@ -146,7 +124,7 @@ export const AssistantFlow = () => {
                     </span>
                     <span
                         className={clsx(
-                            "w-8 h-8 shrink-0 rounded-md flex items-center justify-center transition-colors",
+                            "w-[34px] h-[34px] shrink-0 rounded-[9px] flex items-center justify-center transition-colors",
                             typed ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-6b6b6b)]",
                         )}
                     >
@@ -170,7 +148,7 @@ const TOKENS = [
 
 const MCP_ADD = "claude mcp add --transport http openpanel https://panel.shop-eu.com/mcp";
 
-const tokenGrid = "grid grid-cols-[minmax(0,1fr)_88px] landing-sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_92px_80px] gap-3 items-center px-5 landing-sm:px-6";
+const tokenGrid = "grid grid-cols-[minmax(0,1fr)_88px] landing-sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_92px_80px] gap-3 items-center px-4";
 
 export const McpFlow = () => {
     const [press, setPress] = useState(false);
@@ -196,30 +174,11 @@ export const McpFlow = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <div className={clsx("flex gap-6 px-5 landing-sm:px-6 border-b text-[color:var(--np-6b6b6b)] whitespace-nowrap overflow-hidden", line)}>
-                {["Login details", "Language", "Notifications", "API"].map((t) => (
-                    <span key={t} className="hidden landing-sm:block py-3.5">
-                        {t}
-                    </span>
-                ))}
-                <span className="py-3.5 text-[color:var(--np-ededed)] border-0 border-b-2 border-solid border-[color:var(--np-ededed)]">AI Assistant (MCP)</span>
-            </div>
-
-            <div className={clsx("flex items-center justify-between gap-4 px-5 landing-sm:px-6 py-5 border-b", line)}>
-                <div>
-                    <div className="text-[16px] text-[color:var(--np-ededed)]">MCP</div>
-                    <div className="mt-1 text-[12.5px] leading-[18px] text-[color:var(--np-6b6b6b)]">Let AI assistants manage this account.</div>
-                </div>
-                <span
-                    className={clsx(
-                        "shrink-0 rounded-full bg-[color:var(--np-ededed)] px-4 py-2 text-[12.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
-                        press && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0a0a0a)]",
-                    )}
-                >
-                    + Generate token
-                </span>
-            </div>
-
+            <Head title="MCP" sub="Let AI assistants manage this account.">
+                <Btn press={press}>Generate token</Btn>
+            </Head>
+            <Tabs items={["Login details", "Language", "API", "AI Assistant (MCP)"]} active="AI Assistant (MCP)" />
+            <Card className="m-3 overflow-hidden">
             <div className={clsx(tokenGrid, "py-3 text-[12px] text-[color:var(--np-6b6b6b)]")}>
                 <span>Name</span>
                 <span className="hidden landing-sm:block">Token</span>
@@ -231,24 +190,16 @@ export const McpFlow = () => {
                     <Show on={i > 0 || created} className={clsx(tokenGrid, "py-3.5")}>
                         <span className="truncate text-[color:var(--np-ededed)]">{t.name}</span>
                         <span className="hidden landing-sm:block truncate font-mono text-[12px] text-[color:var(--np-8a8a8a)]">{t.token}</span>
-                        <span
-                            className={clsx(
-                                "w-fit rounded-full px-2.5 py-1 text-[11.5px] leading-none whitespace-nowrap",
-                                t.scope === "Read-only" && "bg-[color:var(--np-0a1c2e)] text-[color:var(--np-4aa8ff)]",
-                                t.scope === "No deletes" && "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]",
-                                t.scope === "Full access" && "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]",
-                            )}
-                        >
-                            {t.scope}
-                        </span>
+                        <Tag>{t.scope}</Tag>
                         <span className="hidden landing-sm:block text-[12.5px] text-[color:var(--np-6b6b6b)]">{t.expires}</span>
                     </Show>
                 </div>
             ))}
 
-            <div className={clsx("border-t bg-[color:var(--np-050505)] px-5 landing-sm:px-6 py-4 font-mono text-[12px] leading-[19px]", line)}>
-                <div className="min-h-[57px] landing-sm:min-h-[38px] break-words text-[color:var(--np-ededed)]">
-                    <span className="text-[color:var(--np-6b6b6b)]">$ </span>
+            </Card>
+            <div className="op-night mx-3 mb-3 !rounded-[16px] px-4 py-3.5 font-mono text-[12px] leading-[19px]">
+                <div className="min-h-[57px] landing-sm:min-h-[38px] break-words">
+                    <span className="text-[#8a8a8a]">$ </span>
                     {cmd}
                     {!connected && <Caret />}
                 </div>
@@ -274,14 +225,9 @@ const REQUESTS = [
     { who: "Visitor", path: "/", ai: false },
 ];
 
-const policyTone = (p: string) =>
-    clsx(
-        p === "Allow" && "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]",
-        p === "Rate-limit" && "bg-[color:var(--np-2a1a08)] text-[#f59e2b]",
-        p === "Block (403)" && "bg-[color-mix(in_srgb,#e5484d_15%,transparent)] text-[#e5484d]",
-    );
+const policyInk = (p: string) => (p === "Block (403)" ? "text-[color:var(--op-red)]" : ink);
 
-const botGrid = "grid grid-cols-[minmax(0,1fr)_56px_104px] landing-sm:grid-cols-[minmax(0,1fr)_72px_56px_60px_112px] gap-3 items-center px-5 landing-sm:px-6";
+const botGrid = "grid grid-cols-[minmax(0,1fr)_56px_104px] landing-sm:grid-cols-[minmax(0,1fr)_72px_56px_60px_112px] gap-3 items-center px-4";
 
 export const BotFlow = () => {
     const [policy, setPolicy] = useState("Block (403)");
@@ -329,7 +275,8 @@ export const BotFlow = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <div className="px-5 landing-sm:px-6 pt-5 pb-3 text-[16px] text-[color:var(--np-ededed)]">Per-site AI crawler policies</div>
+            <Head title="AI & bot control" sub="What AI crawlers may do, for each website." />
+            <Card className="m-3">
             <div className={clsx(botGrid, "py-3 text-[12px] text-[color:var(--np-6b6b6b)]")}>
                 <span>Domain</span>
                 <span className="hidden landing-sm:block text-right">Hits (24h)</span>
@@ -338,23 +285,23 @@ export const BotFlow = () => {
                 <span>Policy</span>
             </div>
             {rows.map((r) => (
-                <div key={r.domain} className={clsx(botGrid, "border-t py-3 tabular-nums", line, r.live && "bg-[color:var(--np-0f0f0f)]")}>
-                    <span className="truncate text-[color:var(--np-ededed)]">{r.domain}</span>
-                    <span className="hidden landing-sm:block text-right font-mono text-[12.5px] text-[color:var(--np-a1a1a1)]">{r.hits.toLocaleString("en-US")}</span>
-                    <span className="text-right font-mono text-[12.5px] text-[#f59e2b]">{r.ai.toLocaleString("en-US")}</span>
-                    <span className={clsx("hidden landing-sm:block text-right font-mono text-[12.5px]", r.blocked ? "text-[#e5484d]" : "text-[color:var(--np-6b6b6b)]")}>{r.blocked}</span>
+                <div key={r.domain} className={clsx(botGrid, "border-t py-3 tabular-nums", line, r.live && "bg-[color:var(--np-111)]")}>
+                    <span className="truncate font-semibold text-[color:var(--np-ededed)]">{r.domain}</span>
+                    <span className="hidden landing-sm:block text-right text-[12.5px] text-[color:var(--np-a1a1a1)]">{r.hits.toLocaleString("en-US")}</span>
+                    <span className="text-right text-[12.5px] text-[color:var(--np-ededed)]">{r.ai.toLocaleString("en-US")}</span>
+                    <span className={clsx("hidden landing-sm:block text-right text-[12.5px]", r.blocked ? "text-[color:var(--op-red)]" : "text-[color:var(--np-6b6b6b)]")}>{r.blocked}</span>
                     <span className="relative">
-                        <span className={clsx("flex items-center justify-between gap-1 rounded-md px-2.5 py-2 text-[12px] leading-none whitespace-nowrap transition-colors", policyTone(r.policy))}>
+                        <span className={clsx("flex items-center justify-between gap-1 rounded-[9px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-2.5 py-2 text-[12px] leading-none whitespace-nowrap transition-colors", policyInk(r.policy))}>
                             {r.policy}
                             <Ico d="M6 9l6 6 6-6" size={12} />
                         </span>
                         {r.live && open && (
-                            <span className="absolute z-10 right-0 top-full mt-1 w-full min-w-[112px] rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] p-1 shadow-2xl">
+                            <span className="absolute z-10 right-0 top-full mt-1 w-full min-w-[112px] rounded-[11px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] p-1 shadow-2xl">
                                 {POLICIES.map((p, i) => (
                                     <span
                                         key={p}
                                         className={clsx(
-                                            "block rounded px-2 py-1.5 text-[12px] leading-[16px]",
+                                            "block rounded-[8px] px-2 py-1.5 text-[12px] leading-[16px]",
                                             i === hover ? "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]",
                                         )}
                                     >
@@ -366,9 +313,9 @@ export const BotFlow = () => {
                     </span>
                 </div>
             ))}
-
-            <div className={clsx("border-t bg-[color:var(--np-050505)] px-5 landing-sm:px-6 py-4", line)}>
-                <div className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Requests to blog.shop-eu.com</div>
+            </Card>
+            <div className={clsx(foot)}>
+                <div className="text-[14px] font-semibold tracking-[-0.02em] text-[color:var(--np-ededed)]">Requests to blog.shop-eu.com</div>
                 <div className="mt-3 flex flex-col gap-2 font-mono text-[12px] leading-[18px]">
                     {REQUESTS.map((r, i) => {
                         const denied = r.ai && blocking;
@@ -376,7 +323,7 @@ export const BotFlow = () => {
                             <Show key={r.who} on={i < seen} className="flex items-center gap-3">
                                 <span className="w-[76px] shrink-0 text-[color:var(--np-ededed)]">{r.who}</span>
                                 <span className="flex-1 min-w-0 truncate text-[color:var(--np-6b6b6b)]">{r.path}</span>
-                                <span className={denied ? "text-[#e5484d]" : "text-[color:var(--np-3ecf72)]"}>{denied ? "403" : "200"}</span>
+                                <span className={denied ? "text-[color:var(--op-red)]" : "text-[color:var(--np-3ecf72)]"}>{denied ? "403" : "200"}</span>
                             </Show>
                         );
                     })}

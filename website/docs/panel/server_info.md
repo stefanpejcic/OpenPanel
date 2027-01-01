@@ -4,7 +4,7 @@ sidebar_position: 19
 
 # Server Information
 
-View current server specification, your hosting plan and panel details. The page has three tabs: **Server**, **Hosting plan** and **Panel**. Only what your account can use is listed, for example database ports and limits are left out when your plan has no databases. Each tab has its own link, so you can share or bookmark it: `/server/info#server`, `/server/info#plan` and `/server/info#panel`.
+View current server specification, your hosting plan and panel details. The page has three tabs: **Server**, **Hosting plan** and **Panel**. In the Graphite theme, click the page name in the top bar to switch between them. Only what your account can use is listed, for example database ports and limits are left out when your plan has no databases. Each tab has its own link, so you can share or bookmark it: `/server/info#server`, `/server/info#plan` and `/server/info#panel`.
 
 ## Server
 

@@ -5,13 +5,13 @@ import { iso, mix, n1, Prism, rect } from "./container-scene";
 import { useSeason, type Season } from "./season";
 import s from "./new-site.module.css";
 
-const BARK = { fill: "none", stroke: "#8a6248", strokeLinecap: "round" } as const;
+const BARK = { fill: "none", stroke: "#606060", strokeLinecap: "round" } as const;
 const Pot = ({ h }: { h: number }) => {
     const [x, y] = iso([618, -96, h]);
     return (
         <>
             <Prism base={rect(603, -111, 30, 30, 7)} z={0} h={h} />
-            <ellipse cx={x} cy={y} rx={15} ry={8} style={{ fill: "#6d5444", stroke: "var(--sc-line)" }} />
+            <ellipse cx={x} cy={y} rx={15} ry={8} style={{ fill: "#545454", stroke: "var(--sc-line)" }} />
         </>
     );
 };
@@ -22,7 +22,7 @@ const Plant = () => {
     return (
         <g opacity={0.8}>
             <Prism base={rect(603, -111, 30, 30, 7)} z={0} h={58} />
-            <ellipse cx={x} cy={y} rx={15} ry={8} style={{ fill: "#6d5444", stroke: "var(--sc-line)" }} />
+            <ellipse cx={x} cy={y} rx={15} ry={8} style={{ fill: "#545454", stroke: "var(--sc-line)" }} />
             {[
                 [-24, -84],
                 [10, -92],
@@ -47,7 +47,7 @@ const Plant = () => {
     );
 };
 
-const BULBS = ["#e5484d", "#f5c04a", "#5b9be0", "#f7f3ec"];
+const BULBS = ["#e5484d", "#9a9a9a", "#787878", "#bababa"];
 const ChristmasTree = () => {
     const [x, y] = iso([618, -96, 0]);
     const tiers = [
@@ -59,7 +59,7 @@ const ChristmasTree = () => {
     return (
         <g>
             <Prism base={rect(605, -109, 26, 26, 6)} z={0} h={20} />
-            <path d={`M${n1(x - 5)},${n1(y - 18)}v-22h10v22Z`} style={{ fill: "#6d5444", stroke: "var(--sc-line)" }} />
+            <path d={`M${n1(x - 5)},${n1(y - 18)}v-22h10v22Z`} style={{ fill: "#545454", stroke: "var(--sc-line)" }} />
             {tiers.map(({ top, bottom, w }, i) => (
                 <g key={top} transform={`translate(${n1(x)} ${n1(y)})`}>
                     {/* branches: a wavy lower edge, rounder in the middle */}
@@ -67,13 +67,13 @@ const ChristmasTree = () => {
                         className={s.scLeaf}
                         d={`M0,${top}Q${w * 0.35},${mix(top, bottom, 0.6)} ${w},${bottom}Q${w * 0.8},${bottom + 9} ${w * 0.55},${bottom + 5}Q${w * 0.3},${bottom + 15} 0,${bottom + 9}Q${-w * 0.3},${bottom + 15} ${-w * 0.55},${bottom + 5}Q${-w * 0.8},${bottom + 9} ${-w},${bottom}Q${-w * 0.35},${mix(top, bottom, 0.6)} 0,${top}Z`}
                     />
-                    <path d={`M${-w * 0.68},${bottom - 9}Q0,${bottom + 9} ${w * 0.62},${bottom - 13}`} style={{ fill: "none", stroke: "#e8c66a", strokeWidth: 1.4 }} />
+                    <path d={`M${-w * 0.68},${bottom - 9}Q0,${bottom + 9} ${w * 0.62},${bottom - 13}`} style={{ fill: "none", stroke: "#9c9c9c", strokeWidth: 1.4 }} />
                     {[-0.5, -0.12, 0.3].map((k, j) => (
                         <circle key={k} className={s.scBulb} cx={n1(w * k)} cy={n1(bottom - 1 - Math.abs(k) * 9)} r={3.2} style={{ fill: BULBS[(i + j) % 4], animationDelay: `${-((i * 3 + j) % 4) * 0.7}s` }} />
                     ))}
                 </g>
             ))}
-            <path transform={`translate(${n1(x)} ${n1(y - 188)})`} d="M0,-11L3,-3.5L10.5,-3.5L4.5,1.2L6.8,9L0,4.4L-6.8,9L-4.5,1.2L-10.5,-3.5L-3,-3.5Z" style={{ fill: "#f5c04a", stroke: "#c9922a" }} />
+            <path transform={`translate(${n1(x)} ${n1(y - 188)})`} d="M0,-11L3,-3.5L10.5,-3.5L4.5,1.2L6.8,9L0,4.4L-6.8,9L-4.5,1.2L-10.5,-3.5L-3,-3.5Z" style={{ fill: "#9a9a9a", stroke: "#7d7d7d" }} />
         </g>
     );
 };
@@ -108,7 +108,7 @@ const RoundTree = ({ crown, edge, flecks }: { crown: string; edge: string; fleck
         <g>
             <Pot h={36} />
             <g transform={`translate(${n1(x)} ${n1(y)})`}>
-                {["var(--sc-line)", "#8a6248"].map((stroke, i) => (
+                {["var(--sc-line)", "#606060"].map((stroke, i) => (
                     <path key={stroke} className={s.scBark} d="M0,0Q-4,-30 0,-56M-1,-34Q-14,-50 -24,-70M0,-44Q12,-56 24,-74M0,-56V-90" style={{ ...BARK, stroke, strokeWidth: i ? 5.5 : 8 }} />
                 ))}
                 {CROWN.map(([a, b, r]) => (
@@ -137,8 +137,8 @@ const RoundTree = ({ crown, edge, flecks }: { crown: string; edge: string; fleck
         </g>
     );
 };
-const Cherry = () => <RoundTree crown="#f6c3d1" edge="#d58ba1" flecks={["#fdeaf0", "#ea9fb5", "#fff7f9"]} />;
-const Maple = () => <RoundTree crown="#e08a3c" edge="#a5582a" flecks={["#c9503a", "#f0b84e", "#d96f32"]} />;
+const Cherry = () => <RoundTree crown="#a5a5a5" edge="#858585" flecks={["#b8b8b8", "#929292", "#bebebe"]} />;
+const Maple = () => <RoundTree crown="#7f7f7f" edge="#5f5f5f" flecks={["#646464", "#969696", "#737373"]} />;
 
 const FRONDS = [
     [-14, -34, -46, -26],
@@ -155,13 +155,13 @@ const Palm = () => {
         <g>
             <Pot h={36} />
             <g transform={`translate(${n1(x)} ${n1(y)})`}>
-                {["var(--sc-line)", "#b08a5e"].map((stroke, i) => (
+                {["var(--sc-line)", "#787878"].map((stroke, i) => (
                     <path key={stroke} className={s.scBark} d="M0,0Q-9,-44 3,-88" style={{ ...BARK, stroke, strokeWidth: i ? 8 : 10.5 }} />
                 ))}
                 {[-14, -28, -42, -56, -70].map((b) => {
                     const k = -b / 88;
                     const a = 2 * k * (1 - k) * -9 + k * k * 3;
-                    return <path key={b} d={`M${n1(a - 4)},${b}q4,3 8,0`} style={{ fill: "none", stroke: "#7d5d3a" }} />;
+                    return <path key={b} d={`M${n1(a - 4)},${b}q4,3 8,0`} style={{ fill: "none", stroke: "#5a5a5a" }} />;
                 })}
                 {/* fronds: up from the top of the trunk, then over and down */}
                 <g transform="translate(3 -88)">
@@ -171,8 +171,8 @@ const Palm = () => {
                             <path d={`M0,0Q${cx},${cy} ${tx},${ty}`} style={{ fill: "none", stroke: "var(--sc-green)" }} />
                         </g>
                     ))}
-                    <circle cx={-4} cy={4} r={4} style={{ fill: "#8a5a3c", stroke: "var(--sc-line)" }} />
-                    <circle cx={4} cy={5} r={4} style={{ fill: "#8a5a3c", stroke: "var(--sc-line)" }} />
+                    <circle cx={-4} cy={4} r={4} style={{ fill: "#5c5c5c", stroke: "var(--sc-line)" }} />
+                    <circle cx={4} cy={5} r={4} style={{ fill: "#5c5c5c", stroke: "var(--sc-line)" }} />
                 </g>
             </g>
         </g>
@@ -182,11 +182,11 @@ const Pumpkin = () => {
     const [x, y] = iso([622, -40, 0]);
     return (
         <g transform={`translate(${n1(x)} ${n1(y - 13)})`}>
-            <path d="M0,-12q-1,-8 5,-10" style={{ fill: "none", stroke: "#5f7a3c", strokeWidth: 3.5, strokeLinecap: "round" }} />
+            <path d="M0,-12q-1,-8 5,-10" style={{ fill: "none", stroke: "#227758", strokeWidth: 3.5, strokeLinecap: "round" }} />
             {[-11, 11, -5, 5, 0].map((a) => (
-                <ellipse key={a} cx={a} cy={0} rx={9} ry={14} style={{ fill: "#ec8a33", stroke: "#a9561f" }} />
+                <ellipse key={a} cx={a} cy={0} rx={9} ry={14} style={{ fill: "#818181", stroke: "#5e5e5e" }} />
             ))}
-            <path className={s.scBulb} d="M-10,-2l4,-6l4,6ZM2,-2l4,-6l4,6ZM-10,3l4,2l3,-2l3,3l3,-3l3,2l4,-2q-3,8 -10,8t-10,-8Z" style={{ fill: "#ffe27a" }} />
+            <path className={s.scBulb} d="M-10,-2l4,-6l4,6ZM2,-2l4,-6l4,6ZM-10,3l4,2l3,-2l3,3l3,-3l3,2l4,-2q-3,8 -10,8t-10,-8Z" style={{ fill: "#acacac" }} />
         </g>
     );
 };

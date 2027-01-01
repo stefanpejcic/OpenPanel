@@ -220,7 +220,6 @@ export const OldLandingFooter = () => {
                                                 )}
                                             >
                                                 {item.label}
-                                                {item.icon}
                                             </div>
                                         </a>
                                     ))}

@@ -23,11 +23,11 @@ To access this feature:
 ![Container Logs page showing the last lines of the mariadb container log](/img/openpanel-screenshots/containers/logs-page.png#gh-light-mode-only)
 ![Container Logs page showing the last lines of the mariadb container log](/img/openpanel-screenshots/containers/logs-page_dark.png#gh-dark-mode-only)
 
-You can adjust the number of log lines shown (20 to 2000, 1000 by default, or **All lines**) using the dropdown menu in the top-right corner of the logs panel. **Change view** switches between the **Formatted view** and the **Raw view**, and the log can be copied with **Copy to clipboard** or opened with **Open log in new tab**.
+You can adjust the number of log lines shown (20 to 2000, 1000 by default, or **All lines**) using the dropdown menu next to the service. **Change view** switches between the **Formatted view** and the **Raw view**, and the log can be copied with **Copy to clipboard** or opened with **Open log in new tab**.
 
 > 💡 Logs are fetched using `podman logs` and show the real-time output of the container’s stdout and stderr streams.
 
 
 :::tip
-Pages that manage a single service, like **MySQL**, **Redis** or **Web server config**, also have **Terminal** and **Logs** tabs that open that service's logs directly, without leaving the page's section.
+Pages that manage a single service, like **MySQL**, **Redis** or **Web server config**, also have **Terminal** and **Logs** pages that open that service's logs directly, without leaving that area of the menu.
 :::

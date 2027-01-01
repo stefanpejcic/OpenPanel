@@ -84,7 +84,7 @@ export const HomeFlight = () => {
     const [nx, ny] = iso(NODE.centre);
     const c = SIDE / NODE.side;
     return (
-        <svg ref={svg} aria-hidden="true" className={s.scFlight} width="100%" height="100%">
+        <svg ref={svg} data-flight="" aria-hidden="true" className={s.scFlight} width="100%" height="100%">
             <g data-f="">
                 <Prism base={rect(-SIDE / 2, -SIDE / 2, SIDE, SIDE, 20)} z={-10} h={10} />
                 <g data-f="">

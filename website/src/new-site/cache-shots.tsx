@@ -5,13 +5,13 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { dim, green, Head, ink, line, Meter, mid, pad, Show, Switch, Tabs, Tag, useLoop, wait } from "./flow-kit";
+import { Card, dim, foot, green, Head, ink, line, Meter, mid, Show, Switch, Tabs, Tag, useLoop, wait } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const Stat = ({ label, value, className }: { label: string; value: React.ReactNode; className?: string }) => (
     <span className={clsx("block min-w-0", className)}>
-        <span className={clsx("block text-[11.5px] leading-[16px]", dim)}>{label}</span>
-        <span className={clsx("mt-1 block text-[20px] leading-[26px] tabular-nums tracking-[-0.02em]", ink)}>{value}</span>
+        <span className={clsx("block text-[12px] leading-[16px]", dim)}>{label}</span>
+        <span className={clsx("mt-1 block text-[21px] font-semibold leading-[26px] tabular-nums tracking-[-0.035em]", ink)}>{value}</span>
     </span>
 );
 
@@ -39,29 +39,29 @@ export const CacheVarnish = () => {
     const ratio = ((hits / (hits + miss)) * 100).toFixed(1);
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Varnish" sub="Cache & search">
-                <Tag tone="ok">Running</Tag>
-            </Head>
-            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-4 gap-4 py-5 border-b", pad, line)}>
+            <Head title="Varnish" sub="Running, answers before PHP does" />
+            <Card className="m-3 grid grid-cols-2 landing-sm:grid-cols-4 gap-4 px-4 py-4">
                 <Stat label="Hit ratio" value={`${ratio}%`} />
                 <Stat label="Hits" value={hits.toLocaleString("en-US")} />
                 <Stat label="Misses" value={miss.toLocaleString("en-US")} />
                 <Stat label="Backend failures" value="0" />
-            </div>
-            <div className={clsx("pt-4 pb-1 text-[11.5px] uppercase tracking-[0.12em]", pad, dim)}>Domains</div>
+            </Card>
+            <Card className="mx-3 mb-3 overflow-hidden">
+            <div className={clsx("px-4 pt-3.5 pb-1 text-[14px] font-semibold tracking-[-0.02em]", ink)}>Domains</div>
             {DOMAINS.map((d, i) => (
-                <div key={d} className={clsx("flex items-center justify-between gap-4 py-3", pad, i > 0 && clsx("border-t", line))}>
+                <div key={d} className={clsx("flex items-center justify-between gap-4 px-4 py-3", i > 0 && clsx("border-t", line))}>
                     <span className={ink}>{d}</span>
                     <span className="flex items-center gap-3">
-                        <span className={clsx("text-[12px]", i < on ? green : dim)}>{i < on ? "Cached" : "Off"}</span>
+                        <span className={clsx("text-[12px]", i < on ? ink : dim)}>{i < on ? "Cached" : "Off"}</span>
                         <Switch on={i < on} />
                     </span>
                 </div>
             ))}
-            <div className={clsx("flex items-center justify-between gap-4 py-3 border-t", pad, line)}>
+            <div className={clsx("flex items-center justify-between gap-4 px-4 py-3 border-t", line)}>
                 <span className={mid}>Cache size</span>
-                <span className={clsx("font-mono text-[12px]", ink)}>614 MB · 60% of the 1 GB limit</span>
+                <span className={clsx("text-[12.5px]", ink)}>614 MB, 60% of the 1 GB limit</span>
             </div>
+            </Card>
         </div>
     );
 };
@@ -72,10 +72,10 @@ type Rule = { url: string; result: string; tone: "ok" | "muted" | "warn" };
 const RULES: Rule[] = [
     { url: "/blog/hello-world", result: "HIT", tone: "ok" },
     { url: "/shop/?utm_source=mail", result: "HIT as /shop/", tone: "ok" },
-    { url: "/checkout", result: "PASS · never cached", tone: "muted" },
-    { url: "/wp-admin/", result: "PASS · logged in", tone: "muted" },
-    { url: "/backup.zip", result: "PASS · over 10 MB", tone: "muted" },
-    { url: "/", result: "HIT · PHP restarting", tone: "warn" },
+    { url: "/checkout", result: "PASS, never cached", tone: "muted" },
+    { url: "/wp-admin/", result: "PASS, logged in", tone: "muted" },
+    { url: "/backup.zip", result: "PASS, over 10 MB", tone: "muted" },
+    { url: "/", result: "HIT, PHP restarting", tone: "warn" },
 ];
 
 export const CacheRules = () => {
@@ -98,20 +98,22 @@ export const CacheRules = () => {
     return (
         <div ref={root} className="text-[13px]">
             <Head title="Requests to shop.com" sub="What Varnish did with each one" />
+            <Card className="m-3 overflow-hidden">
             {RULES.map((r, i) => (
                 <Show key={r.url} on={i < n}>
-                    <div className={clsx("flex items-center justify-between gap-4 py-3", pad, i > 0 && clsx("border-t", line))}>
+                    <div className={clsx("flex items-center justify-between gap-4 px-4 py-3", i > 0 && clsx("border-t", line))}>
                         <span className={clsx("font-mono text-[12.5px] truncate", ink)}>{r.url}</span>
                         <Tag tone={r.tone}>{r.result}</Tag>
                     </div>
                 </Show>
             ))}
-            <div className={clsx("py-4 border-t font-mono text-[11.5px] leading-[18px] bg-[color:var(--np-050505)]", pad, line)}>
-                <div className={clsx("truncate", ink)}>
-                    <span className={dim}>$</span> curl -X PURGE -H &quot;Host: shop.com&quot; http://shop.com/blog/hello-world
+            </Card>
+            <div className="op-night mx-3 mb-3 !rounded-[16px] px-4 py-3.5 font-mono text-[11.5px] leading-[18px]">
+                <div className="truncate">
+                    <span className="text-[#8a8a8a]">$</span> curl -X PURGE -H &quot;Host: shop.com&quot; http://shop.com/blog/hello-world
                 </div>
                 <Show on={purged}>
-                    <div className={green}>200 Purged</div>
+                    <div className="text-[#3ecf72]">200 Purged</div>
                 </Show>
             </div>
         </div>
@@ -143,29 +145,23 @@ export const CacheObject = () => {
     const s = STORES[st];
     return (
         <div ref={root} className="text-[13px]">
+            <Head title={s.name} sub="Running, own container in this account" />
             <Tabs items={STORES.map((x) => x.name)} active={s.name} />
-            <div className={clsx("flex items-center justify-between gap-4 py-4 border-b", pad, line)}>
-                <span>
-                    <span className={clsx("block text-[16px] leading-[22px]", ink)}>{s.name}</span>
-                    <span className={clsx("block text-[12.5px]", dim)}>Own container in this account</span>
-                </span>
-                <Tag tone="ok">Running</Tag>
-            </div>
-            <div className={clsx("grid grid-cols-2 gap-4 py-4 border-b", pad, line)}>
+            <Card className="m-3 grid grid-cols-2 gap-4 px-4 py-4">
                 <Stat label="Server" value={<span className="font-mono text-[16px]">{s.host}</span>} />
                 <Stat label="Port" value={<span className="font-mono text-[16px]">{s.port}</span>} />
-            </div>
-            <div className={clsx("py-4 border-b", pad, line)}>
-                <div className={clsx("flex justify-between text-[12px]", mid)}>
+            </Card>
+            <Card className="mx-3 px-4 py-4">
+                <div className={clsx("flex justify-between text-[12.5px]", mid)}>
                     Memory used
-                    <span className="font-mono">
+                    <span className="tabular-nums">
                         <span className={ink}>{mem} MB</span> of 614 MB
                     </span>
                 </div>
                 <Meter pct={(mem / 614) * 100} className="mt-1.5 !h-1.5" />
                 <div className={clsx("mt-2 text-[11.5px]", dim)}>60% of the container&apos;s 1 GB limit, least recently used keys go first</div>
-            </div>
-            <div className={clsx("flex items-center gap-2 py-3.5", pad, mid)}>
+            </Card>
+            <div className={clsx("flex items-center gap-2 px-5 py-4 text-[12.5px]", mid)}>
                 <Ico d={I.check} size={13} className={clsx("shrink-0", green)} />
                 WordPress: Redis Object Cache plugin installed and connected
             </div>
@@ -203,8 +199,9 @@ export const CacheDatabase = () => {
             <Head title="Installing WordPress" sub="Adding high-performance database keys">
                 <Tag tone={n === KEYS.length ? "ok" : "muted"}>{n === KEYS.length ? "Done" : "Running"}</Tag>
             </Head>
+            <Card className="m-3 overflow-hidden">
             {KEYS.map(([table, what], i) => (
-                <div key={table} className={clsx("flex items-center justify-between gap-4 py-3", pad, i > 0 && clsx("border-t", line))}>
+                <div key={table} className={clsx("flex items-center justify-between gap-4 px-4 py-2.5", i > 0 && clsx("border-t", line))}>
                     <span className="min-w-0">
                         <span className={clsx("block font-mono text-[12.5px] truncate", ink)}>{table}</span>
                         <span className={clsx("block text-[11.5px] leading-[16px]", dim)}>{what}</span>
@@ -212,6 +209,7 @@ export const CacheDatabase = () => {
                     <Tag tone={i < n ? "ok" : "muted"}>{i < n ? "Keys added" : "Waiting"}</Tag>
                 </div>
             ))}
+            </Card>
         </div>
     );
 };
@@ -240,10 +238,12 @@ export const CacheOpcache = () => {
     return (
         <div ref={root} className="text-[13px]">
             <Head title="OPcache" sub="On by default, for every PHP version" />
+            <Card className="m-3 overflow-hidden">
             {PHPS.map((p, i) => (
-                <div key={p.v} className={clsx("flex items-center gap-4 py-3.5", pad, i > 0 && clsx("border-t", line))}>
+                <div key={p.v} className={clsx("flex items-center gap-4 px-4 py-3.5", i > 0 && clsx("border-t", line))}>
                     <span className="flex-1 min-w-0">
-                        <span className={ink}>{p.v}</span> <span className={clsx("truncate", dim)}>· {p.sites}</span>
+                        <span className={clsx("block font-semibold leading-[18px]", ink)}>{p.v}</span>
+                        <span className={clsx("block truncate text-[12px] leading-[17px]", dim)}>{p.sites}</span>
                     </span>
                     <span className="w-[110px]">
                         <span className={clsx("block text-[11.5px] leading-[16px]", dim)}>{i < n ? `${p.mem} MB of code` : "Compiling…"}</span>
@@ -252,7 +252,8 @@ export const CacheOpcache = () => {
                     <Tag tone={i < n ? "ok" : "muted"}>{i < n ? "On" : "…"}</Tag>
                 </div>
             ))}
-            <div className={clsx("py-4 border-t flex flex-col gap-2.5", pad, line)}>
+            </Card>
+            <div className={clsx(foot, "flex flex-col gap-2.5")}>
                 <div className="flex items-center justify-between gap-4">
                     <span className={mid}>LiteSpeed web server</span>
                     <span className={clsx("text-[12px]", ink)}>LSCache + crawler on</span>

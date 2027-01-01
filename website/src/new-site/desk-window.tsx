@@ -53,7 +53,7 @@ const Drops = ({ at, lean, long, color, width }: { at: [number, number][]; lean:
     <path d={at.map(([x, y]) => `M${x},${y}l${n1(-lean * long)},${long}`).join("")} style={{ fill: "none", stroke: color, strokeWidth: width, strokeLinecap: "round" }} />
 );
 const Rain = ({ night, wind }: { night: boolean; wind?: boolean }) => {
-    const color = night ? "#a9b7cc" : "#8fa9bd";
+    const color = night ? "#919191" : "#858585";
     const lean = wind ? 0.62 : 0.08;
     const drops = wind ? 16 : 11;
     return (
@@ -102,7 +102,7 @@ const Snowfall = () => (
                 [28, 70, 2.8],
                 [64, 80, 1.9],
             ].map(([x, y, r]) => (
-                <circle key={x} cx={x} cy={y} r={r} style={{ fill: "#fff", stroke: "#c3d2dd", strokeWidth: 0.5 }} />
+                <circle key={x} cx={x} cy={y} r={r} style={{ fill: "#fff", stroke: "#a1a1a1", strokeWidth: 0.5 }} />
             ))}
         </Fall>
         <Fall tile={[52, 66]} shift={[-1, 1]} seconds={11}>
@@ -134,7 +134,7 @@ const Wind = ({ colors, petals, fast }: { colors: string[]; petals?: boolean; fa
                 <path
                     transform={`scale(${petals ? size * 0.7 : size})`}
                     d={petals ? "M0,-5Q5,-3 3,3Q0,6 -3,3Q-5,-3 0,-5Z" : "M0,-9Q7,-4 4,3Q2,7 0,8Q-2,7 -4,3Q-7,-4 0,-9ZM0,-5V12"}
-                    style={{ fill: colors[i % colors.length], stroke: petals ? "#dc9db0" : "#9a5a2c", strokeWidth: 0.7 }}
+                    style={{ fill: colors[i % colors.length], stroke: petals ? "#8e8e8e" : "#5e5e5e", strokeWidth: 0.7 }}
                 />
             </g>
         ))}
@@ -151,18 +151,18 @@ export const Outside = () => {
     const snowy = weather === "snow" || weather === "snowed";
     const [top, low, far, near] = night
         ? grey
-            ? ["#343b49", "#535b6c", "#474f60", "#3a4253"]
-            : ["#303a50", "#59637a", "#4c566d", "#3e485e"]
+            ? ["#222222", "#2b2b2b", "#272727", "#242424"]
+            : ["#222222", "#2d2d2d", "#292929", "#252525"]
         : weather === "storm"
-          ? ["#b3bfc9", "#d3dbe1", "#bdc9d1", "#a9b8c2"]
+          ? ["#464646", "#4e4e4e", "#494949", "#444444"]
           : grey
-            ? ["#cdd7df", "#e6ebee", "#d3dde3", "#c1ced7"]
+            ? ["#4d4d4d", "#525252", "#4e4e4e", "#4a4a4a"]
             : bright
-              ? ["#c4e1f4", "#fdf3d6", "#dfe8e4", "#cfdcdd"]
-              : ["#dbe9f3", "#f3f7f9", "#dde8ef", "#cbdae5"];
-    const snow = night ? "#b9c3d3" : "#fdfefe";
-    const pile = { fill: night ? "#d5dce7" : "#fdfefe", stroke: "#bccbd6", strokeWidth: 0.8 };
-    const cloud = night ? "#5a6478" : weather === "storm" ? "#98a6b2" : grey ? "#f1f4f6" : "#fbfdfe";
+              ? ["#4e4e4e", "#555555", "#515151", "#4e4e4e"]
+              : ["#515151", "#565656", "#515151", "#4d4d4d"];
+    const snow = night ? "#474747" : "#585858";
+    const pile = { fill: night ? "#4e4e4e" : "#585858", stroke: "#494949", strokeWidth: 0.8 };
+    const cloud = night ? "#2d2d2d" : weather === "storm" ? "#3f3f3f" : grey ? "#555555" : "#585858";
     return (
         <g transform={`matrix(${C} -0.5 0 1 ${n1(x)} ${n1(y)})`} data-weather={weather}>
             <defs>
@@ -178,14 +178,14 @@ export const Outside = () => {
             <g clipPath={`url(#${id}c)`}>
                 {night && !grey && (
                     <>
-                        <path d="M226,36a19,19 0 1 0 14,29a16,16 0 0 1 -14,-29Z" style={{ fill: "#d3d2ca", stroke: "none" }} />
+                        <path d="M226,36a19,19 0 1 0 14,29a16,16 0 0 1 -14,-29Z" style={{ fill: "#a3a3a3", stroke: "none" }} />
                         {STARS.map(([a, b]) => (
-                            <circle key={a} cx={a} cy={b} r={1.4} style={{ fill: "#aab3c4" }} />
+                            <circle key={a} cx={a} cy={b} r={1.4} style={{ fill: "#8f8f8f" }} />
                         ))}
                     </>
                 )}
-                {bright && [64, 46, 33].map((r, i) => <circle key={r} className={s.scGlow} cx={222} cy={52} r={r} style={{ fill: "#ffe08a", fillOpacity: 0.18 + i * 0.1 }} />)}
-                {!night && !grey && <circle cx={222} cy={52} r={bright ? 23 : 18} style={{ fill: bright ? "#ffd866" : "#f8ebc8" }} />}
+                {bright && [64, 46, 33].map((r, i) => <circle key={r} className={s.scGlow} cx={222} cy={52} r={r} style={{ fill: "#adadad", fillOpacity: 0.18 + i * 0.1 }} />)}
+                {!night && !grey && <circle cx={222} cy={52} r={bright ? 23 : 18} style={{ fill: bright ? "#a7a7a7" : "#b4b4b4" }} />}
                 {grey ? (
                     <g className={s.scClouds}>
                         {[
@@ -205,14 +205,14 @@ export const Outside = () => {
                     <g key={a}>
                         <rect x={a} y={b} width={w} height={220 - b} style={{ fill: near }} />
                         {snowy && <path d={`M${a - 1},${b + 3}q0,-7 6,-7h${w - 10}q6,0 6,7q-${w / 4},-3 -${w / 2},0t-${w / 2},0Z`} style={{ fill: snow, stroke: "none" }} />}
-                        {night && [0, 1].map((k) => <rect key={k} x={a + 10 + ((i + k) % 3) * 9} y={b + 9 + k * 13} width={4} height={5} style={{ fill: "#b9a878" }} />)}
+                        {night && [0, 1].map((k) => <rect key={k} x={a + 10 + ((i + k) % 3) * 9} y={b + 9 + k * 13} width={4} height={5} style={{ fill: "#888888" }} />)}
                     </g>
                 ))}
                 {weather === "snow" && <Snowfall />}
                 {weather === "rain" && <Rain night={night} />}
                 {weather === "storm" && <Rain night={night} wind />}
-                {(weather === "leaves" || weather === "storm") && <Wind colors={["#d9803a", "#c9573a", "#e0ab45"]} fast={weather === "storm"} />}
-                {weather === "petals" && <Wind colors={["#f7c6d3", "#fbe0e7"]} petals />}
+                {(weather === "leaves" || weather === "storm") && <Wind colors={["#7a7a7a", "#676767", "#8d8d8d"]} fast={weather === "storm"} />}
+                {weather === "petals" && <Wind colors={["#a6a6a6", "#b3b3b3"]} petals />}
                 {/* snow on the frame, over the lower edge and the bar in the middle */}
                 {snowy && (
                     <>
@@ -245,7 +245,7 @@ export const Sunlight = () => {
             ).map(([px, py]): P3 => [px, py, 0]),
         );
     return (
-        <g style={{ fill: "#ffd866", fillOpacity: 0.3 }}>
+        <g style={{ fill: "#a7a7a7", fillOpacity: 0.3 }}>
             {[
                 [-20, 120],
                 [80, 92],

@@ -45,11 +45,9 @@ export default function PartnersPage() {
             closer="Still paying per account?"
         >
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "NOC partner program" }}
+                crumb={{ label: "Solutions", current: "NOC partner program" }}
                 title="OpenPanel Enterprise for your whole IP range"
-                titleClassName="text-[40px] landing-sm:text-[52px] landing-lg:text-[56px]"
                 text="Own a /24 or any other range? License every IP in it with one NOC partner package, priced by the network prefix length."
-                wide
             >
                 <PrimaryBtn to={orderHref} conversion event="noc_order_hero">
                     Order NOC package

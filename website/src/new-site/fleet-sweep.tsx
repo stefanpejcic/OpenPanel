@@ -73,7 +73,7 @@ const readPalette = (): Palette => {
         text: v("--np-ededed", "#ededed"),
         muted: v("--np-6b6b6b", "#6b6b6b"),
         done: v("--np-3ecf72", "#3ecf72"),
-        bad: "#e5484d",
+        bad: "var(--op-red)",
     };
 };
 
@@ -337,7 +337,7 @@ export const FleetSweep = () => {
                                     Paused, keeps its settings
                                 </span>
                                 <span className="flex items-center gap-2">
-                                    <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-[#e5484d]" />
+                                    <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-[color:var(--op-red)]" />
                                     Offline, left out
                                 </span>
                             </div>

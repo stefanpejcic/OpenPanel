@@ -182,7 +182,7 @@ const Lists = ({ data, failed }: { data: Data; failed: boolean }) => {
                 )}
             </Table>
             {rows && rows.length > limit && (
-                <button type="button" onClick={() => setLimit(limit + 200)} className="mt-4 rounded-lg border border-solid border-[color:var(--np-262626)] bg-transparent px-4 py-2 text-[13px] text-[color:var(--np-ededed)] cursor-pointer">
+                <button type="button" onClick={() => setLimit(limit + 200)} data-btn="soft" className="mt-4">
                     Show more ({rows.length - limit} left)
                 </button>
             )}
@@ -257,10 +257,7 @@ export default function RulesetPage({ built }: { built?: Data | null }) {
             <InnerHero
                 crumb={{ label: "Security", to: "/features/security/", current: "OpenPanel Rule Set" }}
                 title="Block the exploit before the update"
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1100px]"
                 text="The OpenPanel Rule Set is our own set of WAF rules for known vulnerabilities in WordPress plugins, built into the OpenPanel firewall. Each rule is written for a single CVE and tested against the real exploit. They cover what the OWASP Core Rule Set misses."
-                textClassName="!max-w-[1080px]"
-                wide
             >
                 <PrimaryBtn to={VP_REPO}>View on GitHub</PrimaryBtn>
                 <SecondaryBtn to="#use">Use the rules</SecondaryBtn>

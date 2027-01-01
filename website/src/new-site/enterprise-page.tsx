@@ -11,9 +11,7 @@ import {
     FeatureAccordion,
     I,
     Ico,
-    InnerHero,
     Logo,
-    Logos,
     PageShell,
     PrimaryBtn,
     Reveal,
@@ -22,8 +20,10 @@ import {
     VisualCard,
 } from "./ui";
 import { Wordpress, Magento, Joomla, Drupal, Laravel, Nextcloud, Presta, Opencart, Moodle, Mediawiki, Matomo, Nodejs, Python, Phpbb, Dokuwiki, PhpLogo, Ruby, Openjdk, Dotnet, Git } from "@site/src/assets/integration-icons";
-import { Crumbs, Done, Radio, Row, Toggle } from "./mocks";
+import { Meta, PageHead, Sheet, Done, Radio, Row, Toggle } from "./mocks";
 import { AfterInstall } from "./after-install";
+import { BigHero, UsedBy } from "./big-hero";
+import { EnterpriseArt } from "./security-art";
 import s from "./new-site.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -31,9 +31,9 @@ import s from "./new-site.module.css";
 /* ------------------------------------------------------------------ */
 
 const ModulesMock = () => (
-    <AppWindow active={7} className="min-h-[440px]">
-        <Crumbs a="OpenAdmin" b="Modules" />
-        <div className="flex flex-col gap-2">
+    <AppWindow active={7} page="Modules" className="min-h-[440px]">
+        <PageHead title="Modules" sub="Turn features on for every plan." art="services" />
+        <Sheet>
             {[
                 ["Email accounts & Webmail", I.mail],
                 ["FTP accounts", I.server],
@@ -41,100 +41,87 @@ const ModulesMock = () => (
                 ["Varnish caching", I.globe],
                 ["PostgreSQL & MongoDB", I.db],
             ].map(([label, icon], i) => (
-                <Row key={label} active={i === 0}>
+                <Row key={label}>
                     <Ico d={icon} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{label}</span>
                     <Chip tone="neutral">Enterprise</Chip>
                     <Toggle />
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>Enabled for every plan on this server</Done>
     </AppWindow>
 );
 
 const AccountsMock = () => (
-    <AppWindow active={1} className="min-h-[440px]">
-        <Crumbs a="OpenAdmin" b="Users" />
-        <div className="grid grid-cols-3 gap-2 mb-5">
-            {[
-                ["Accounts", "1,248"],
-                ["Resellers", "14"],
-                ["Limit", "None"],
-            ].map(([k, v]) => (
-                <div key={k} className="rounded-md bg-[color:var(--np-111)] px-4 py-3">
-                    <div className="text-[12px] text-[color:var(--np-6b6b6b)]">{k}</div>
-                    <div className="mt-1 text-[22px] text-[color:var(--np-ededed)] tracking-tight">{v}</div>
-                </div>
-            ))}
-        </div>
-        <div className="flex flex-col gap-2">
+    <AppWindow active={1} page="Users" className="min-h-[440px]">
+        <PageHead title="Users" sub="1,248 accounts, 14 resellers, no limit." art="accounts" />
+        <Sheet>
             {[
                 ["acme-agency", "Reseller", "86 accounts"],
                 ["shop-eu", "User", "Business plan"],
                 ["devstudio", "Reseller", "41 accounts"],
             ].map(([u, role, meta], i) => (
-                <Row key={u} active={i === 0}>
-                    <span className="w-7 h-7 rounded-full bg-[color:var(--np-1c1c1c)] text-[11px] flex items-center justify-center uppercase text-[color:var(--np-a1a1a1)]">{u.slice(0, 2)}</span>
+                <Row key={u}>
+                    <span className="w-8 h-8 rounded-[9px] bg-[color:var(--np-1c1c1c)] text-[11px] flex items-center justify-center uppercase text-[color:var(--np-a1a1a1)]">{u.slice(0, 2)}</span>
                     <span className="flex-1">{u}</span>
-                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{meta}</span>
-                    <Chip tone={role === "Reseller" ? "blue" : "neutral"}>{role}</Chip>
+                    <Meta>{meta}</Meta>
+                    <Chip>{role}</Chip>
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>No per-account fees, the price stays €14.95</Done>
     </AppWindow>
 );
 
 const BrandMock = () => (
-    <AppWindow active={7} className="min-h-[440px]">
-        <Crumbs a="Settings" b="Branding" />
-        <div className="flex flex-col gap-4">
+    <AppWindow active={7} page="Branding" className="min-h-[440px]">
+        <PageHead title="Branding" sub="Your name, logo and colors." art="brand" />
+        <Sheet className="flex flex-col gap-4 p-4">
             {[
                 ["Brand name", "Hostly"],
                 ["Panel domain", "panel.hostly.com"],
                 ["Support link", "https://hostly.com/support"],
             ].map(([k, v]) => (
                 <div key={k}>
-                    <div className="text-[12.5px] text-[color:var(--np-6b6b6b)] mb-1.5">{k}</div>
-                    <div className="rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2.5 text-[14px] text-[color:var(--np-ededed)]">{v}</div>
+                    <div className="text-[12px] text-[color:var(--np-a1a1a1)] mb-1.5">{k}</div>
+                    <div className="rounded-[9px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2 text-[13px] text-[color:var(--np-ededed)]">{v}</div>
                 </div>
             ))}
             <div className="flex items-center gap-4">
-                <span className="w-12 h-12 rounded-md bg-[color:var(--np-ededed)] text-[color:var(--np-000)] flex items-center justify-center text-[20px] font-semibold">H</span>
-                <span className="text-[13px] text-[color:var(--np-8a8a8a)]">logo.svg · custom CSS · own colors</span>
+                <span className="w-11 h-11 rounded-[11px] bg-[color:var(--np-ededed)] text-[color:var(--np-000)] flex items-center justify-center text-[20px] font-semibold">H</span>
+                <span className="text-[13px] text-[color:var(--np-8a8a8a)]">Logo, custom CSS and own colors</span>
             </div>
-        </div>
+        </Sheet>
         <Done>Your customers never see the OpenPanel name</Done>
     </AppWindow>
 );
 
 const BillingMock = () => (
-    <AppWindow active={7} className="min-h-[440px]">
-        <Crumbs a="Settings" b="Billing" />
-        <div className="text-[15px] text-[color:var(--np-ededed)] mb-4">Provisioning module</div>
-        <div className="flex flex-col gap-2">
+    <AppWindow active={7} page="Billing" className="min-h-[440px]">
+        <PageHead title="Billing" sub="Accounts are made by your billing system." art="billing" />
+        <Sheet>
             {[
                 ["WHMCS", "Create, suspend, upgrade, SSO"],
                 ["FOSSBilling", "Open-source billing"],
                 ["Blesta", "Create, suspend, terminate"],
                 ["Paymenter", "Self-hosted billing"],
             ].map(([n, d], i) => (
-                <Row key={n} active={i === 0}>
+                <Row key={n}>
                     <Radio on={i === 0} />
                     <span className="flex-1">{n}</span>
-                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{d}</span>
+                    <Meta>{d}</Meta>
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>New orders become live accounts automatically</Done>
     </AppWindow>
 );
 
 const SecurityMock = () => (
-    <AppWindow active={5} className="min-h-[440px]">
-        <Crumbs a="OpenPanel" b="Security" />
-        <div className="flex flex-col gap-2">
+    <AppWindow active={5} page="Security" className="min-h-[440px]">
+        <PageHead title="Security" sub="Logins, firewall and isolation." art="security" />
+        <Sheet>
             {[
                 ["Two-factor authentication", "Required", "green"],
                 ["Passkeys", "2 keys", "neutral"],
@@ -142,21 +129,21 @@ const SecurityMock = () => (
                 ["IP blocker", "38 rules", "neutral"],
                 ["Remote MySQL", "Off", "amber"],
             ].map(([k, v, tone], i) => (
-                <Row key={k} active={i === 0}>
+                <Row key={k}>
                     <Ico d={I.shield} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{k}</span>
                     <Chip tone={tone as "green" | "neutral" | "amber"}>{v}</Chip>
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>Every account isolated in its own containers</Done>
     </AppWindow>
 );
 
 const LimitsMock = () => (
-    <AppWindow active={1} className="min-h-[440px]">
-        <Crumbs a="OpenAdmin" b="Plans / Business" />
-        <div className="flex flex-col gap-4">
+    <AppWindow active={1} page="Plans" className="min-h-[440px]">
+        <PageHead title="Business plan" sub="Hard limits, shared by all containers of the account." art="accounts" />
+        <Sheet className="flex flex-col gap-4 p-4">
             {[
                 ["CPU", "2 cores", 0.55],
                 ["Memory", "4 GB", 0.4],
@@ -165,41 +152,44 @@ const LimitsMock = () => (
                 ["Port speed", "100 Mbit/s", 0.6],
             ].map(([k, v, pct]) => (
                 <div key={k as string}>
-                    <div className="flex justify-between text-[13.5px] mb-2">
+                    <div className="flex justify-between text-[13px] mb-2">
                         <span className="text-[color:var(--np-a1a1a1)]">{k}</span>
                         <span className="text-[color:var(--np-ededed)]">{v}</span>
                     </div>
-                    <div className="h-1 rounded-full bg-[color:var(--np-1c1c1c)]">
-                        <div className="h-1 rounded-full bg-[color:var(--np-ededed)]" style={{ width: `${(pct as number) * 100}%` }} />
+                    <div className="h-1.5 rounded-full bg-[color:var(--np-1c1c1c)]">
+                        <div className="h-1.5 rounded-full bg-[color:var(--np-3ecf72)]" style={{ width: `${(pct as number) * 100}%` }} />
                     </div>
                 </div>
             ))}
-        </div>
+        </Sheet>
         <Done>Hard limits, enforced per account</Done>
     </AppWindow>
 );
 
 const MonitorMock = () => (
-    <AppWindow active={0} className="min-h-[440px]">
-        <Crumbs a="OpenAdmin" b="Activity" />
-        <div className="flex items-end gap-1 h-[110px] mb-6">
+    <AppWindow active={0} page="Activity" className="min-h-[440px]">
+        <PageHead title="Activity" sub="What users did on this server." art="stats" />
+        <Sheet className="mb-3 px-4 pb-4 pt-3.5">
+        <div className="mb-3 text-[14px] font-semibold tracking-[-0.02em] text-[color:var(--np-ededed)]">CPU, last 16 hours</div>
+        <div className="flex items-end gap-1 h-[90px]">
             {[30, 45, 38, 60, 52, 70, 64, 80, 58, 75, 90, 68, 84, 72, 95, 78].map((h, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-[color:var(--np-2a2a2a)]" style={{ height: `${h}%`, background: i === 14 ? "#ededed" : undefined }} />
+                <div key={i} className={clsx("flex-1 rounded-[3px]", i === 14 ? "bg-[color:var(--np-3ecf72)]" : "bg-[color:var(--np-2a2a2a)]")} style={{ height: `${h}%` }} />
             ))}
         </div>
-        <div className="flex flex-col gap-2 font-mono text-[12.5px]">
+        </Sheet>
+        <Sheet>
             {[
                 ["12:04", "shop-eu", "Changed PHP to 8.4"],
                 ["12:01", "acme-agency", "Created domain acme.dev"],
                 ["11:58", "devstudio", "Restored backup from S3"],
             ].map(([t, u, a]) => (
-                <div key={t} className="flex gap-4 text-[color:var(--np-8a8a8a)]">
-                    <span>{t}</span>
-                    <span className="text-[color:var(--np-ededed)]">{u}</span>
-                    <span>{a}</span>
-                </div>
+                <Row key={t}>
+                    <span className="w-[92px] shrink-0 truncate">{u}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-normal text-[color:var(--np-a1a1a1)]">{a}</span>
+                    <Meta>{t}</Meta>
+                </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>Visitors, resource usage and user activity built in</Done>
     </AppWindow>
 );
@@ -212,7 +202,7 @@ const SupportArt = () => (
     <div className="w-full max-w-[270px] rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] p-3">
         <div className="flex items-center justify-between text-[11.5px] text-[color:var(--np-6b6b6b)] mb-3">
             <span>Ticket #4821</span>
-            <span className="rounded-full bg-[color:var(--np-0d2416)] px-2 py-0.5 text-[color:var(--np-3ecf72)]">Answered</span>
+            <span className="rounded-[5px] bg-[color:var(--np-0d2416)] px-2 py-0.5 text-[color:var(--np-3ecf72)]">Answered</span>
         </div>
         <div className="rounded-md bg-[color:var(--np-161616)] px-3 py-2 text-[12.5px] text-[color:var(--np-a1a1a1)]">Can you check our cPanel migration tonight?</div>
         <div className="mt-2 flex items-start gap-2">
@@ -228,9 +218,9 @@ const SupportArt = () => (
 const UpdatesArt = () => (
     <div className="flex flex-col gap-2 w-full max-w-[240px] font-mono text-[12.5px]">
         {[
-            ["2.0.34", "today"],
-            ["2.0.33", "1 day ago"],
-            ["2.0.32", "1 week ago"],
+            ["2.2.0", "today"],
+            ["2.1.3", "1 day ago"],
+            ["2.1.2", "1 week ago"],
         ].map(([v, t], i) => (
             <div key={v} className={clsx("flex justify-between rounded-md px-3 py-2", i === 0 ? "bg-[color:var(--np-232323)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-141414)] text-[color:var(--np-6b6b6b)]")}>
                 <span>v{v}</span>
@@ -293,7 +283,7 @@ const AppRow = ({ apps, reverse }: { apps: App[]; reverse?: boolean }) => (
         {[0, 1].map((copy) => (
             <div key={copy} className={s.marqueeTrack} aria-hidden={copy === 1}>
                 {apps.map(([name, AppIcon]) => (
-                    <span key={name} className="flex items-center gap-2.5 rounded-full bg-[color:var(--np-111)] pl-2 pr-4 py-2 text-[14px] text-[color:var(--np-d4d4d4)] whitespace-nowrap">
+                    <span key={name} className="flex items-center gap-2.5 rounded-[5px] bg-[color:var(--np-111)] pl-2 pr-4 py-2 text-[14px] text-[color:var(--np-d4d4d4)] whitespace-nowrap">
                         <span className="w-7 h-7 rounded-full bg-[color:var(--np-1c1c1c)] flex items-center justify-center">
                             <AppIcon width={16} height={16} />
                         </span>
@@ -320,20 +310,22 @@ export default function EnterprisePage() {
                 url="https://openpanel.com/enterprise/"
             />
 
-            <InnerHero
+            <BigHero
                 title={
                     <>
                         OpenPanel Enterprise,
-                        <br className="hidden landing-md:block" /> built for hosting businesses
+                        {" "}
+                        built for hosting businesses
                     </>
                 }
                 text={
                     <>
                         Everything in Community, plus email, FTP, resellers, <Link to="/features/clustering/" className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-[3px] hover:decoration-[color:var(--np-ededed)]">multi-server</Link>, DNS clustering and unlimited accounts.
-                        <br className="hidden landing-md:block" /> One price per server: €14.95 per month, however many accounts you host.
+                        {" "}One price per server: €14.95&nbsp;per&nbsp;month, however many accounts you host.
                     </>
                 }
-                wide="full"
+                art={<EnterpriseArt />}
+                strip={<UsedBy />}
                 badge="Enterprise Edition"
                 note="Free trial: no credit card required, cancel anytime"
             >
@@ -343,9 +335,7 @@ export default function EnterprisePage() {
                 <SecondaryBtn to={ENTERPRISE_PURCHASE_URL} event="purchase_click_enterprise_hero" conversion>
                     Purchase license
                 </SecondaryBtn>
-            </InnerHero>
-
-            <Logos />
+            </BigHero>
 
             <FeatureAccordion
                 title={

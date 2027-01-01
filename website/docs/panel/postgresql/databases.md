@@ -44,8 +44,8 @@ Each database row has these actions:
 
 Tick the checkbox of one or more databases, or the checkbox in the table header to select every database shown by the current search. A bar appears at the bottom of the page with the number selected, a **Clear** link and these actions:
 
-![Two PostgreSQL databases selected with the bulk actions bar offering Export, Assign user, Remove user and Delete](/img/openpanel-screenshots/postgresql/databases-bulk.png#gh-light-mode-only)
-![Two PostgreSQL databases selected with the bulk actions bar offering Export, Assign user, Remove user and Delete](/img/openpanel-screenshots/postgresql/databases-bulk_dark.png#gh-dark-mode-only)
+![A PostgreSQL database selected with the bulk actions bar offering Export, Assign user, Remove user and Delete](/img/openpanel-screenshots/postgresql/databases-bulk.png#gh-light-mode-only)
+![A PostgreSQL database selected with the bulk actions bar offering Export, Assign user, Remove user and Delete](/img/openpanel-screenshots/postgresql/databases-bulk_dark.png#gh-dark-mode-only)
 
 | Action | What it does |
 |---|---|

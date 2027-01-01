@@ -26,9 +26,7 @@ export const ChangelogLatest = () => {
             aria-label="Latest release"
             className={clsx(
                 "not-prose mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3",
-                "rounded-lg border border-solid border-gray-300 dark:border-gray-700",
-                "bg-gray-50 dark:bg-gray-800",
-                "px-5 py-4 text-[15px] leading-6 text-gray-700 dark:text-gray-300",
+                "op-night px-6 py-4 text-[15px] leading-6",
             )}
         >
             <span>
@@ -39,13 +37,8 @@ export const ChangelogLatest = () => {
             </span>
             <Link
                 to="/docs/articles/install-update/how-to-manually-update-openpanel/"
-                className={clsx(
-                    "rounded-full px-4 py-2 text-sm leading-none font-medium",
-                    "!no-underline hover:!no-underline",
-                    "bg-gray-900 !text-gray-0 hover:bg-gray-700",
-                    "dark:bg-gray-100 dark:!text-gray-900 dark:hover:bg-gray-0",
-                    "transition-colors duration-200 ease-in-out",
-                )}
+                data-btn="primary"
+                data-size="sm"
             >
                 Update to {latest}
             </Link>

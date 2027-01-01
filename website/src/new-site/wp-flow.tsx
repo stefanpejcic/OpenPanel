@@ -7,39 +7,29 @@
 import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
+import { Btn, Box, Card, dim, green, Head, ink, line, mid, MiniWeb, wideOnly, Window } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const OLD = "7.0.2";
 const NEW = "7.1";
 
-type Site = { domain: string; speed: number; tint: string; version: string };
+type Site = { domain: string; speed: number; version: string };
 type RowState = "idle" | "updating" | "backing" | "installing" | "removing";
 type Entry = { id: number; title: string; sub: string };
 
 const START: Site[] = [
-    { domain: "shop.com", speed: 94, tint: "#2d4a3a", version: OLD },
-    { domain: "blog.shop.com", speed: 98, tint: "#2b3550", version: OLD },
-    { domain: "studio.io", speed: 91, tint: "#4a3526", version: NEW },
-    { domain: "bakery.rs", speed: 88, tint: "#3d2b4a", version: OLD },
-    { domain: "docs.studio.io", speed: 99, tint: "#26404a", version: OLD },
-    { domain: "kids-club.org", speed: 86, tint: "#4a4326", version: OLD },
+    { domain: "shop.com", speed: 94, version: OLD },
+    { domain: "blog.shop.com", speed: 98, version: OLD },
+    { domain: "studio.io", speed: 91, version: NEW },
+    { domain: "bakery.rs", speed: 88, version: OLD },
+    { domain: "docs.studio.io", speed: 99, version: OLD },
+    { domain: "kids-club.org", speed: 86, version: OLD },
 ];
-const NEW_SITE: Site = { domain: "new-shop.com", speed: 97, tint: "#4a2b33", version: NEW };
+const NEW_SITE: Site = { domain: "new-shop.com", speed: 97, version: NEW };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const Check = ({ on }: { on: boolean }) => (
-    <span
-        className={clsx(
-            "w-[14px] h-[14px] rounded-[3px] border border-solid flex items-center justify-center transition-colors",
-            on ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-3a3a3a)]",
-        )}
-    >
-        {on && <Ico d={I.check} size={10} />}
-    </span>
-);
-
-const ROW = "grid grid-cols-[18px_34px_1fr_auto_44px] landing-sm:grid-cols-[18px_34px_1fr_120px_60px] items-center gap-x-3 px-1";
+const ROW = "grid grid-cols-[15px_minmax(0,1fr)_auto_42px] landing-sm:grid-cols-[15px_42px_minmax(0,1fr)_130px_50px] items-center gap-x-3 px-5 landing-sm:px-7";
 
 export const WpFlow = () => {
     const root = useRef<HTMLDivElement>(null);
@@ -47,7 +37,12 @@ export const WpFlow = () => {
     const [selected, setSelected] = useState<string[]>([]);
     const [pressed, setPressed] = useState<string | null>(null); // bulk bar or "new" button
     const [rowState, setRowState] = useState<Record<string, RowState>>({});
-    const [log, setLog] = useState<Entry[]>([]);
+    // the finished picture has a day's work in it, the loop starts with an empty log
+    const [log, setLog] = useState<Entry[]>([
+        { id: -1, title: `WordPress ${NEW} installed`, sub: "new-shop.com" },
+        { id: -2, title: "Detached, files and database kept", sub: "old-blog.com" },
+        { id: -3, title: "Backup created, files and database", sub: "studio.io" },
+    ]);
 
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -150,120 +145,81 @@ export const WpFlow = () => {
     const allSelected = selected.length > 0 && selected.length === sites.length;
 
     return (
-        <div ref={root} className="grid gap-3 landing-lg:grid-cols-[1.75fr_1fr]" aria-hidden="true">
-            {/* WP Manager table */}
-            <div className="relative rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 pb-[76px] overflow-hidden">
-                <div className="flex items-center justify-between gap-3">
-                    <span className="min-w-0">
-                        <span className="block text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">WP Manager</span>
-                        <span className={clsx("mt-1 block text-[12px] transition-colors", outdated ? "text-[#e5a54d]" : "text-[color:var(--np-3ecf72)]")}>
-                            {outdated ? `${outdated} update${outdated === 1 ? "" : "s"} available` : "All sites up to date"}
-                        </span>
-                    </span>
-                    <span
-                        className={clsx(
-                            "shrink-0 whitespace-nowrap rounded-full bg-[color:var(--np-ededed)] px-3 py-1 text-[12px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
-                            pressed === "new" && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0a0a0a)]",
-                        )}
-                    >
-                        + New installation
-                    </span>
-                </div>
-                <div className={clsx(ROW, "mt-4 pb-2 text-[11.5px] text-[color:var(--np-6b6b6b)]")}>
-                    <Check on={allSelected} />
-                    <span />
-                    <span>Site</span>
-                    <span>WordPress</span>
-                    <span className="text-right">Speed</span>
-                </div>
-                <div className="flex flex-col">
-                    {sites.map((site) => {
-                        const st = rowState[site.domain] ?? "idle";
-                        const busy = st !== "idle" && st !== "removing";
-                        return (
-                            <div
-                                key={site.domain}
-                                className={clsx(
-                                    ROW,
-                                    "py-2.5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] transition-[background-color,opacity] duration-500",
-                                    busy && "bg-[color:var(--np-111)]",
-                                    st === "removing" && "opacity-0",
-                                )}
-                            >
-                                <Check on={selected.includes(site.domain)} />
-                                {/* tiny site screenshot */}
-                                <span className="h-[22px] rounded-[3px] overflow-hidden flex flex-col" style={{ background: site.tint }}>
-                                    <span className="h-[5px] bg-black/40" />
-                                    <span className="m-[3px] h-[4px] w-1/2 rounded-sm bg-white/30" />
-                                </span>
-                                <span className="min-w-0 truncate text-[13px] text-[color:var(--np-ededed)]">{site.domain}</span>
-                                <span className="flex items-center gap-1.5 text-[12px]">
-                                    {st === "installing" ? (
-                                        <span className="text-[11px] text-[color:var(--np-a1a1a1)] animate-pulse">installing…</span>
-                                    ) : (
-                                        <>
-                                            <span className="font-mono text-[color:var(--np-a1a1a1)]">{site.version}</span>
-                                            {st === "updating" || st === "backing" ? (
-                                                <span className="hidden landing-sm:inline text-[11px] text-[color:var(--np-a1a1a1)] animate-pulse">{st === "updating" ? "updating…" : "backing up…"}</span>
-                                            ) : site.version === NEW ? (
-                                                <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                                            ) : (
-                                                <span className="w-1.5 h-1.5 rounded-full bg-[#e5a54d]" />
-                                            )}
-                                        </>
-                                    )}
-                                </span>
-                                <span className="text-right font-mono text-[12px] text-[color:var(--np-3ecf72)]">{st === "installing" ? "" : site.speed}</span>
-                            </div>
-                        );
-                    })}
-                </div>
-                {/* bulk actions bar */}
-                <div
-                    className={clsx(
-                        "absolute left-4 right-4 bottom-4 flex items-center gap-2 rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-161616)] px-4 py-2.5 shadow-2xl transition-[opacity,transform] duration-300",
-                        selected.length ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3",
-                    )}
-                >
-                    <span className="whitespace-nowrap text-[12.5px] text-[color:var(--np-ededed)] mr-auto">{selected.length} selected</span>
-                    {["Update", "Backup", "Detach"].map((a) => (
-                        <span
-                            key={a}
+        <div ref={root}>
+            <Window alt="WP Manager: all WordPress sites of the account in one table, updated, backed up and detached together, with the activity log next to it" panel={{ page: "Websites", menu: "websites", art: "websites" }}>
+                <Head title="WordPress" sub={outdated ? `${sites.length} sites, ${outdated} update${outdated === 1 ? "" : "s"} available` : `${sites.length} sites, all up to date`}>
+                    <Btn press={pressed === "new"}>+ New installation</Btn>
+                </Head>
+                <div className="grid landing-lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+                    <div className="relative pb-[68px]">
+                        <div className={clsx(ROW, "pt-5 pb-2.5 text-[12.5px]", mid)}>
+                            <Box on={allSelected} />
+                            <span className={wideOnly} />
+                            <span>Site</span>
+                            <span>WordPress</span>
+                            <span className="text-right">Speed</span>
+                        </div>
+                        {sites.map((site) => {
+                            const st = rowState[site.domain] ?? "idle";
+                            return (
+                                <div key={site.domain} className={clsx(ROW, "h-[50px] border-t transition-opacity duration-500", line, st === "removing" && "opacity-0")}>
+                                    <Box on={selected.includes(site.domain)} />
+                                    <MiniWeb on={st !== "installing"} className={clsx("h-7 w-[42px]", "max-landing-sm:hidden")} />
+                                    <span className={clsx("min-w-0 truncate text-[14px] font-medium", ink)}>{site.domain}</span>
+                                    <span className={clsx("flex items-center gap-2 text-[13px] tabular-nums", mid)}>
+                                        {st === "idle" || st === "removing" ? (
+                                            <>
+                                                <span className={clsx("h-1.5 w-1.5 rounded-full", site.version === NEW ? "bg-[color:var(--np-3ecf72)]" : "bg-[color:var(--op-amber)]")} />
+                                                {site.version}
+                                            </>
+                                        ) : (
+                                            <span className="animate-pulse">{{ updating: "updating…", backing: "backing up…", installing: "installing…" }[st]}</span>
+                                        )}
+                                    </span>
+                                    <span className={clsx("text-right text-[13px] font-medium tabular-nums", ink)}>{st === "installing" ? "" : site.speed}</span>
+                                </div>
+                            );
+                        })}
+                        {/* bulk actions bar */}
+                        <div
                             className={clsx(
-                                "rounded-full px-3 py-1 text-[12px] transition-transform duration-150",
-                                a === "Update" ? "bg-[color:var(--np-ededed)] font-medium text-[color:var(--np-000)]" : "bg-[color:var(--np-262626)] text-[color:var(--np-ededed)]",
-                                pressed === a && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-161616)]",
+                                "op-night !absolute left-3 landing-sm:left-1/2 landing-sm:-translate-x-1/2 max-landing-sm:right-3 bottom-3 !rounded-[13px] flex items-center gap-1.5 py-1.5 pl-4 pr-1.5 transition-[opacity,margin] duration-300",
+                                selected.length ? "opacity-100" : "opacity-0 -mb-2",
                             )}
                         >
-                            {a}
-                        </span>
-                    ))}
-                </div>
-            </div>
-
-            {/* activity log */}
-            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 flex flex-col">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Activity log</span>
-                <div className="mt-4 flex-1 flex flex-col gap-2.5 min-h-[180px]">
-                    {log.length === 0 && <span className="text-[12px] text-[color:var(--np-4a4a4a)]">No changes yet</span>}
-                    {log.map((e) => (
-                        <div key={e.id} className="flex items-start gap-2.5 text-[12.5px]">
-                            <Ico d={I.check} size={13} className="mt-0.5 shrink-0 text-[color:var(--np-3ecf72)]" />
-                            <span className="min-w-0">
-                                <span className="block text-[color:var(--np-ededed)] truncate">{e.title}</span>
-                                <span className="block text-[11.5px] text-[color:var(--np-6b6b6b)] truncate">{e.sub} · just now</span>
-                            </span>
+                            <span className="mr-3 whitespace-nowrap text-[13px] max-landing-sm:mr-auto">{selected.length} selected</span>
+                            {["Update", "Backup", "Detach"].map((a) =>
+                                a === "Update" ? (
+                                    <Btn key={a} press={pressed === a}>
+                                        {a}
+                                    </Btn>
+                                ) : (
+                                    <span key={a} className={clsx("rounded-[9px] px-3 py-[7px] text-[12.5px] leading-[18px] transition-[transform,background] duration-150", pressed === a && "scale-95 bg-white/15")}>
+                                        {a}
+                                    </span>
+                                ),
+                            )}
                         </div>
-                    ))}
+                    </div>
+
+                    {/* activity log */}
+                    <Card className="m-3 mt-1 landing-lg:mt-5 flex min-h-[250px] flex-col px-5 py-4">
+                        <span className={clsx("text-[15px] font-semibold tracking-[-0.02em]", ink)}>Activity log</span>
+                        <div className="mt-3.5 flex flex-1 flex-col gap-3">
+                            {log.length === 0 && <span className={clsx("text-[13px]", dim)}>No changes yet</span>}
+                            {log.map((e) => (
+                                <div key={e.id} className="flex items-start gap-2.5 text-[13px] leading-[18px]">
+                                    <Ico d={I.check} size={13} className={clsx("mt-[3px] shrink-0", green)} />
+                                    <span className="min-w-0">
+                                        <span className={clsx("block truncate", ink)}>{e.title}</span>
+                                        <span className={clsx("block truncate text-[12px]", dim)}>{e.sub}, just now</span>
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
                 </div>
-                <div className="mt-4 pt-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] flex items-end justify-between">
-                    <span>
-                        <span className="block font-mono text-[28px] leading-none text-[color:var(--np-ededed)] tabular-nums">{sites.length}</span>
-                        <span className="mt-1.5 block text-[12px] text-[color:var(--np-8a8a8a)]">Sites, managed from one screen</span>
-                    </span>
-                    <span className="rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[11.5px] text-[color:var(--np-a1a1a1)]">Login as admin</span>
-                </div>
-            </div>
+            </Window>
         </div>
     );
 };

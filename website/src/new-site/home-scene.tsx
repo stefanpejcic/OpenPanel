@@ -7,7 +7,7 @@
 import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 
-import { along, clamp, Db, ease, iso, mix, n1, path, Prism, pts, rect, Service, WallText, type P2, type P3 } from "./container-scene";
+import { along, clamp, Db, ease, iso, mix, n1, path, Prism, pts, rect, Service, Slots, WallText, Well, type P2, type P3 } from "./container-scene";
 import { flight } from "./home-flight-state";
 import s from "./new-site.module.css";
 
@@ -64,12 +64,16 @@ const Plate = ({ a }: { a: Account }) => {
 };
 
 // the other servers, small enough on screen to go without names on the boxes
-const MiniAccount = ({ x, y }: { x: number; y: number }) => (
+const MiniAccount = ({ x, y, lit }: { x: number; y: number; lit?: boolean }) => (
     <g>
         <Prism base={rect(x, y, PLATE, PLATE, 16)} z={0} h={TOP} />
-        <Prism base={rect(x + 30, y + 30, 90, 90, 20)} z={TOP} h={66} />
-        <Prism base={rect(x + 180, y + 30, 90, 90, 8)} z={TOP} h={58} />
-        <Prism base={rect(x + 30, y + 180, 90, 90, 8)} z={TOP} h={48} />
+        {([[30, 30, 66], [180, 30, 58], [30, 180, 48]] as const).map(([dx, dy, h]) => (
+            <React.Fragment key={dx + dy * 2}>
+                <Prism base={rect(x + dx, y + dy, 90, 90, h === 66 ? 20 : 8)} z={TOP} h={h} />
+                <Well x={x + dx + 16} y={y + dy + 16} z={TOP + h} w={58} d={58} lit={lit} />
+            </React.Fragment>
+        ))}
+        <Slots lines={[0, 1, 2, 3, 4].map((i) => [[x + 200 + i * 17, y + 190, TOP], [x + 200 + i * 17, y + 260, TOP]])} />
     </g>
 );
 
@@ -143,7 +147,7 @@ const Terminal = () => {
 const tag = "font-mono text-[12px] leading-[16px] whitespace-nowrap rounded border border-solid px-2 py-1 bg-[color:var(--np-000)]";
 const green = clsx(tag, "border-[color:var(--np-3ecf72)] text-[color:var(--np-3ecf72)]");
 const plain = clsx(tag, "border-[color:var(--np-3a3a3a)] text-[color:var(--np-ededed)]");
-const red = clsx(tag, "border-[#e5484d] text-[#e5484d]");
+const red = clsx(tag, "border-[color:var(--op-red)] text-[color:var(--op-red)]");
 
 // where a label points and between which positions it shows
 const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text: string }[] = [
@@ -329,7 +333,7 @@ export const HomeScene = ({ pos }: { pos: React.MutableRefObject<number> }) => {
                     </g>
                     <Terminal />
                     <g data-part="mover" className={s.scApp} opacity={0}>
-                        <MiniAccount x={0} y={0} />
+                        <MiniAccount x={0} y={0} lit />
                     </g>
                 </g>
             </svg>

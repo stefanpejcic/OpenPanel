@@ -28,12 +28,12 @@ export type Tone = "muted" | "ok" | "bad" | "warn" | "strong";
 export const Pill = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: Tone }) => (
     <span
         className={clsx(
-            "inline-flex items-center rounded-full px-2.5 py-[3px] text-[11.5px] leading-[15px] whitespace-nowrap border border-solid",
+            "inline-flex items-center rounded-[5px] px-2.5 py-[3px] text-[11.5px] leading-[15px] whitespace-nowrap border border-solid",
             tone === "muted" && "border-[color:var(--np-262626)] text-[color:var(--np-8a8a8a)]",
             tone === "strong" && "border-[color:var(--np-444)] text-[color:var(--np-ededed)]",
             tone === "ok" && "border-transparent bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]",
-            tone === "bad" && "border-transparent bg-[#e5484d1f] text-[#e5484d]",
-            tone === "warn" && "border-transparent bg-[color:var(--np-2a1a08)] text-[#f5a524]",
+            tone === "bad" && "border-transparent bg-[#e5484d1f] text-[color:var(--op-red)]",
+            tone === "warn" && "border-transparent bg-[color:var(--np-2a1a08)] text-[color:var(--op-amber)]",
         )}
     >
         {children}

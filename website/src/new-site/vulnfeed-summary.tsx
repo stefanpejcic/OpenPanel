@@ -14,8 +14,8 @@ const FEED = "/security/vulnerabilities/";
 export type DotKind = "affects" | "check" | "fixed" | "notaffected";
 
 const DOTS: [DotKind, string, string][] = [
-    ["affects", "bg-[#e5484d]", "Affects a default version, open"],
-    ["check", "bg-[#f5a524]", "Unconfirmed"],
+    ["affects", "bg-[color:var(--op-red)]", "Affects a default version, open"],
+    ["check", "bg-[color:var(--op-amber)]", "Unconfirmed"],
     ["fixed", "bg-[color:var(--np-3ecf72)]", "Fixed"],
     ["notaffected", "bg-[color:var(--np-444)]", "Not affected"],
 ];

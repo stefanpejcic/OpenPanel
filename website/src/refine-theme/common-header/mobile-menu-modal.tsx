@@ -267,15 +267,8 @@ const MobileCta = () => (
     <div className={clsx("not-prose", "p-4", "grid grid-cols-2 gap-3")}>
         <Link
             to="/trial"
-            className={clsx(
-                "flex-1 text-center",
-                "rounded-3xl",
-                "!text-gray-0 dark:!text-gray-900",
-                "bg-refine-blue dark:bg-refine-cyan-alt",
-                "py-2.5 px-5",
-                "font-semibold",
-                "hover:!no-underline",
-            )}
+            data-btn="primary"
+                                            className="flex-1"
         >
             Start free trial
         </Link>

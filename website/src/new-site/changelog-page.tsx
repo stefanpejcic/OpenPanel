@@ -31,7 +31,7 @@ const CountPills = ({ counts }: { counts: Counts }) => (
             <span
                 key={k}
                 className={clsx(
-                    "inline-flex items-center gap-1 rounded-full border border-solid px-2 py-[2px] text-[11.5px] whitespace-nowrap",
+                    "inline-flex items-center gap-1 rounded-[5px] border border-solid px-2 py-[2px] text-[11.5px] whitespace-nowrap",
                     k === "security" ? "border-[color:var(--np-444)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] text-[color:var(--np-8a8a8a)]",
                 )}
             >
@@ -85,7 +85,7 @@ const Release = ({ v }: { v: Version }) => (
                     <CountPills counts={v.counts} />
                 </div>
             </div>
-            <Ico d={I.right} size={15} className="hidden landing-md:block mt-1 text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
+            <Ico d={I.right} size={15} className="hidden landing-md:block mt-1 text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
         </Link>
     </li>
 );
@@ -122,7 +122,6 @@ export default function ChangelogPage() {
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "Changelog" }}
                 title="What's new in OpenPanel"
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px]"
                 text="Small releases, shipped often. Every change that goes into an update is listed here, and your servers get them automatically."
             >
                 {latest && <PrimaryBtn to={href(latest.version)}>Read {latest.version}</PrimaryBtn>}
@@ -149,7 +148,7 @@ export default function ChangelogPage() {
                                 className="group block rounded-xl border border-dashed border-[color:var(--np-262626)] hover:border-[color:var(--np-444)] p-6 landing-md:p-8 !no-underline transition-colors"
                             >
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-333)] px-2.5 py-[3px] text-[12px] text-[color:var(--np-ededed)]">
+                                    <span className="inline-flex items-center gap-2 rounded-[5px] border border-solid border-[color:var(--np-333)] px-2.5 py-[3px] text-[12px] text-[color:var(--np-ededed)]">
                                         <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--np-3ecf72)] animate-pulse" /> In progress
                                     </span>
                                     <span className="font-mono text-[15px] text-[color:var(--np-ededed)]">{upcoming.version}</span>
@@ -212,7 +211,7 @@ export default function ChangelogPage() {
                                     type="button"
                                     onClick={() => setSeries(k)}
                                     className={clsx(
-                                        "rounded-full px-3.5 py-1.5 text-[13px] border-0 cursor-pointer transition-colors",
+                                        "rounded-[8px] px-3.5 py-1.5 text-[13px] border-0 cursor-pointer transition-colors",
                                         series === k ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-transparent text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)]",
                                     )}
                                 >
@@ -238,7 +237,7 @@ export default function ChangelogPage() {
                             <button
                                 type="button"
                                 onClick={() => setAll(!all)}
-                                className="rounded-full border border-solid border-[color:var(--np-262626)] hover:border-[color:var(--np-444)] bg-transparent px-5 py-2.5 text-[14px] text-[color:var(--np-ededed)] cursor-pointer transition-colors"
+                                data-btn="soft"
                             >
                                 {all ? "Show fewer" : `Show all ${list.length} releases`}
                             </button>

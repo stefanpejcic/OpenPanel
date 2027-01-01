@@ -11,19 +11,21 @@ The **Service limits** section shows what each system service uses right now and
 
 ---
 
-Each row is one service container with:
+The two pictures at the top show how the memory and CPU of the server are shared. The width of a block is the limit of a service, and the green part is what it uses right now.
 
-- a status dot, green when it's running, yellow or red when it's close to a limit, gray when it isn't running
-- **CPU** and **Memory**: a ring with the current usage against the limit, the usage and the allocated limit
+Each row of the table is one service container with:
+
+- a status dot, green when it's running, orange or red when it's close to a limit, gray when it isn't running
+- **CPU** and **Memory**: the current usage and the limit
 - **Processes**: how many processes the container runs
 
 Click the arrows next to a column name to sort by it.
 
-To change a limit, click the pencil next to **Allocated**, enter the new value and click **Save**. CPU and memory apply to the running container right away. A service that isn't running gets the new limit when it's started from [Service status](/docs/admin/services/status).
+To change a limit, click it or the name of the service. Set the new value with **−** and **+** or type it, then click **Save**. **Undo** puts the old value back before you save. CPU and memory apply to the running container right away. A service that isn't running gets the new limit when it's started from [Service status](/docs/admin/services/status).
 
 `0` means no limit. A running container can't drop a CPU or memory limit, so after saving `0` the page offers to restart the service. Restarting recreates the container, together with the services that depend on it (restarting redis or mysql also restarts openpanel), and it's down for a few seconds.
 
-Click a service name to open its other settings, like the timezone or the version. A `*_VERSION` setting whose image tag comes from `/root/.env` is a select of that image's tags on Docker Hub, cached for a day. A new version or another setting only applies after a restart, the page offers it right after saving.
+**Other settings**, in the same place, has the rest, like the timezone or the version. A `*_VERSION` setting whose image tag comes from `/root/.env` is a select of that image's tags on Docker Hub, cached for a day. A new version or another setting only applies after a restart, the page offers it right after saving.
 
 Services listed by default:
 

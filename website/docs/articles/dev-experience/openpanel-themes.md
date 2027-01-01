@@ -41,17 +41,26 @@ If the value doesn't match a folder that has a `readme.txt`, OpenPanel also uses
 
 Go to **OpenAdmin > Settings > OpenPanel > Theme & layout > Theme**. The cards show:
 
-- **Default**: the built-in templates.
+- **Bootstrap**: the classic look, the templates built into OpenPanel (an empty `template=`).
 - **Installed themes**: every folder in `/etc/openpanel/openpanel/templates/` with a `readme.txt`, with its `screenshot.png` and details from `readme.txt`.
 - **Available themes**: themes from the official list that aren't installed yet, with an **Install** button.
 
 Select a theme, and click **Save**, OpenPanel loads it within a few seconds. See [OpenPanel settings](/docs/admin/settings/openpanel#display).
 
+New servers start with [Graphite](https://github.com/stefanpejcic/graphite-openpanel-theme). Servers installed before 2.2.0 keep the theme they have. To use Graphite on one of them, update to 2.2.0 or newer, then click **Install** on its card, or run:
+
+```bash
+git clone https://github.com/stefanpejcic/graphite-openpanel-theme /etc/openpanel/openpanel/templates/graphite
+opencli config update template graphite
+```
+
+See [Themes](/docs/panel/dashboard/themes/) for a picture of each theme.
+
 ## Let users pick their own theme
 
 Under the theme cards, **Users can switch theme** (`allow_user_theme` in `openpanel.config`) is off by default, so everyone sees the theme selected above. Turn it on and each user can pick any installed theme for themselves from the account menu at the bottom left of the sidebar (on Saturn, from the General Information widget on the dashboard).
 
-The choice is saved per user in `/home/<context>/theme`. If that theme is uninstalled, invalid, or switching is turned off again, the user gets the default theme.
+The choice is saved per user in `/home/<context>/theme`. If that theme is uninstalled, invalid, or switching is turned off again, the user gets the theme selected for the server.
 
 ## Create a theme
 

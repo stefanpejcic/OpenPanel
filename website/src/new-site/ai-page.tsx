@@ -3,12 +3,11 @@ import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
-import { ClosingCta } from "@site/src/refine-theme/solutions-page";
-import { AppWindow, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, useCopy, AskAiStrip } from "./ui";
-import { Crumbs } from "./mocks";
+import { AppWindow, CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, useCopy, AskAiStrip } from "./ui";
+import { PageHead } from "./mocks";
 import { AiHeroChat } from "./ai-hero-chat";
 import { AssistantFlow, BotFlow, McpFlow } from "./ai-flows";
-import { Window } from "./flow-kit";
+import { Window, type Panel } from "./flow-kit";
 import { EditionPill } from "./feature-page";
 import s from "./new-site.module.css";
 
@@ -33,6 +32,7 @@ const features = [
         link: "/docs/panel/dashboard/dashboard/#ai-assistant",
         linkLabel: "How the AI Assistant works",
         Visual: AssistantFlow,
+        panel: { page: "Dashboard", menu: "websites" } as Panel,
         visualAlt:
             "AI Assistant open on the right side of the OpenPanel dashboard, answering how to point a domain to the server",
     },
@@ -52,6 +52,7 @@ const features = [
         link: "/docs/panel/account/mcp/",
         linkLabel: "Connect your AI client",
         Visual: McpFlow,
+        panel: { page: "Account", menu: "account", art: "assistant" } as Panel,
         visualAlt:
             "MCP page in OpenPanel: a new token is generated and Claude Code connects to the panel with one command",
     },
@@ -71,6 +72,7 @@ const features = [
         link: "/docs/admin/security/bot-control/",
         linkLabel: "Set up AI & Bot Control",
         Visual: BotFlow,
+        panel: { page: "Security", menu: "domains", art: "security" } as Panel,
         visualAlt:
             "Per-site AI crawler policies: a blog is switched from Allow to Block, GPTBot and ClaudeBot get a 403 while Googlebot and visitors still get a 200",
     },
@@ -194,31 +196,14 @@ const cardClass = clsx(
 /* hero mockup: the AI Assistant asking before it changes anything     */
 /* ------------------------------------------------------------------ */
 
-// hero background: the MCP mark drawn in scan lines with a few torn-off slices, like the OpenPanel mark on the homepage
-const McpMark = () => (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden hidden landing-md:block">
-        <div className={s.markWrap} style={{ left: "max(-60px, calc(50% - 900px))", top: 10, width: 560, height: 560, opacity: 0.7 }}>
-            <div className={s.density}>
-                <div className={clsx(s.mark, s.mcp)} style={{ inset: 0 }} />
-                <div className={clsx(s.stripes, s.drift)} style={{ left: 430, top: 170, width: 110, height: 36, animationDuration: "5s" }} />
-                <div className={clsx(s.stripes, s.drift)} style={{ left: 30, top: 330, width: 130, height: 28, animationDuration: "7s", animationDelay: "-2s" }} />
-                <div className={clsx(s.stripes, s.drift)} style={{ left: 470, top: 400, width: 64, height: 54, animationDuration: "6s", animationDelay: "-4s", animationDirection: "alternate-reverse" }} />
-                <div className={clsx(s.stripes, s.drift)} style={{ left: 220, top: 30, width: 80, height: 22, animationDuration: "8s", animationDirection: "alternate-reverse" }} />
-            </div>
-        </div>
-        <div className={clsx(s.stripes, s.drift)} style={{ right: 260, top: -40, width: 280, height: 100, animationDuration: "9s" }} />
-        <div className={clsx(s.stripes, s.drift)} style={{ right: 20, top: -40, width: 85, height: 100, animationDuration: "7s", animationDirection: "alternate-reverse" }} />
-    </div>
-);
-
 const HeroMock = () => (
     <div className="relative max-w-[920px] mx-auto">
-        <AppWindow active={4} fade={false}>
-            <Crumbs a="shop-eu" b="AI Assistant" />
+        <AppWindow active={4} page="AI Assistant">
+            <PageHead title="AI Assistant" sub="Ask, approve, done." art="assistant" />
             <AiHeroChat />
         </AppWindow>
-        <div className="hidden landing-lg:block absolute -left-[170px] top-[200px] w-[240px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
-            <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">MCP token</div>
+        <div className="hidden landing-lg:block absolute -left-[170px] top-[200px] w-[240px] rounded-[18px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] p-5 shadow-2xl">
+            <div className="text-[12.5px] text-[color:var(--np-8a8a8a)]">MCP token</div>
             <div className="mt-3 font-mono text-[13px] text-[color:var(--np-ededed)]">claude-code</div>
             <div className="mt-4 flex flex-col gap-2.5 text-[13px]">
                 {[
@@ -248,7 +233,7 @@ const Features = () => (
                 <Reveal key={f.title} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
                         <div className="mb-5 flex items-center gap-3">
-                            <span className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{f.eyebrow}</span>
+                            <span className="text-[13px] text-[color:var(--np-6b6b6b)]">{f.eyebrow}</span>
                             <EditionPill edition="enterprise" />
                         </div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{f.title}</h2>
@@ -259,7 +244,7 @@ const Features = () => (
                         </Link>
                     </div>
                     <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                        <Window alt={f.visualAlt} badges={f.badges}>
+                        <Window alt={f.visualAlt} badges={f.badges} panel={f.panel}>
                             <f.Visual />
                         </Window>
                     </div>
@@ -281,14 +266,14 @@ const TaskCard = ({ task }: { task: Task }) => {
         setTimeout(() => setCopied(false), 1500);
     };
     return (
-        <div className="group relative flex flex-col rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 transition-colors hover:border-[color:var(--np-3a3a3a)]">
+        <div className="group relative flex flex-col rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 transition-colors hover:border-[color:var(--np-3a3a3a)]">
             <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">{task.label}</span>
+                <span className="font-mono text-[13px] text-[color:var(--np-6b6b6b)]">{task.label}</span>
                 <button
                     type="button"
                     onClick={copy}
                     aria-label={`Copy the prompt: ${task.prompt}`}
-                    className="shrink-0 cursor-pointer rounded-full border border-solid border-[color:var(--np-262626)] bg-transparent px-3 py-1 text-[12px] text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
+                    data-btn="soft" data-size="sm" className="shrink-0"
                 >
                     {copied ? "Copied" : "Copy"}
                 </button>
@@ -344,12 +329,12 @@ const Connect = () => {
                         <span key={c}>{c}</span>
                     ))}
                 </div>
-                <div className="mt-12 flex items-center w-[760px] max-w-full rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-6 pr-1.5 py-1.5">
+                <div className="mt-12 flex items-center w-[760px] max-w-full rounded-[8px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-6 pr-1.5 py-1.5">
                     <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[13.5px] text-[color:var(--np-8a8a8a)] font-mono">{MCP_COMMAND}</code>
                     <button
                         type="button"
                         onClick={copy}
-                        className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[14px] px-5 py-3"
+                        data-btn="primary" className="shrink-0"
                     >
                         {copied ? "Copied!" : "Copy"}
                     </button>
@@ -380,10 +365,8 @@ export default function AiPage() {
             <FaqSchema faq={faq} />
             <InnerHero
                 crumb={{ label: "Features", to: "/features/", current: "AI features" }}
-                background={<McpMark />}
                 title="Web hosting you can manage by asking"
                 text="A built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and control over which AI crawlers reach your websites. Every change needs approval and lands in the activity log."
-                textClassName="max-w-[920px]"
             >
                 <PrimaryBtn to="/enterprise/" event="ai_hero_enterprise">
                     Get OpenPanel Enterprise
@@ -454,14 +437,12 @@ export default function AiPage() {
             </section>
             </div>
 
-            <div className={clsx(sectionWidth, "not-prose px-2 landing-sm:px-0 pb-24")}>
-            <ClosingCta
-                title="Bring AI to your hosting customers"
-                text="Unlimited accounts, AI Assistant and MCP included, €14.95 per server a month."
-                eventPrefix="ai"
-                wideText
-            />
-            </div>
+            <CenterCta title="Bring AI to your hosting customers">
+                <PrimaryBtn to="/trial" event="trial_click_ai" conversion>
+                    Start free trial
+                </PrimaryBtn>
+                <SecondaryBtn to="/demo/">Try the live demo</SecondaryBtn>
+            </CenterCta>
         </PageShell>
     );
 }

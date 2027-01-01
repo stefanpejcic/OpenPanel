@@ -24,7 +24,6 @@ export default function RoadmapPage() {
                 crumb={{ label: "OpenPanel", to: "/", current: "Roadmap" }}
                 title="Roadmap"
                 text="What we're building next. Nothing is set in stone, priorities can shift based on community feedback."
-                wide="full"
             >
                 <PrimaryBtn to={NEW_IDEA_URL} newTab event="roadmap_suggest_hero">
                     Suggest an idea

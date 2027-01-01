@@ -15,6 +15,8 @@ import { LandingHeroPythonIcon } from "../refine-theme/icons/landing-hero/python
 import { LandingHeroWordPressIcon } from "../refine-theme/icons/landing-hero/wordpress";
 import { cloudflareTrace, sampleCountry } from "./visitor";
 import s from "./new-site.module.css";
+import { ServerArt } from "./server";
+import h from "./home-page.module.css";
 
 const FOLDER = "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z";
 const CLOCK = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2";
@@ -45,7 +47,7 @@ const USAGE: [string, string, string, [string, number], [string, number]][] = [
 const useLastLogin = () => {
     const [login, setLogin] = useState({ ip: "", flag: "" });
     useEffect(() => {
-        if (!window.matchMedia("(min-width: 1296px)").matches) return; // the panel isn't on narrower screens
+        if (!window.matchMedia("(min-width: 960px)").matches) return; // the panel isn't on narrower screens
         let on = true;
         const done = (ip: string, flag: string) => on && setLogin({ ip, flag });
         // an example when Cloudflare doesn't answer, as on localhost
@@ -61,7 +63,7 @@ const Ring = ({ pct, d }: { pct: number; d: string }) => (
     <span className="relative w-[34px] h-[34px] shrink-0 flex items-center justify-center">
         <svg viewBox="0 0 34 34" fill="none" strokeWidth="3" className="absolute inset-0 -rotate-90">
             <circle cx="17" cy="17" r="15" stroke="var(--np-2a2a2a)" />
-            <circle cx="17" cy="17" r="15" stroke="#2b7fff" pathLength="100" strokeDasharray={`${pct} 100`} style={{ transition: "stroke-dasharray 0.7s" }} />
+            <circle cx="17" cy="17" r="15" stroke="var(--np-3ecf72)" pathLength="100" strokeDasharray={`${pct} 100`} style={{ transition: "stroke-dasharray 0.7s" }} />
         </svg>
         <Ico d={d} size={13} className={mid} />
     </span>
@@ -117,19 +119,19 @@ const Tools = ({ onTap }: { onTap: () => void }) => {
     const row = ([icon, label, text, page]: (typeof TOOLS)[number][2][number]) => {
         const on = stars.includes(page);
         return (
-            <div key={page} className={clsx("group/row relative rounded hover:bg-[color:var(--np-1c1c1c)]", columns ? "-mx-1.5" : "-mx-2")}>
-                <Link to={`/docs/panel/${page}`} tabIndex={-1} className={clsx("flex no-underline hover:no-underline", columns ? "px-1.5 py-[3px]" : "gap-2.5 py-1.5 pl-2 pr-6")}>
-                    {!columns && <Ico d={TOOL_ICONS[icon]} size={16} filled className={clsx("shrink-0", ink)} />}
+            <div key={page} className={clsx("group/row relative rounded-md hover:bg-[color:var(--np-161616)]", columns ? "-mx-2" : "-mx-2.5")}>
+                <Link to={`/docs/panel/${page}`} tabIndex={-1} className={clsx("flex no-underline hover:no-underline", columns ? "px-2 py-1" : "min-h-[54px] gap-3 py-2 pl-2.5 pr-7")}>
+                    {!columns && <Ico d={TOOL_ICONS[icon]} size={19} filled className={clsx("shrink-0", ink)} />}
                     <span className="min-w-0">
-                        <span className={clsx("block", columns ? clsx("text-[11.5px] leading-[16px]", mid) : clsx("truncate text-[12px] leading-[16px] font-medium", ink))}>{label}</span>
-                        {!columns && <span className={clsx("line-clamp-2 text-[11px] leading-[15px]", dim)}>{text}</span>}
+                        <span className={clsx("block", columns ? clsx("text-[12.5px] leading-[18px]", mid) : clsx("truncate text-[13px] leading-[18px] font-medium", ink))}>{label}</span>
+                        {!columns && <span className={clsx("line-clamp-2 text-[12px] leading-[16px]", dim)}>{text}</span>}
                     </span>
                 </Link>
                 {!columns && (
                     <span
                         title={on ? "Remove from Favorites" : "Add to Favorites"}
                         onClick={() => setStars(on ? stars.filter((p) => p !== page) : [...stars, page])}
-                        className={clsx("absolute right-1 top-1 cursor-pointer p-1", on ? "text-[#eab308]" : clsx("opacity-0 group-hover/row:opacity-100 hover:text-[color:var(--np-ededed)]", dim))}
+                        className={clsx("absolute right-1 top-1 cursor-pointer p-1", on ? "text-[color:var(--op-amber)]" : clsx("opacity-0 group-hover/row:opacity-100 hover:text-[color:var(--np-ededed)]", dim))}
                     >
                         <Ico d={TOOL_ICONS[on ? "star-fill" : "star"]} size={12} filled className="block" />
                     </span>
@@ -139,36 +141,35 @@ const Tools = ({ onTap }: { onTap: () => void }) => {
     };
     const favorites = TOOLS.flatMap(([, , items]) => items).filter(([, , , page]) => stars.includes(page));
     const sections: typeof TOOLS = columns || !favorites.length ? TOOLS : [["Favorites", "star", favorites], ...TOOLS];
-    const width = "max-w-[calc(50vw-200px)] px-5"; // the part that is on the screen
     return (
         <>
-            <div className={clsx("shrink-0 flex items-center gap-2 pt-4 pb-3", width)}>
-                <div className="mr-auto shrink-0">
-                    <div className={clsx("text-[15px] font-medium", ink)}>Welcome back, john</div>
-                    <div className={clsx("text-[11.5px]", dim)}>Pro · 203.0.113.10</div>
+            {/* the first section with the search, as in the Graphite theme */}
+            <div className="op-night shrink-0 m-3 px-6 pt-5 pb-6">
+                <div className={clsx("text-[14px] font-medium", ink)}>Welcome back, john</div>
+                <div className="mt-3 flex items-center gap-2">
+                    <span className={clsx("flex h-9 w-[360px] min-w-0 items-center gap-2.5 rounded-md border border-solid border-[color:var(--np-333)] bg-[color:var(--np-0a0a0a)] px-3 text-[13px]", dim)}>
+                        <Ico d={SEARCH} size={14} className="shrink-0" />
+                        <span className="truncate">Find a tool: DNS, PHP version, backups...</span>
+                    </span>
+                    <span className="flex h-9 shrink-0 gap-0.5 rounded-md bg-[color:var(--np-161616)] p-0.5">
+                        {LOOKS.map(([to, icon]) => (
+                            <span
+                                key={to}
+                                title={to}
+                                onClick={() => {
+                                    onTap();
+                                    pick(to);
+                                }}
+                                className={clsx(
+                                    "flex w-8 cursor-pointer items-center justify-center rounded transition-colors duration-150",
+                                    look === to ? clsx("bg-[color:var(--np-333)]", ink) : clsx("hover:text-[color:var(--np-ededed)]", dim),
+                                )}
+                            >
+                                <Ico d={TOOL_ICONS[icon]} size={15} filled />
+                            </span>
+                        ))}
+                    </span>
                 </div>
-                <span className={clsx("flex h-[30px] min-w-0 flex-[0_1_240px] items-center gap-2 rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-2.5 text-[11.5px]", dim)}>
-                    <Ico d={SEARCH} size={12} className="shrink-0" />
-                    <span className="truncate">Find a tool</span>
-                </span>
-                <span className="flex h-[30px] shrink-0 gap-0.5 rounded-md bg-[color:var(--np-161616)] p-0.5">
-                    {LOOKS.map(([to, icon]) => (
-                        <span
-                            key={to}
-                            title={to}
-                            onClick={() => {
-                                onTap();
-                                pick(to);
-                            }}
-                            className={clsx(
-                                "flex w-[26px] cursor-pointer items-center justify-center rounded transition-colors duration-150",
-                                look === to ? clsx("bg-[color:var(--np-000)] shadow-sm", ink) : clsx("hover:text-[color:var(--np-ededed)]", dim),
-                            )}
-                        >
-                            <Ico d={TOOL_ICONS[icon]} size={13} filled />
-                        </span>
-                    ))}
-                </span>
             </div>
             {/* scrolls down to the last section by itself; the mouse stops it, and scrolls it with the wheel or near the top and the bottom */}
             <div
@@ -181,14 +182,14 @@ const Tools = ({ onTap }: { onTap: () => void }) => {
                 onTouchMove={() => wait(6000)}
                 className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-                <div key={look} className={clsx(width, "pb-20", columns && "columns-[125px] gap-x-6")}>
+                <div key={look} className={clsx("px-6 pt-2 pb-24", columns && "columns-3 landing-lg:columns-4 gap-x-8")}>
                     {sections.map(([title, icon, items]) => (
-                        <div key={title} className={columns ? "break-inside-avoid pb-5" : clsx("border-b py-3.5 first:pt-1 last:border-b-0", line)}>
-                            <div className={clsx("flex items-center gap-1.5 text-[12.5px] font-semibold", ink, columns && clsx("mb-1 border-b pb-1.5", line))}>
+                        <div key={title} className={columns ? "break-inside-avoid pb-6" : clsx("border-b py-5 first:pt-0 last:border-b-0", line)}>
+                            <div className={clsx("flex items-center gap-2 text-[13px] font-semibold", ink, columns && clsx("mb-1.5 border-b pb-2", line))}>
                                 {columns && <Ico d={TOOL_ICONS[icon]} size={14} filled className={clsx("shrink-0", mid)} />}
                                 {title}
                             </div>
-                            {columns ? items.map(row) : <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6">{items.map(row)}</div>}
+                            {columns ? items.map(row) : <div className="mt-1.5 grid grid-cols-2 landing-lg:grid-cols-3 gap-x-8">{items.map(row)}</div>}
                         </div>
                     ))}
                 </div>
@@ -301,12 +302,12 @@ export const HomePanel = () => {
             onBlur={() => {
                 hold.current.focus = false;
             }}
-            className={clsx(s.window, "group relative w-[900px] text-[12.5px] leading-[18px] shadow-2xl select-none")}
+            className={clsx(s.window, h.panel, "op-shell group relative w-full text-[12.5px] leading-[18px] select-none")}
         >
-            <div className="flex h-[540px]">
+            <div className="flex h-[690px]">
                 {/* menu */}
-                <div className={clsx("w-[172px] shrink-0 border-r flex flex-col bg-[color:var(--np-050505)]", line)}>
-                    <div className={clsx("h-[50px] shrink-0 flex items-center gap-2 px-4 border-b text-[14px] font-semibold", line, ink)}>
+                <div className="w-[172px] shrink-0 flex flex-col">
+                    <div className={clsx("h-[50px] shrink-0 flex items-center gap-2 px-4 text-[14px] font-semibold", ink)}>
                         <Logo size={17} /> OpenPanel
                     </div>
                     <div className="flex-1 px-4 pt-4">
@@ -331,7 +332,7 @@ export const HomePanel = () => {
                 </div>
 
                 <div aria-hidden="true" className="relative flex-1 min-w-0 flex flex-col">
-                    <div className={clsx("h-[50px] shrink-0 flex items-center justify-between gap-5 px-5 border-b", line)}>
+                    <div className="h-[50px] shrink-0 flex items-center justify-between gap-5 px-5">
                         <span className="flex items-center gap-5">
                             {[["", "Overview"], [TOOLS_VIEW, "Tools"]].map(([to, label]) => (
                                 <span
@@ -358,6 +359,8 @@ export const HomePanel = () => {
                         </span>
                     </div>
 
+                    {/* the page: light or dark, in the black frame */}
+                    <div className="op-sheet relative flex-1 min-h-0 flex flex-col mr-2 mb-2">
                     {page && (
                         <div key={page} className={clsx("flex-1 min-h-0 flex flex-col overflow-hidden", s.brandIn)}>
                             <Tools onTap={() => (hold.current.until = Date.now() + 6000)} />
@@ -365,22 +368,26 @@ export const HomePanel = () => {
                     )}
                     {/* stays mounted under the tools */}
                     <div className={page ? "hidden" : "contents"}>
-                        <div className={clsx("shrink-0 flex items-start justify-between px-5 py-5 border-b", line)}>
-                            <div>
-                                <div className={clsx("text-[15px] font-medium", ink)}>Welcome back, john</div>
-                                <div className="mt-3 flex gap-2">
+                        {/* the first section, as in the Graphite theme */}
+                        <div className={clsx("op-night", "shrink-0 m-3")}>
+                            <ServerArt className={h.panelServer} />
+                            <div className="px-6 pt-5 pb-5">
+                                <div className={mid}>Welcome back, john</div>
+                                <div className={clsx("mt-1.5 text-[30px] leading-[34px] font-semibold tracking-[-0.04em]", ink)}>
+                                    Everything is running<span className="op-dot">.</span>
+                                </div>
+                                <div className={clsx("mt-2 max-w-[250px]", mid)}>{added ? 4 : 3} websites, last backup today at 03:00, all certificates are valid.</div>
+                                <div className="mt-4 flex items-center gap-4">
                                     <span className={clsx(button("new"), "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]")}>+ New website</span>
-                                    <span className={clsx(button("domain"), "border border-solid border-[color:var(--np-2a2a2a)]", ink)}>
-                                        <Ico d={I.globe} size={12} /> Add domain
-                                    </span>
+                                    <span className={clsx("text-[12px] font-medium underline decoration-[#6e6e6e] underline-offset-4", ink)}>Add domain</span>
                                 </div>
                             </div>
-                            <div className="flex gap-6">
+                            <div className={clsx(h.strip, "flex gap-10 px-6 py-3")}>
                                 {stats.map(([label, n, of]) => (
                                     <div key={label}>
-                                        <div className={clsx("text-[11px]", dim)}>{label}</div>
-                                        <div className={clsx("mt-1 text-[15px] tabular-nums", dim)}>
-                                            <span className={ink}>{n}</span> / {of}
+                                        <div className={clsx("text-[11px]", mid)}>{label}</div>
+                                        <div className={clsx("text-[16px] leading-[22px] font-semibold tabular-nums", ink)}>
+                                            {n} <span className={clsx("text-[11.5px] font-normal", dim)}>of {of}</span>
                                         </div>
                                     </div>
                                 ))}
@@ -409,8 +416,8 @@ export const HomePanel = () => {
                                                     <span className={clsx("block text-[11px]", dim)}>{kind}</span>
                                                 </span>
                                                 <span className={clsx("font-mono text-[11px]", mid)}>{on}</span>
-                                                <span className={clsx("flex items-center gap-1.5 text-[12px]", i === 0 && !done ? "text-[#f59e2b]" : ink)}>
-                                                    <span className={clsx("w-1.5 h-1.5 rounded-full", i === 0 && !done ? "bg-[#f59e2b] animate-pulse" : "bg-[color:var(--np-3ecf72)]")} />
+                                                <span className={clsx("flex items-center gap-1.5 text-[12px]", i === 0 && !done ? "text-[color:var(--op-amber)]" : ink)}>
+                                                    <span className={clsx("w-1.5 h-1.5 rounded-full", i === 0 && !done ? "bg-[color:var(--op-amber)] animate-pulse" : "bg-[color:var(--np-3ecf72)]")} />
                                                     {i === 0 && !done ? "Installing" : "Active"}
                                                 </span>
                                             </div>
@@ -464,7 +471,7 @@ export const HomePanel = () => {
                         </div>
 
                         {/* New website */}
-                        <Show on={step === "open"} className="absolute left-5 top-[142px] z-[1] w-[320px]">
+                        <Show on={step === "open"} className="absolute left-9 top-[174px] z-[1] w-[320px]">
                             <div className="rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0d0d0d)] p-4 shadow-2xl">
                                 <div className={clsx("font-medium", ink)}>New website</div>
                                 <div className={clsx("mt-3 mb-1.5 text-[11px]", dim)}>Domain</div>
@@ -483,16 +490,18 @@ export const HomePanel = () => {
                             </div>
                         </Show>
                     </div>
+                    </div>
                 </div>
             </div>
 
             {/* comes up from the bottom while the mouse is over the panel, in the middle of the part that is on the screen */}
-            <div className="absolute z-[2] left-[172px] right-0 bottom-0 h-[130px] pointer-events-none bg-gradient-to-t from-[color:var(--np-000)] to-transparent opacity-0 translate-y-2 transition-[opacity,transform] duration-300 group-hover:opacity-100 group-hover:translate-y-0 [.group:has(:focus-visible)_&]:opacity-100 [.group:has(:focus-visible)_&]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0">
-                <div className="h-full -ml-[172px] max-w-[calc(50vw-28px)] flex items-end justify-center pb-6">
+            <div className={clsx(h.panelDemo, "op-sheet !bg-transparent !rounded-none absolute z-[2] left-[172px] bottom-0 h-[130px] pointer-events-none bg-gradient-to-t from-[color:var(--np-000)] to-transparent opacity-0 translate-y-2 transition-[opacity,transform] duration-300 group-hover:opacity-100 group-hover:translate-y-0 [.group:has(:focus-visible)_&]:opacity-100 [.group:has(:focus-visible)_&]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0")}>
+                <div className="h-full flex items-end justify-center pb-6">
                     <Link
                         to="/demo/"
                         onClick={() => track("demo_open_hero")}
-                        className="pointer-events-none group-hover:pointer-events-auto [.group:has(:focus-visible)_&]:pointer-events-auto [@media(hover:none)]:pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] !text-[color:var(--np-000)] !no-underline px-5 py-2.5 text-[14px] font-medium"
+                        data-btn="primary"
+                        className="gap-2 pointer-events-none group-hover:pointer-events-auto [.group:has(:focus-visible)_&]:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
                     >
                         Try the live demo <Ico d={I.arrow} size={14} />
                     </Link>
@@ -508,22 +517,25 @@ export const HomePanelSmall = ({ className }: { className?: string }) => (
         to="/demo/"
         onClick={() => track("demo_open_hero")}
         aria-label="OpenPanel dashboard with websites and usage, try the live demo"
-        className={clsx(s.window, "block text-[12.5px] leading-[18px] !no-underline select-none", className)}
+        className={clsx(s.window, h.panel, "op-shell block text-[12.5px] leading-[18px] !no-underline select-none", className)}
     >
         <span aria-hidden="true" className="block">
-            <span className={clsx("flex h-[48px] items-center justify-between px-4 border-b", line, ink)}>
+            <span className={clsx("flex h-[48px] items-center justify-between px-4", ink)}>
                 <span className="flex items-center gap-2 text-[14px] font-semibold">
                     <Logo size={17} /> OpenPanel
                 </span>
                 <Ico d="M4 7h16M4 12h16M4 17h16" size={18} className={mid} />
             </span>
-            <span className={clsx("block px-4 py-4 border-b", line)}>
-                <span className={clsx("block text-[15px] font-medium", ink)}>Welcome back, john</span>
-                <span className="mt-3 flex gap-2">
+            <span className="op-sheet block mx-1.5 mb-1.5">
+            <span className="op-night block m-2 p-4">
+                <span className={clsx("block", mid)}>Welcome back, john</span>
+                <span className={clsx("mt-1 block text-[25px] leading-[29px] font-semibold tracking-[-0.04em]", ink)}>
+                    Everything is running<span className="op-dot">.</span>
+                </span>
+                <span className={clsx("mt-2 block", mid)}>3 websites, last backup today at 03:00, all certificates are valid.</span>
+                <span className="mt-4 flex items-center gap-4">
                     <span className="inline-flex h-[30px] items-center rounded-md bg-[color:var(--np-ededed)] px-3 text-[12px] font-medium text-[color:var(--np-000)]">+ New website</span>
-                    <span className={clsx("inline-flex h-[30px] items-center gap-1.5 rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-3 text-[12px] font-medium", ink)}>
-                        <Ico d={I.globe} size={12} /> Add domain
-                    </span>
+                    <span className={clsx("text-[12px] font-medium underline decoration-[#6e6e6e] underline-offset-4", ink)}>Add domain</span>
                 </span>
             </span>
             {SITES.map(({ name, kind, on, Icon }) => (
@@ -554,6 +566,7 @@ export const HomePanelSmall = ({ className }: { className?: string }) => (
                         </span>
                     </span>
                 ))}
+            </span>
             </span>
         </span>
     </Link>

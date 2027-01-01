@@ -216,7 +216,7 @@ If a folder is empty, you will see the *This folder is empty* message and the me
 
 ## Search Files and Folders
 
-To activate the search field, click the magnifying glass icon in the File Manager toolbar (not the one in the page header). The search filters next to it let you set the folder to search **in:** (all folders by default), turn **Files** or **Folders** off, and search for a **Specific extension**.
+To activate the search field, click the magnifying glass icon in the File Manager toolbar (not **Search** in the top bar). The search filters next to it let you set the folder to search **in:** (all folders by default), turn **Files** or **Folders** off, and search for a **Specific extension**.
 
 ![File Manager search box opened from its magnifying glass icon, with results for wp-config](/img/openpanel-screenshots/files/files_more-search.png#gh-light-mode-only)
 ![File Manager search box opened from its magnifying glass icon, with results for wp-config](/img/openpanel-screenshots/files/files_more-search_dark.png#gh-dark-mode-only)

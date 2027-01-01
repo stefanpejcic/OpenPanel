@@ -103,4 +103,4 @@ Before uploading, ensure your backup is archived (`.zip`, `.tar` or `.tar.gz`). 
 3. Refresh the page and click on your website.
 4. Click on the **Live Preview** button to check your website.
 
-![wp scan](/img/docs-content/npmRW3S9-scan-wp.png)
+![WordPress Manager with the installed site, its version and the Login as admin and Manage buttons](/img/openpanel-screenshots/applications/wp_manager-page.png)

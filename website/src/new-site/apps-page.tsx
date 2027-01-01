@@ -19,7 +19,7 @@ const LINK_DOCS = "/docs/panel/containers/#templates";
 
 
 const inlineLink = "!text-[color:var(--np-ededed)] underline underline-offset-4 decoration-[color:var(--np-4a4a4a)] hover:!text-[color:var(--np-fff)]";
-const field = "w-full rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2 text-[13px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-4a4a4a)]";
+const field = "w-full rounded-[11px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2 text-[13px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-6b6b6b)]";
 const COPY = "M9 9h10v10H9z M5 15V5h10";
 const CHECK = "M5 12l4 4 10-10";
 
@@ -64,8 +64,8 @@ const Badge = ({ children, tone = "neutral" }: { children: React.ReactNode; tone
     <span
         className={
             tone === "ent"
-                ? "inline-block rounded-full bg-[color:var(--np-ededed)] px-2 py-[1px] text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]"
-                : "inline-block rounded-full border border-solid border-[color:var(--np-262626)] px-2 py-[1px] text-[11px] leading-[16px] text-[color:var(--np-8a8a8a)]"
+                ? "inline-block rounded-[5px] bg-[color:var(--np-ededed)] px-2 py-[1px] text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]"
+                : "inline-block rounded-[5px] border border-solid border-[color:var(--np-262626)] px-2 py-[1px] text-[11px] leading-[16px] text-[color:var(--np-8a8a8a)]"
         }
     >
         {children}
@@ -77,7 +77,7 @@ const Logo = ({ src, name, size = 40 }: { src: string; name: string; size?: numb
     const [failed, setFailed] = useState(false);
     useEffect(() => setFailed(false), [src]);
     return (
-        <span className="shrink-0 flex items-center justify-center rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)]" style={{ width: size, height: size }}>
+        <span className="shrink-0 flex items-center justify-center rounded-[11px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)]" style={{ width: size, height: size }}>
             {src && !failed ? (
                 <img src={src} alt="" width={size - 14} height={size - 14} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="block object-contain" style={{ width: size - 14, height: size - 14 }} />
             ) : (
@@ -87,10 +87,10 @@ const Logo = ({ src, name, size = 40 }: { src: string; name: string; size?: numb
     );
 };
 
-const Count = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{children}</div>;
+const Count = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] text-[color:var(--np-6b6b6b)]">{children}</div>;
 
 const Search = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
-    <label className="flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-2 w-full landing-sm:w-[260px]">
+    <label className="op-search flex items-center gap-2 border border-solid border-[color:var(--np-262626)] px-3.5 py-2 w-full landing-sm:w-[260px]">
         <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[color:var(--np-6b6b6b)]" />
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="w-full bg-transparent border-0 outline-none text-[13px] text-[color:var(--np-ededed)] placeholder:text-[color:var(--np-6b6b6b)]" />
     </label>
@@ -98,7 +98,7 @@ const Search = ({ value, onChange, placeholder }: { value: string; onChange: (v:
 
 const SectionHead = ({ id, kicker, title, children }: { id: string; kicker: string; title: React.ReactNode; children: React.ReactNode }) => (
     <div id={id} className="scroll-mt-[150px] mb-10 max-w-[760px]">
-        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{kicker}</div>
+        <div className="text-[13px] text-[color:var(--np-6b6b6b)]">{kicker}</div>
         <SectionTitle className="mt-3 mb-0">{title}</SectionTitle>
         <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">{children}</p>
     </div>
@@ -109,7 +109,7 @@ const SectionHead = ({ id, kicker, title, children }: { id: string; kicker: stri
 /* ------------------------------------------------------------------ */
 
 const ModuleCard = ({ m }: { m: Module }) => (
-    <Link to={m.docs} className="group flex items-start gap-4 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 !no-underline hover:border-[color:var(--np-333)] transition-colors">
+    <Link to={m.docs} className="group flex items-start gap-4 rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 !no-underline hover:border-[color:var(--np-333)] transition-colors">
         <Logo src={m.logo} name={m.name} />
         <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +128,7 @@ const ModuleCard = ({ m }: { m: Module }) => (
 const TemplateCard = ({ t, copied, copy }: { t: Template; copied: string; copy: (k: string, v: string) => void }) => {
     const path = installPath(t);
     return (
-        <article id={t.id} className="scroll-mt-[220px] flex flex-col rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 target:border-[color:var(--np-4a4a4a)]">
+        <article id={t.id} className="scroll-mt-[220px] flex flex-col rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 target:border-[color:var(--np-4a4a4a)]">
             <div className="flex items-start gap-4">
                 <Logo src={t.logo} name={t.name} />
                 <div className="min-w-0">
@@ -225,11 +225,11 @@ volumes:
 const Notes = ({ items, tone, title }: { items: string[]; tone: "red" | "amber" | "neutral"; title: string }) =>
     items.length ? (
         <div className="mt-4">
-            <div className={`text-[12px] uppercase tracking-[0.14em] ${tone === "red" ? "text-[#f87171]" : tone === "amber" ? "text-[#f59e2b]" : "text-[color:var(--np-6b6b6b)]"}`}>{title}</div>
+            <div className={`text-[13px] ${tone === "red" ? "text-[color:var(--op-red)]" : tone === "amber" ? "text-[color:var(--op-amber)]" : "text-[color:var(--np-6b6b6b)]"}`}>{title}</div>
             <ul className="mt-2 mb-0 pl-0 list-none flex flex-col gap-1.5">
                 {items.map((n, i) => (
                     <li key={i} className="flex gap-2 text-[13px] leading-[20px] text-[color:var(--np-a1a1a1)]">
-                        <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${tone === "red" ? "bg-[#f87171]" : tone === "amber" ? "bg-[#f59e2b]" : "bg-[color:var(--np-4a4a4a)]"}`} />
+                        <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${tone === "red" ? "bg-[color:var(--op-red)]" : tone === "amber" ? "bg-[color:var(--op-amber)]" : "bg-[color:var(--np-4a4a4a)]"}`} />
                         <span>{n}</span>
                     </li>
                 ))}
@@ -240,7 +240,7 @@ const Notes = ({ items, tone, title }: { items: string[]; tone: "red" | "amber" 
 const CodeOut = ({ label, text, copyKey, copied, copy, children }: { label: string; text: string; copyKey: string; copied: string; copy: (k: string, v: string) => void; children?: React.ReactNode }) => (
     <div className="mt-5">
         <div className="flex items-center justify-between gap-3">
-            <div className="text-[12px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{label}</div>
+            <div className="text-[13px] text-[color:var(--np-6b6b6b)]">{label}</div>
             <div className="flex items-center gap-4">
                 {children}
                 <button type="button" onClick={() => copy(copyKey, text)} className="cursor-pointer inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[12.5px] text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-fff)]">
@@ -249,7 +249,7 @@ const CodeOut = ({ label, text, copyKey, copied, copy, children }: { label: stri
                 </button>
             </div>
         </div>
-        <pre className="mt-2 mb-0 max-h-[360px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] p-3 text-[12px] leading-[18px] text-[color:var(--np-d4d4d4)]">{text}</pre>
+        <pre className="mt-2 mb-0 max-h-[360px] overflow-auto whitespace-pre-wrap break-all rounded-[11px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] p-3 text-[12px] leading-[18px] text-[color:var(--np-d4d4d4)]">{text}</pre>
     </div>
 );
 
@@ -284,7 +284,7 @@ const Converter = ({ categories }: { categories: string[] }) => {
     };
     return (
         <div id="convert" className="scroll-mt-[150px] grid gap-6 landing-lg:grid-cols-2 items-start">
-            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
+            <div className="rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="text-[15px] text-[color:var(--np-ededed)]">Paste a docker-compose.yml</div>
                     <button type="button" onClick={() => load("")} className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-fff)]">
@@ -297,7 +297,7 @@ const Converter = ({ categories }: { categories: string[] }) => {
                             key={e.label}
                             type="button"
                             onClick={() => load(e.yaml)}
-                            className={`cursor-pointer rounded-full border border-solid px-3 py-1 text-[12px] ${src === e.yaml ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] bg-transparent text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)]"}`}
+                            className={`cursor-pointer rounded-[8px] border border-solid px-3 py-1 text-[12px] ${src === e.yaml ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] bg-transparent text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)]"}`}
                         >
                             {e.label}
                         </button>
@@ -315,7 +315,7 @@ const Converter = ({ categories }: { categories: string[] }) => {
                 <p className="mt-3 mb-0 text-[12px] leading-[18px] text-[color:var(--np-6b6b6b)]">One service only. Everything runs in your browser, nothing you paste is sent anywhere.</p>
             </div>
 
-            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
+            <div className="rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
                 <div className="text-[15px] text-[color:var(--np-ededed)]">For OpenPanel</div>
                 {!src.trim() && <p className="mt-3 mb-0 text-[13.5px] text-[color:var(--np-8a8a8a)]">Paste a compose file on the left, or pick an example.</p>}
                 <Notes items={result.errors} tone="red" title="Can't convert" />
@@ -452,7 +452,6 @@ export function AppsPage() {
                         <br className="hidden landing-md:block" /> All from the Auto Installer in the user panel.
                     </>
                 }
-                wide="full"
             >
                 <PrimaryBtn to="#convert" event="apps_convert_hero">
                     Convert a compose file
@@ -468,7 +467,7 @@ export function AppsPage() {
                                 key={to}
                                 href={to}
                                 aria-current={active === to.slice(1) ? "true" : undefined}
-                                className={`shrink-0 inline-flex items-center gap-2 rounded-full border border-solid px-4 py-2 text-[13.5px] transition-colors ${active === to.slice(1) ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] !text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] hover:border-[color:var(--np-444)]"}`}
+                                className={`shrink-0 inline-flex items-center gap-2 rounded-[8px] border border-solid px-4 py-2 text-[13.5px] transition-colors ${active === to.slice(1) ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] !text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] hover:border-[color:var(--np-444)]"}`}
                             >
                                 {label}
                                 {n !== null && <span className="tabular-nums text-[color:var(--np-6b6b6b)]">{n}</span>}
@@ -515,7 +514,7 @@ export function AppsPage() {
                                     key={c || "all"}
                                     type="button"
                                     onClick={() => setCat(c)}
-                                    className={`shrink-0 cursor-pointer rounded-full border border-solid px-3 py-1 text-[12.5px] ${cat === c ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] bg-transparent text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)]"}`}
+                                    className={`shrink-0 cursor-pointer rounded-[8px] border border-solid px-3 py-1 text-[12.5px] ${cat === c ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)] bg-transparent text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)]"}`}
                                 >
                                     {c || "All"}
                                 </button>
@@ -569,7 +568,7 @@ export function AppsPage() {
                             ["No published ports", "The domain picked on the form is proxied to one container port, WebSockets included. Nothing listens on the server's public IP."],
                             ["Your account's limits", "CPU, memory and process limits apply per container and never exceed the hosting plan. Volumes stay inside the account."],
                         ].map(([h, p]) => (
-                            <div key={h} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6">
+                            <div key={h} className="rounded-[18px] bg-[color:var(--np-0a0a0a)] p-6">
                                 <h3 className="m-0 text-[16px] font-normal text-[color:var(--np-ededed)]">{h}</h3>
                                 <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-a1a1a1)]">{p}</p>
                             </div>

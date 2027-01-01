@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import React from "react";
-import { PurpleBadge } from "./purple-badge";
+import { NewBadge } from "./new-badge";
 
 // Docs top bar, styled like the new site (black, #ededed text, pill shapes).
 // Height stays 48px (h-12): common-drawer offsets the mobile drawer by it.
@@ -107,7 +107,7 @@ export const TopAnnouncement = () => {
     const [m, setM] = React.useState<Message | null>(null);
 
     React.useEffect(() => {
-        // multi-server is new, so it gets half of the views and the rest are split evenly
+        // the first message gets half of the views and the rest are split evenly
         setM(
             Math.random() < 0.5
                 ? messages[0]
@@ -120,41 +120,12 @@ export const TopAnnouncement = () => {
             className={clsx(
                 "w-full h-12",
                 "relative",
-                "bg-black",
-                "border-0 border-b border-solid border-[#1f1f1f]",
+                "bg-[#0d0d0d]",
+                "border-0 border-b border-solid border-[#2e2e2e]",
                 "not-prose",
                 "z-top-announcement",
             )}
         >
-            {/* hexagon pattern from the old bar, on the sides only, fading out toward the text in the middle */}
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 hidden lg:block"
-                style={{
-                    maskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
-                    WebkitMaskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
-                }}
-            >
-                <div
-                    className="absolute inset-0"
-                    style={{
-                        background: "rgba(255, 255, 255, 0.12)",
-                        maskImage: "url(/assets/hexagon.svg)",
-                        WebkitMaskImage: "url(/assets/hexagon.svg)",
-                        maskRepeat: "repeat",
-                        WebkitMaskRepeat: "repeat",
-                    }}
-                />
-            </div>
-            {/* faint glow in the colour of the badge */}
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 transition-opacity duration-500"
-                style={{
-                    opacity: m ? 1 : 0,
-                    background: "radial-gradient(420px 48px at 50% 100%, #a78bfa1f, transparent 70%)",
-                }}
-            />
             <a
                 href={m?.href}
                 rel="noreferrer"
@@ -172,15 +143,15 @@ export const TopAnnouncement = () => {
             >
                 {m && (
                     <>
-                        <PurpleBadge onDark className="hidden sm:inline-flex">
+                        <NewBadge onDark className="hidden sm:inline-flex">
                             <span className="uppercase tracking-[0.06em]">{m.tag}</span>
-                        </PurpleBadge>
+                        </NewBadge>
                         <span className="hidden md:inline truncate">{m.text}</span>
                         <span className="md:hidden truncate">{m.short}</span>
                         <span
                             className={clsx(
                                 "shrink-0 inline-flex items-center gap-1",
-                                "rounded-full bg-[#ededed] text-black font-medium",
+                                "rounded-[6px] bg-[#fafafa] text-black font-medium",
                                 "px-3 py-[5px] text-[12.5px] leading-none",
                                 "transition-colors group-hover:bg-white",
                             )}

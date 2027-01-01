@@ -77,7 +77,7 @@ export const DocTOCMobile = () => {
                                                     level === 3 && "pl-6",
                                                     level === 4 && "pl-8",
                                                     "py-2 pr-4",
-                                                    "rounded-[18px]",
+                                                    "rounded-[8px]",
                                                     "transition-colors duration-200 ease-in-out",
                                                     "block",
                                                     "text-sm",

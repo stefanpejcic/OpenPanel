@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
 
-import { Container, ExtArrow, Ico, Logo, PageShell, PrimaryBtn, SecondaryBtn, useCopy } from "./ui";
+import { Container, ExtArrow, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, useCopy } from "./ui";
 import { editUrl, Item, ListName, STAR, useLists } from "./marketplace-page";
 import { githubRepo } from "@site/plugins/marketplace-list";
 import s from "./new-site.module.css";
@@ -96,7 +96,7 @@ const Lightbox = ({ src, onClose }: { src: string; onClose: () => void }) => {
     return (
         <div role="dialog" aria-modal="true" onClick={onClose} style={{ background: "rgba(0,0,0,.88)", zIndex: 10000 }} className="fixed inset-0 flex cursor-zoom-out items-center justify-center p-4 landing-sm:p-10">
             <img src={src} alt="" referrerPolicy="no-referrer" className="max-h-full max-w-full rounded-md shadow-2xl" />
-            <button type="button" onClick={onClose} aria-label="Close" style={{ background: "rgba(255,255,255,.12)" }} className="absolute right-4 top-4 cursor-pointer rounded-full border-0 px-3 py-1.5 text-[13px] text-white">
+            <button type="button" onClick={onClose} aria-label="Close" style={{ background: "rgba(255,255,255,.12)" }} className="absolute right-4 top-4 cursor-pointer rounded-[8px] border-0 px-3 py-1.5 text-[13px] text-white">
                 Close
             </button>
         </div>
@@ -146,34 +146,22 @@ export default function MarketplaceItem({ entry }: { entry: Entry }) {
             activePage={entry.list === "plugins" ? "plugins" : "themes"}
             tryIt={false}
         >
-            <Container className="pt-16 landing-lg:pt-24">
-                <div>
-                    <div className="flex items-center gap-2 text-[14px]">
-                        <Link to="/" aria-label="OpenPanel" className="flex !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]">
-                            <Logo size={14} />
-                        </Link>
-                        <span className="text-[color:var(--np-4a4a4a)]">/</span>
-                        <Link to={kind.base} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                            {kind.crumb}
-                        </Link>
-                        <span className="text-[color:var(--np-4a4a4a)]">/</span>
-                        <span className="text-[color:var(--np-ededed)]">{item.name}</span>
-                    </div>
-                    <h1 className={`${s.display} mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]`}>{item.name}</h1>
-                    {item.description && <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{item.description}</p>}
-                </div>
-                <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                    <div className="text-[14px]">
+            <InnerHero
+                crumb={{ label: kind.crumb, to: kind.base, current: item.name }}
+                title={item.name}
+                text={item.description}
+                note={
+                    <>
                         {item.author && (
-                            <div className="text-[color:var(--np-ededed)]">
-                                by <A to={item.authorUri}>{item.author}</A>
-                            </div>
+                            <>
+                                By <A to={item.authorUri}>{item.author}</A>
+                            </>
                         )}
-                        <div className="mt-0.5 text-[13px] text-[color:var(--np-8a8a8a)]">
-                            {[item.version && `Version ${item.version}`, item.license].filter(Boolean).join(" · ")}
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                        {item.author && (item.version || item.license) && " · "}
+                        {[item.version && `Version ${item.version}`, item.license].filter(Boolean).join(" · ")}
+                    </>
+                }
+            >
                 <PrimaryBtn to={item.download} event={`marketplace_download_${kind.noun}`}>
                     Download{item.version && ` v${item.version}`}
                 </PrimaryBtn>
@@ -196,11 +184,9 @@ export default function MarketplaceItem({ entry }: { entry: Entry }) {
                         </SecondaryBtn>
                     )
                 )}
-                    </div>
-                </div>
-            </Container>
+            </InnerHero>
 
-            <section className="pt-12 landing-lg:pt-16 pb-24">
+            <section className="pb-24">
                 <Container className="grid grid-cols-[minmax(0,1fr)] gap-10 landing-lg:grid-cols-[minmax(0,1fr)_340px] landing-lg:gap-14">
                     <div className="min-w-0">
                         {entry.readme ? (
@@ -235,7 +221,7 @@ export default function MarketplaceItem({ entry }: { entry: Entry }) {
                                         {starCount !== undefined && (
                                             <>
                                                 {" · "}
-                                                {starCount.toLocaleString("en-US")} <span className="text-[#f5c518]">★</span>
+                                                {starCount.toLocaleString("en-US")} <span className="text-[color:var(--op-amber)]">★</span>
                                             </>
                                         )}
                                     </A>

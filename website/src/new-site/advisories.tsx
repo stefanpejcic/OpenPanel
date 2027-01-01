@@ -19,7 +19,7 @@ export const ADVISORIES: [string, string, string, "critical" | "high" | "medium"
     ["CVE-2024-53537", "https://nvd.nist.gov/vuln/detail/CVE-2024-53537", "Path traversal in File Manager actions", "critical", "0.2.1 to 0.3.4", "0.3.5"],
     ["CVE-2024-53582", "https://nvd.nist.gov/vuln/detail/CVE-2024-53582", "Path traversal in File Manager copy and view", "high", "0.3.4", "0.3.5"],
 ];
-const SEV = { critical: "bg-[#e5484d1f] text-[#e5484d]", high: "bg-[#f76b151f] text-[#f76b15]", medium: "bg-[#f5a5241f] text-[#f5a524]", low: "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]" };
+const SEV = { critical: "bg-[#e5484d1f] text-[color:var(--op-red)]", high: "bg-[#f5a5241f] text-[color:var(--op-amber)]", medium: "bg-[#f5a5241f] text-[color:var(--op-amber)]", low: "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]" };
 
 export const AdvisoryTable = ({ limit }: { limit?: number }) => (
     <div>
@@ -48,7 +48,7 @@ export const AdvisoryTable = ({ limit }: { limit?: number }) => (
                                 )}
                             </td>
                             <td className="px-5 py-3 border-0">
-                                <span className={clsx("inline-flex rounded-full px-2.5 py-[3px] text-[12px] capitalize", SEV[sev])}>{sev}</span>
+                                <span className={clsx("inline-flex rounded-[5px] px-2.5 py-[3px] text-[12px] capitalize", SEV[sev])}>{sev}</span>
                             </td>
                             <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-a1a1a1)] whitespace-nowrap">{affected}</td>
                             <td className="px-5 py-3 border-0 whitespace-nowrap">

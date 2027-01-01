@@ -223,20 +223,24 @@ Available options:
 
 The *Cache* tab shows how fast the site's home page loads with and without caching, and lets you turn each cache level on or off for this site.
 
-**Home page response time**
+**How fast does your home page open?**
 
 Click *Measure now* (or *Measure again*) to time the home page. The requests are made on the server itself, so they skip the network, Caddy and the WAF:
 
 - **With cache**: the page as your visitors get it now, from Varnish when the page cache is on, otherwise from the webserver with OPcache and Redis as set below.
 - **No cache at all**: the page rendered in a separate PHP process with OPcache off and Redis disabled. It runs next to your site, so visitors are not affected.
 
-Each measurement takes a few seconds, the shown time is the median of several requests. The tiles next to it show:
+Each measurement takes a few seconds, the shown time is the median of several requests. Above the two bars you see how many times faster the page opens with cache and how much time that saves per visit.
+
+In themes other than Graphite the section is called **Home page response time**, with tiles next to it:
 
 - **Pages from cache**: share of recent page requests to this site that Varnish answered from cache.
 - **Queries from Redis**: share of object cache lookups answered from Redis in the last hour, plus the number of keys and memory this site uses.
 - **Last measurement**: when the site was last measured, how much time the cache saves per visit, and a trend of the last 10 measurements.
 
 **Cache levels**
+
+A visit goes through the levels in order, the first one that has the answer sends it.
 
 - **Page cache (Varnish)**: serves ready-made pages without touching PHP. Admin area, logged-in users, cart and checkout always stay dynamic. Turning it on starts Varnish for your account if it isn't running yet. *Lifetime* sets how long a page stays in the cache for this domain (1 minute to 1 day, default 1 hour).
 - **Object cache (Redis)**: answers repeated database queries from your private Redis. Turning it on starts Redis if needed, and installs, activates and configures the free [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) plugin. Turning it off disables the plugin.

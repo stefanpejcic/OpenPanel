@@ -34,7 +34,7 @@ export const DocAudienceSwitch = ({ className, always, compact }: { className?: 
             className={clsx(
                 "grid grid-cols-4",
                 "p-1",
-                "rounded-full",
+                "rounded-[8px]",
                 "border border-gray-300 dark:border-gray-700",
                 compact ? "text-[13px] font-semibold" : "text-sm font-semibold",
                 className,
@@ -52,7 +52,7 @@ export const DocAudienceSwitch = ({ className, always, compact }: { className?: 
                             "text-center",
                             compact ? "py-1 px-4" : "py-1.5 px-2",
                             "whitespace-nowrap",
-                            "rounded-full",
+                            "rounded-[8px]",
                             "no-underline hover:no-underline",
                             "transition-colors duration-200 ease-in-out",
                             // same active look as the TOC item next to it

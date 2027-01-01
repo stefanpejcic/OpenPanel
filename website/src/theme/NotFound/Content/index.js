@@ -28,9 +28,10 @@ export default function NotFoundContent({ framed = false }) {
     const content = (
         <main className="flex-1 flex items-center justify-center px-6 py-24">
             <div className="text-center max-w-[560px]">
+                <img src="/img/art/offline.svg" alt="" width="220" height="188" className="mx-auto mb-10 block h-auto w-[220px]" />
                 <div className="font-mono text-[13px] tracking-[0.12em] uppercase text-[color:var(--np-6b6b6b)]">Error 404</div>
-                <h1 className="mt-4 mb-0 text-[44px] sm:text-[56px] leading-[1.05] font-medium tracking-[-0.04em] text-[color:var(--np-ededed)]">
-                    Page not found
+                <h1 className="mt-4 mb-0 text-[44px] sm:text-[64px] leading-[1.02] font-semibold tracking-[-0.05em] text-[color:var(--np-ededed)]">
+                    Page not found<span aria-hidden="true" className="op-dot">.</span>
                 </h1>
                 <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
                     The page you're looking for doesn't exist or has moved.
@@ -41,11 +42,7 @@ export default function NotFoundContent({ framed = false }) {
                         <Link
                             key={to}
                             to={to}
-                            className={
-                                i === 0
-                                    ? "rounded-full px-5 py-2.5 text-[14px] font-medium !no-underline bg-[color:var(--np-ededed)] !text-[color:var(--np-000)] hover:opacity-90"
-                                    : "rounded-full px-5 py-2.5 text-[14px] !no-underline border border-solid border-[color:var(--np-262626)] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-111)]"
-                            }
+                            data-btn={i ? "soft" : "primary"}
                         >
                             {label}
                         </Link>

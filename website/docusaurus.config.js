@@ -116,6 +116,7 @@ const siteConfig = {
                         require.resolve("./src/css/custom.css"),
                         require.resolve("./src/css/split-pane.css"),
                         require.resolve("./src/css/demo-page.css"),
+                        require.resolve("./src/css/graphite.css"),
                     ],
                 },
                 sitemap: {
@@ -218,8 +219,8 @@ const siteConfig = {
     ],
     themeConfig: {
         prism: {
-            theme: require("prism-react-renderer").themes.github,
-            darkTheme: require("prism-react-renderer").themes.vsDark,
+            theme: require("./plugins/code-colors").light,
+            darkTheme: require("./plugins/code-colors").dark,
             magicComments: [
                 // Remember to extend the default highlight class name as well!
                 {

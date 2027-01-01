@@ -56,7 +56,7 @@ const Flag = () => {
                 ))}
             </g>
             <path d={cloth} style={{ fill: "none", stroke: "var(--sc-line)" }} />
-            <path d="M-5,-3H113" style={{ fill: "none", stroke: "#8a6248", strokeWidth: 5, strokeLinecap: "round", vectorEffect: "none" }} />
+            <path d="M-5,-3H113" style={{ fill: "none", stroke: "#606060", strokeWidth: 5, strokeLinecap: "round", vectorEffect: "none" }} />
         </g>
     );
 };
@@ -69,8 +69,8 @@ const Lamp = () => {
         <g>
             <Prism base={rect(32, 8, 34, 34, 9)} z={DESK} h={5} />
             <g style={{ opacity: night ? 1 : 0, transition: "opacity 1.2s .6s" }}>
-                <path d={`M${hx - 16},${hy + 12}L${hx - 44},${y + 26}Q${hx + 14},${y + 62} ${hx + 66},${y + 30}L${hx + 18},${hy + 12}Z`} style={{ fill: "#f5c451", fillOpacity: 0.26, stroke: "none" }} />
-                <ellipse cx={hx} cy={hy + 12} rx={16} ry={6} style={{ fill: "#ffe7a3", stroke: "none" }} />
+                <path d={`M${hx - 16},${hy + 12}L${hx - 44},${y + 26}Q${hx + 14},${y + 62} ${hx + 66},${y + 30}L${hx + 18},${hy + 12}Z`} style={{ fill: "#9c9c9c", fillOpacity: 0.26, stroke: "none" }} />
+                <ellipse cx={hx} cy={hy + 12} rx={16} ry={6} style={{ fill: "#b1b1b1", stroke: "none" }} />
             </g>
             <path className={s.scBand} style={{ strokeWidth: 3.5, stroke: "var(--sc-line)" }} d={`M${x},${y}L${x - 16},${y - 54}L${hx - 2},${hy - 12}`} />
             <path className={s.scLeft} d={`M${hx - 9},${hy - 14}L${hx + 9},${hy - 14}L${hx + 18},${hy + 10}Q${hx},${hy + 19} ${hx - 18},${hy + 10}Z`} />
@@ -94,7 +94,7 @@ const WallClock = () => {
             ))}
             <path data-hand="hour" d="M0,3V-13" transform={`rotate(${(hour % 12) * 30 + minute / 2})`} style={{ ...hand, strokeWidth: 3.4 }} />
             <path data-hand="minute" d="M0,4V-20" transform={`rotate(${minute * 6})`} style={{ ...hand, strokeWidth: 2.2 }} />
-            <circle r={2.4} style={{ fill: "#e2504a", stroke: "none" }} />
+            <circle r={2.4} style={{ fill: "#6a6a6a", stroke: "none" }} />
         </g>
     );
 };
@@ -213,8 +213,8 @@ const Desk = ({ screens, before: Before, after: After }: { screens: React.Compon
 const PX = 290;
 const PY = 262;
 type Look = { top: string; fold: string; stripe?: string; pants: string; shoe: string; sole: string; skin: string; hair: string; strand: string; cuff: number; neck: number; woman?: boolean }; // cuff: where the sleeve ends, 0 is the elbow and 1 the hand
-export const DEVELOPER: Look = { top: "#f7f3ec", fold: "#d6cdbf", pants: "#7d94b5", shoe: "#fbfaf7", sole: "#d9b98a", skin: "#edbd9d", hair: "#3f2a22", strand: "#70503f", cuff: 0.8, neck: 17, woman: true };
-const ADMIN: Look = { top: "#eef3f7", fold: "#c3cfda", stripe: "#a9bccd", pants: "#8b8c96", shoe: "#b9bdc4", sole: "#ffffff", skin: "#e2b08e", hair: "#2f2724", strand: "#5b4d47", cuff: 0.8, neck: 23 };
+export const DEVELOPER: Look = { top: "#bababa", fold: "#a1a1a1", pants: "#797979", shoe: "#bebebe", sole: "#969696", skin: "#9d9d9d", hair: "#383838", strand: "#535353", cuff: 0.8, neck: 17, woman: true };
+const ADMIN: Look = { top: "#b9b9b9", fold: "#a0a0a0", stripe: "#939393", pants: "#767676", shoe: "#959595", sole: "#c1c1c1", skin: "#959595", hair: "#343434", strand: "#4e4e4e", cuff: 0.8, neck: 23 };
 
 // a thick line through the joint, and only its end from the point where the sleeve stops
 const limb = (a: P3, b: P3, c: P3, cuff = 1) => {
@@ -365,7 +365,7 @@ const Person = ({ look, headphones, phone }: { look: Look; headphones?: boolean;
                     <path style={{ ...fold, strokeWidth: 2.4 }} d={curve([PX - 26, PY + 6, 217], [PX, PY + 22, 205], [PX + 28, PY + 4, 214])} />
                 ) : (
                     // the collar of the shirt
-                    <Soft color="#fbfcfd" lines={[{ d: curve([PX - 17, PY + 2, 226], [PX, PY + 18, 220], [PX + 17, PY + 2, 226]), w: 11 }]} />
+                    <Soft color="#bfbfbf" lines={[{ d: curve([PX - 17, PY + 2, 226], [PX, PY + 18, 220], [PX + 17, PY + 2, 226]), w: 11 }]} />
                 )}
                 <g data-part="head">
                     {headphones && <path className={s.scBand} d={band(80, 180)} />}
@@ -376,8 +376,8 @@ const Person = ({ look, headphones, phone }: { look: Look; headphones?: boolean;
                     />
                     {look.woman ? (
                         <>
-                            <path d={`M${hx + 33},${hy - 8}l5,-3.5M${hx + 34},${hy - 6}l5.5,-1`} style={{ fill: "none", stroke: "#2b1d18", strokeWidth: 1.6 }} />
-                            <path d={`M${hx + 33},${hy + 12}q3.5,.5 3,3q-2,1.5 -4.5,.5Z`} style={{ fill: "#cf6f6a", stroke: "none" }} />
+                            <path d={`M${hx + 33},${hy - 8}l5,-3.5M${hx + 34},${hy - 6}l5.5,-1`} style={{ fill: "none", stroke: "#2f2f2f", strokeWidth: 1.6 }} />
+                            <path d={`M${hx + 33},${hy + 12}q3.5,.5 3,3q-2,1.5 -4.5,.5Z`} style={{ fill: "#757575", stroke: "none" }} />
                             {/* long wavy hair, combed back, with a loose strand by the face */}
                             <path
                                 className={s.scHair}
@@ -398,8 +398,8 @@ const Person = ({ look, headphones, phone }: { look: Look; headphones?: boolean;
                             <ellipse cx={hx + 16} cy={hy + 11.5} rx={6} ry={9.5} style={{ fill: "var(--sc-top)", stroke: "var(--sc-line)" }} />
                             <circle className={s.scLed} cx={hx + 16} cy={hy + 11.5} r={2.4} />
                             {/* earring */}
-                            <path d={`M${hx + 18},${hy + 25}v4`} style={{ fill: "none", stroke: "#d8b45a", strokeWidth: 1.2 }} />
-                            <circle cx={hx + 18} cy={hy + 31} r={2.6} style={{ fill: "#fffaf0", stroke: "#d8b45a" }} />
+                            <path d={`M${hx + 18},${hy + 25}v4`} style={{ fill: "none", stroke: "#909090", strokeWidth: 1.2 }} />
+                            <circle cx={hx + 18} cy={hy + 31} r={2.6} style={{ fill: "#bebebe", stroke: "#909090" }} />
                         </>
                     ) : (
                         <>
@@ -763,9 +763,8 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>, story: S
     const { camera: shots, restore, copy: arrival } = story;
 
     const draw: Draw = (p, t, w, h) => {
-        // the drawing has the whole width at first, then it leaves the left side to the text
-        const aside = ease(-0.36, 0, p);
-        const left = aside * (Math.max((w - 1240) / 2, 0) + 540);
+        // the left side is for the text
+        const left = Math.max((w - 1240) / 2, 0) + 540;
         stage.style.setProperty("--desk-left", `${left.toFixed(0)}px`);
         const next = shots.findIndex(([q]) => q > p);
         const [q1, b] = shots[next < 0 ? shots.length - 1 : next];

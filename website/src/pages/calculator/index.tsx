@@ -500,7 +500,6 @@ const Calculator: React.FC = () => {
                 crumb={{ label: "OpenPanel", to: "/", current: "Resource calculator" }}
                 title="Resource calculator"
                 text="Find the right server size for your hosting business. Estimates are based on real OpenPanel benchmarks, change the options below and the numbers update as you go."
-                wide="full"
             />
             <Container className="pb-28">
                 <div className="flex flex-col gap-4">
@@ -518,7 +517,7 @@ const Calculator: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={copyLink}
-                                className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]"
+                                data-btn="primary" data-size="sm"
                             >
                                 {copied ? "Copied" : "Copy link"}
                             </button>
@@ -613,7 +612,7 @@ const Calculator: React.FC = () => {
                                 <span className="flex flex-col gap-1">
                                     <span className="flex items-center gap-2 text-[14px] text-[color:var(--np-ededed)]">
                                         Varnish for each user
-                                        <span className="rounded-full bg-[color:var(--np-ededed)] px-2 py-px text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">Recommended</span>
+                                        <span className="rounded-[5px] bg-[color:var(--np-ededed)] px-2 py-px text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">Recommended</span>
                                     </span>
                                     <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">
                                         Keeps ready pages in memory, so WordPress doesn't build them for every visitor. In our test an

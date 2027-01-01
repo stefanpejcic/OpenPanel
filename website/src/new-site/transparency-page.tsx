@@ -62,9 +62,10 @@ const REPOS: { group: string; items: [string, string, string][] }[] = [
     {
         group: "Themes",
         items: [
-            ["bootstrap-openpanel-theme", "Bootstrap, the default theme", "bootstrap-openpanel-theme"],
+            ["bootstrap-openpanel-theme", "Bootstrap: the classic look, a start for your own theme", "bootstrap-openpanel-theme"],
             ["modern-openpanel-theme", "Modern: sidebar layout and a guided app installer", "modern-openpanel-theme"],
             ["saturn-openpanel-theme", "Saturn: the classic hosting panel look", "saturn-openpanel-theme"],
+            ["graphite-openpanel-theme", "Graphite: a dark frame around a calm page", "graphite-openpanel-theme"],
         ],
     },
     {
@@ -109,7 +110,7 @@ const Repos = () => (
                             <div className="flex items-center gap-2 text-[14px] text-[color:var(--np-ededed)]">
                                 <Ico d={I.github} size={15} className="text-[color:var(--np-8a8a8a)]" />
                                 <span className="font-mono text-[13px] truncate">{name}</span>
-                                <Ico d={I.arrow} size={12} className="ml-auto text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
+                                <Ico d={I.arrow} size={12} className="ml-auto text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)]" />
                             </div>
                             <p className="mt-2 mb-0 text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{desc}</p>
                         </a>
@@ -140,7 +141,7 @@ const Pipeline = () => (
             <li key={p.title} className={clsx("relative rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5", i === PIPELINE.length - 1 && "landing-lg:col-span-1")}>
                 <div className="flex items-center justify-between">
                     <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
-                    {p.tag && <span className="rounded-full border border-solid border-[color:var(--np-333)] px-2 py-[2px] font-mono text-[11px] text-[color:var(--np-d4d4d4)]">{p.tag}</span>}
+                    {p.tag && <span className="rounded-[5px] border border-solid border-[color:var(--np-333)] px-2 py-[2px] font-mono text-[11px] text-[color:var(--np-d4d4d4)]">{p.tag}</span>}
                 </div>
                 <div className="mt-4 text-[16px] text-[color:var(--np-ededed)]">{p.title}</div>
                 <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{p.text}</p>
@@ -229,10 +230,10 @@ const E2eTable = () => {
                                     <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{r.started.slice(0, 16).replace("T", " ")} UTC</td>
                                     <td className="px-5 py-3 border-0">
                                         <span className="inline-flex flex-wrap items-center gap-1.5">
-                                            <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]">
+                                            <span className="inline-flex rounded-[5px] px-2.5 py-[3px] text-[12px] bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]">
                                                 {r.passed + r.flaky} / {ran} passed
                                             </span>
-                                            {r.failed > 0 && <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[#e5484d1f] text-[#e5484d]">{r.failed} failed</span>}
+                                            {r.failed > 0 && <span className="inline-flex rounded-[5px] px-2.5 py-[3px] text-[12px] bg-[#e5484d1f] text-[color:var(--op-red)]">{r.failed} failed</span>}
                                             {r.skipped > 0 && <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{r.skipped} skipped</span>}
                                         </span>
                                     </td>
@@ -326,7 +327,7 @@ const OsTable = () => {
                                 </td>
                                 <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{r.tested}</td>
                                 <td className="px-5 py-3 border-0">
-                                    <span className={clsx("inline-flex rounded-full px-2.5 py-[3px] text-[12px]", pass ? "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]" : "bg-[#e5484d1f] text-[#e5484d]")}>
+                                    <span className={clsx("inline-flex rounded-[5px] px-2.5 py-[3px] text-[12px]", pass ? "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]" : "bg-[#e5484d1f] text-[color:var(--op-red)]")}>
                                         {pass ? "Pass" : r.status.replace(/[^\w\s]/g, "").trim() || "Fail"}
                                     </span>
                                 </td>
@@ -402,7 +403,7 @@ const TestRun = ({ runs }: { runs: E2eRun[] }) => {
             <span className="shrink-0 rounded-[4px] border border-solid border-[color:var(--np-262626)] px-1.5 py-0.5 font-mono text-[10.5px] text-[color:var(--np-a1a1a1)]">e2e</span>
             <div className="flex flex-1 gap-[3px]" aria-hidden="true">
                 {Array.from({ length: 25 }, (_, i) => (
-                    <span key={i} className={clsx("h-3 flex-1 rounded-[2px] opacity-80", i >= 25 - red ? "bg-[#e5484d]" : "bg-[color:var(--np-3ecf72)]")} />
+                    <span key={i} className={clsx("h-3 flex-1 rounded-[2px] opacity-80", i >= 25 - red ? "bg-[color:var(--op-red)]" : "bg-[color:var(--np-3ecf72)]")} />
                 ))}
             </div>
         </div>
@@ -515,7 +516,7 @@ export const Stats = () => {
                 >
                     <div className="flex items-start justify-between gap-2">
                         <div className={clsx(s.display, "text-[36px] landing-sm:text-[44px] text-[color:var(--np-ededed)]")}>{n}</div>
-                        <Ico d={I.right} size={14} className="mt-3 text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
+                        <Ico d={I.right} size={14} className="mt-3 text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
                     </div>
                     <div className="mt-2 text-[13.5px] text-[color:var(--np-8a8a8a)]">{l}</div>
                     <div className="mt-auto pt-6 flex h-8 items-center">
@@ -556,14 +557,12 @@ export default function TransparencyPage() {
                         <br className="hidden landing-md:block" /> before you run it
                     </>
                 }
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 text={
                     <>
                         Every line of code is public, every build runs in the open, and every release is tested on real servers.
                         <br className="hidden landing-md:block" /> Nothing about how we ship is hidden.
                     </>
                 }
-                wide="full"
             >
                 <PrimaryBtn to={`${GH}/OpenPanel`} newTab>
                     View on GitHub
@@ -695,7 +694,7 @@ export default function TransparencyPage() {
                             <Link key={t} to={h} className="group rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] hover:border-[color:var(--np-333)] p-5 !no-underline transition-colors">
                                 <div className="flex items-center justify-between text-[15.5px] text-[color:var(--np-ededed)]">
                                     {t}
-                                    <Ico d={I.right} size={14} className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
+                                    <Ico d={I.right} size={14} className="text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)]" />
                                 </div>
                                 <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
                             </Link>

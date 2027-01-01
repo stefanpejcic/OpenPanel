@@ -27,7 +27,7 @@ const PNG_SIZES = [256, 512, 1024];
 
 const card = "rounded-lg bg-[color:var(--np-0a0a0a)] p-6 sm:p-8 flex flex-col gap-6";
 const smallBtn =
-    "rounded-full px-3 py-1.5 text-[12px] border border-solid border-[color:var(--np-2a2a2a)] !text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] cursor-pointer bg-transparent !no-underline";
+    "rounded-[8px] px-3 py-1.5 text-[12px] border border-solid border-[color:var(--np-2a2a2a)] !text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] cursor-pointer bg-transparent !no-underline";
 const link = "!text-[color:var(--np-ededed)] underline";
 
 const colored = (svg: string, fill: string) => svg.replace(/fill="currentColor"/g, `fill="${fill}"`);
@@ -129,7 +129,6 @@ const Assets: React.FC = () => {
                 crumb={{ label: "OpenPanel", to: "/", current: "Brand assets" }}
                 title="Brand assets"
                 text="Logos, colors and screenshots for articles, reviews, partner pages and integrations. Download what you need, and please keep the logo as it is."
-                textClassName="max-w-[600px]"
             />
             <Container className="pb-28">
                 <div className="flex flex-col gap-4">
@@ -282,7 +281,7 @@ const Assets: React.FC = () => {
                     <section className="grid gap-4 lg:grid-cols-2">
                         <div className={card}>
                             <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Please do</h2>
-                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-4a4a4a)]">
+                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-6b6b6b)]">
                                 <li>Use the logo to link to OpenPanel, in reviews, tutorials and comparisons</li>
                                 <li>Show it in hosting plans and integrations that run on OpenPanel</li>
                                 <li>Leave clear space around it, about half the icon's width</li>
@@ -290,7 +289,7 @@ const Assets: React.FC = () => {
                         </div>
                         <div className={card}>
                             <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Please don't</h2>
-                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-4a4a4a)]">
+                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-6b6b6b)]">
                                 <li>Stretch, rotate, outline or add effects to the logo</li>
                                 <li>Use it as your own product's logo or in a way that suggests a partnership we haven't agreed on</li>
                                 <li>Put it on a background where it's hard to see</li>

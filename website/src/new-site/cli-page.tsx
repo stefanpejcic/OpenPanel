@@ -10,7 +10,8 @@ import clsx from "clsx";
 import { SOURCE, cleanCommands } from "@site/plugins/opencli-list";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import s from "./new-site.module.css";
-import { CenterCta, Container, Faq, FeatureAccordion, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { CenterCta, Container, Dot, Faq, FeatureAccordion, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { Terminal as TermWindow } from "./flow-kit";
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
 
@@ -161,7 +162,7 @@ const EXAMPLES: Example[] = [
         title: "Check for updates",
         text: "Answers in JSON, so a monitoring script or a cron job can read it.",
         cmd: "opencli update --check",
-        out: [{ text: '{"status": "Update available", "installed_version": "2.1.3", "latest_version": "2.2.0"}' }],
+        out: [{ text: '{"status": "Update available", "installed_version": "2.1.2", "latest_version": "2.1.3"}' }],
         docs: "/docs/opencli/update/",
     },
     {
@@ -226,7 +227,7 @@ const Terminal = () => {
                             setTab(i);
                         }}
                         className={clsx(
-                            "shrink-0 cursor-pointer text-left rounded-md border border-solid px-4 py-3 transition-colors",
+                            "shrink-0 cursor-pointer text-left rounded-[11px] border border-solid px-4 py-3 transition-colors",
                             i === tab ? "border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)]" : "border-transparent bg-transparent hover:bg-[color:var(--np-0a0a0a)]",
                         )}
                     >
@@ -236,13 +237,7 @@ const Terminal = () => {
                 ))}
             </div>
             <div className="min-w-0">
-                <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] overflow-hidden">
-                    <div className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                        {[0, 1, 2].map((i) => (
-                            <span key={i} className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                        ))}
-                        <span className="ml-3 font-mono text-[12px] text-[color:var(--np-6b6b6b)]">root@server:~</span>
-                    </div>
+                <TermWindow title="root@server:~">
                     <div className="min-h-[230px] p-5 font-mono text-[13px] leading-[22px] overflow-x-auto" aria-live="off">
                         <div className="whitespace-pre-wrap break-all text-[color:var(--np-ededed)]">
                             <span className="text-[color:var(--np-6b6b6b)] select-none">$ </span>
@@ -261,7 +256,7 @@ const Terminal = () => {
                             </div>
                         ))}
                     </div>
-                </div>
+                </TermWindow>
                 <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
                     <p className="m-0 max-w-[620px] text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{ex.text}</p>
                     <Link to={ex.docs} className="shrink-0 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
@@ -325,7 +320,7 @@ const Features = () => (
             </p>
             <div className="mt-12 grid gap-4 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
                 {FEATURES.map((f) => (
-                    <Link key={f.title} to={f.to} className="group flex flex-col rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] hover:border-[color:var(--np-3a3a3a)] transition-colors p-6 !no-underline">
+                    <Link key={f.title} to={f.to} className="group flex flex-col rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] hover:border-[color:var(--np-3a3a3a)] transition-colors p-6 !no-underline">
                         <span className="flex items-start justify-between gap-3 text-[17px] text-[color:var(--np-ededed)]">
                             {f.title}
                             <Ico d={I.right} size={15} className="mt-1 shrink-0 text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
@@ -391,8 +386,8 @@ const STEP_ICON = [I.term, I.users, I.globe, I.lock, I.mail, I.shield];
 const STEP_DONE = ["", "Created account anna", "Added studio.com", "AutoSSL on", "Created info@studio.com", "Token for the assistant"];
 
 const SetupState = ({ upTo }: { upTo: number }) => (
-    <div className="hidden landing-lg:block absolute -right-[36px] -bottom-[28px] w-[230px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
-        <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">studio.com</div>
+    <div className="hidden landing-lg:block absolute -right-[36px] -bottom-[28px] w-[230px] rounded-[18px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] p-5 shadow-2xl">
+        <div className="text-[14px] font-semibold tracking-[-0.02em] text-[color:var(--np-ededed)]">studio.com</div>
         <div className="mt-4 flex flex-col gap-2.5 text-[13px]">
             {(
                 [
@@ -418,19 +413,13 @@ const AgentSession = ({ upTo }: { upTo: number }) => {
     const st = STEPS[upTo];
     return (
         <div className="relative">
-            <div className={s.window}>
-                <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                    {[0, 1, 2].map((i) => (
-                        <span key={i} className="w-[11px] h-[11px] rounded-full bg-[color:var(--np-2a2a2a)]" />
-                    ))}
-                    <span className="ml-2 font-mono text-[12px] text-[color:var(--np-6b6b6b)]">agent · root@server</span>
-                </div>
+            <TermWindow title="agent on root@server">
                 <div className="flex h-[510px] landing-lg:h-[700px] flex-col gap-4 px-6 py-5 text-[14px] overflow-hidden">
-                    <div className="self-end max-w-[85%] rounded-lg bg-[color:var(--np-1c1c1c)] px-4 py-3 leading-[21px] text-[color:var(--np-ededed)]">{PROMPT}</div>
+                    <div className="self-end max-w-[85%] rounded-[18px] bg-[color:var(--np-1c1c1c)] px-4 py-3 leading-[21px] text-[color:var(--np-ededed)]">{PROMPT}</div>
                     {upTo > 1 && (
                         <div className="flex flex-wrap gap-2">
                             {STEPS.slice(1, upTo).map((x, j) => (
-                                <span key={x.title} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12px] text-[color:var(--np-8a8a8a)]">
+                                <span key={x.title} className="inline-flex items-center gap-1.5 rounded-[8px] border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12px] text-[color:var(--np-8a8a8a)]">
                                     <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
                                     {STEP_DONE[j + 1]}
                                 </span>
@@ -439,7 +428,7 @@ const AgentSession = ({ upTo }: { upTo: number }) => {
                     )}
                     {st.say && <div className="max-w-[90%] leading-[22px] text-[color:var(--np-a1a1a1)]">{st.say}</div>}
                     {st.cmd && (
-                        <div key={upTo} className="max-w-[480px] landing-lg:max-w-[360px] rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
+                        <div key={upTo} className="max-w-[480px] landing-lg:max-w-[360px] rounded-[18px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
                             <div className="flex items-center gap-2 text-[13px] text-[color:var(--np-ededed)]">
                                 <Ico d={STEP_ICON[upTo]} size={15} className="text-[color:var(--np-8a8a8a)]" />
                                 {st.title}
@@ -454,13 +443,13 @@ const AgentSession = ({ upTo }: { upTo: number }) => {
                                     {o}
                                 </div>
                             ))}
-                            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-3ecf72)]">
+                            <span className="mt-4 inline-flex items-center gap-1.5 rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-3ecf72)]">
                                 <Ico d={I.check} size={12} /> Logged to opencli.log
                             </span>
                         </div>
                     )}
                 </div>
-            </div>
+            </TermWindow>
             <SetupState upTo={upTo} />
         </div>
     );
@@ -527,7 +516,7 @@ const Index = ({ commands }: { commands: string[] }) => {
                         onChange={(e) => setQ(e.target.value)}
                         placeholder="Search commands"
                         aria-label="Search commands"
-                        className="w-full landing-md:w-[300px] rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2.5 text-[14px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-4a4a4a)]"
+                        className="w-full landing-md:w-[300px] rounded-[11px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 py-2.5 text-[14px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-6b6b6b)]"
                     />
                 </div>
                 {!commands.length ? (
@@ -611,12 +600,10 @@ export default function CliPage() {
                 title={
                     <>
                         Every click in the panel,
-                        <br className="hidden landing-md:block" /> <Accent>also a command.</Accent>
+                        <br className="hidden landing-md:block" /> <Accent>also a command<Dot /></Accent>
                     </>
                 }
                 text={`${n} opencli commands for accounts, domains, email, PHP, plans, security and updates. Script them, hook into them or hand them to your AI agent, on one server or a whole cluster.`}
-                wide
-                textClassName="max-w-[900px]"
             >
                 <PrimaryBtn to="/install/" event="install_click_hero_cli">
                     Install OpenPanel

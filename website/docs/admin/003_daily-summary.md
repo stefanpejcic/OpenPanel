@@ -4,9 +4,9 @@ sidebar_position: 3
 
 # Daily summary
 
-The **Daily summary** page, under **Dashboard**, shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
+The **Daily summary** page shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
 
-A mark next to it in the menu means something needs attention. It goes away once you open the page, until the summary of a newer day needs attention again.
+It's listed below **Dashboard** in the sidebar. With the Classic [menu](/docs/admin/dashboard/#menu) it's a tab at the top of the dashboard. An orange mark next to it means something needs attention. It goes away once you open the page, until the summary of a newer day needs attention again.
 
 ## How it's made
 

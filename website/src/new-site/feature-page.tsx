@@ -9,7 +9,7 @@ import clsx from "clsx";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import { COMPARE_INTRO, COMPARE_PAGES } from "@site/src/refine-theme/solutions-page";
-import { Window } from "./flow-kit";
+import { Badges, Window, type Panel } from "./flow-kit";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import { FEATURE_PAGES, type FeaturePageData, type FeatureFaq } from "./feature-pages-data";
 import s from "./new-site.module.css";
@@ -22,7 +22,7 @@ export const FeatureAccent = ({ children }: React.PropsWithChildren) => <span cl
 export const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
     <span
         className={clsx(
-            "rounded-full border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
+            "rounded-[7px] border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
             edition === "enterprise" ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-2a2a2a)] text-[color:var(--np-8a8a8a)]",
         )}
     >
@@ -60,6 +60,15 @@ const BreadcrumbSchema = ({ items }: { items: { name: string; url: string }[] })
     />
 );
 
+// the page of the panel around the illustrations of a feature, pages without one get only the black frame
+const PANELS: Record<string, Panel> = {
+    wordpress: { page: "Websites", menu: "websites", art: "websites" },
+    containers: { page: "Containers", menu: "containers", art: "containers" },
+    email: { page: "Emails", menu: "email", art: "emails" },
+    cache: { page: "Cache", menu: "cache", art: "cache" },
+    tor: { page: "Domains", menu: "domains", art: "tor" },
+};
+
 // One row per capability, illustration alternating left and right. With a scene, wide screens
 // show the text on the left and one drawing pinned on the right instead (css: .story).
 const Sections = ({ p }: { p: FeaturePageData }) => {
@@ -85,7 +94,7 @@ const Sections = ({ p }: { p: FeaturePageData }) => {
                         {sec.note && <div className="mt-4">{sec.note}</div>}
                     </div>
                     <div className={clsx("min-w-0", Scene && s.storyVisual)}>
-                        <Window alt={sec.visualAlt}>{sec.visual}</Window>
+                        {sec.panel === null ? sec.visual : <Window alt={sec.visualAlt} panel={sec.panel ?? PANELS[p.slug]}>{sec.visual}</Window>}
                     </div>
                 </Container>
             </section>
@@ -120,7 +129,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
                 ]}
             />
 
-            <InnerHero crumb={{ label: "Features", to: "/features/", current: p.short }} title={p.heroTitle} text={p.heroText} wide textClassName="max-w-[980px]" badge={p.badge}>
+            <InnerHero crumb={{ label: "Features", to: "/features/", current: p.short }} title={p.heroTitle} text={p.heroText} badge={p.badge}>
                 <PrimaryBtn to="/trial" event={`trial_click_hero_feature_${p.slug}`} conversion>
                     Start free 30-day trial
                 </PrimaryBtn>
@@ -130,14 +139,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
             <section className="pb-8">
                 <Container className={p.heroVisual ? "max-w-[1180px]" : "max-w-[1000px]"}>
                     {p.heroVisual}
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                        {p.heroBadges.map((b) => (
-                            <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                                <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                                {b}
-                            </span>
-                        ))}
-                    </div>
+                    <Badges items={p.heroBadges} className="mt-6 justify-center" />
                 </Container>
             </section>
 

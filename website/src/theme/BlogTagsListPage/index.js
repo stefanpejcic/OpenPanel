@@ -6,11 +6,11 @@ import {
     ThemeClassNames,
     translateTagsPageTitle,
 } from "@docusaurus/theme-common";
-import BlogLayout from "@theme/BlogLayout";
-import TagsList from "@theme/TagsList";
 import SearchMetadata from "@theme/SearchMetadata";
 
-export default function BlogTagsListPage({ tags, sidebar }) {
+import { BlogTagsView } from "@site/src/new-site/blog";
+
+export default function BlogTagsListPage({ tags }) {
     const title = translateTagsPageTitle();
     return (
         <HtmlClassNameProvider
@@ -21,10 +21,7 @@ export default function BlogTagsListPage({ tags, sidebar }) {
         >
             <PageMetadata title={title} />
             <SearchMetadata tag="blog_tags_list" />
-            <BlogLayout showSidebarBanner={false} sidebar={sidebar}>
-                <h1 className="">{title}</h1>
-                <TagsList tags={tags} />
-            </BlogLayout>
+            <BlogTagsView tags={tags} />
         </HtmlClassNameProvider>
     );
 }

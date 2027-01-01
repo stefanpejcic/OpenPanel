@@ -51,7 +51,7 @@ const Card = ({ value, label, to }: { value: React.ReactNode; label: string; to?
             <span className={clsx(s.display, "block whitespace-nowrap text-[44px] landing-sm:text-[64px] text-[color:var(--np-ededed)]")}>{value}</span>
             <span className="mt-4 flex items-center justify-between text-[14.5px] text-[color:var(--np-8a8a8a)]">
                 {label}
-                {to && <span className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>}
+                {to && <span className="text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>}
             </span>
         </>
     );

@@ -16,7 +16,7 @@ export const CommonHamburgerIcon = ({ active, className, onClick }: Props) => {
                 "w-8 h-8",
                 "flex items-center justify-center flex-shrink-0",
                 "text-gray-800 dark:text-gray-100",
-                "rounded-full",
+                "rounded-[8px]",
                 "hover:bg-gray-200 hover:dark:bg-gray-700",
                 "transition-[background-color]",
                 "duration-200",

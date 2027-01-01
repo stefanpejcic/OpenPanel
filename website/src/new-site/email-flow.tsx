@@ -32,8 +32,8 @@ const Badge = ({ s }: { s: Status }) =>
     ) : (
         <span
             className={clsx(
-                "rounded-full px-2 py-0.5 text-[11px] font-medium",
-                s === "ok" ? "bg-[color-mix(in_srgb,var(--np-3ecf72)_15%,transparent)] text-[color:var(--np-3ecf72)]" : "bg-[#e5484d]/15 text-[#e5484d]",
+                "rounded-[5px] px-2 py-0.5 text-[11px] font-medium",
+                s === "ok" ? "bg-[color-mix(in_srgb,var(--np-3ecf72)_15%,transparent)] text-[color:var(--np-3ecf72)]" : "bg-[color:var(--op-red)]/15 text-[color:var(--op-red)]",
             )}
         >
             {s === "ok" ? "OK" : "Missing"}
@@ -110,7 +110,7 @@ export const EmailFlow = () => {
                         </div>
                     ))}
                 </div>
-                <div className={clsx("mt-auto pt-3 text-[12px] transition-colors", phase >= 3 ? "text-[color:var(--np-3ecf72)]" : phase >= 1 ? "text-[#e5484d]" : "text-[color:var(--np-6b6b6b)]")}>
+                <div className={clsx("mt-auto pt-3 text-[12px] transition-colors", phase >= 3 ? "text-[color:var(--np-3ecf72)]" : phase >= 1 ? "text-[color:var(--op-red)]" : "text-[color:var(--np-6b6b6b)]")}>
                     {phase >= 3 ? "All records OK" : phase >= 1 ? "1 record needs a change" : "Looking up DNS…"}
                 </div>
             </Card>
@@ -132,7 +132,7 @@ export const EmailFlow = () => {
                     ) : (
                         <span
                             className={clsx(
-                                "inline-block rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-all duration-150",
+                                "inline-block rounded-[8px] px-4 py-1.5 text-[12.5px] font-medium transition-all duration-150",
                                 phase >= 1 ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-6b6b6b)]",
                                 phase === 2 && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0a0a0a)]",
                             )}
@@ -169,7 +169,7 @@ export const EmailFlow = () => {
                             </div>
                         </>
                     ) : (
-                        <div className="h-[120px] flex items-center justify-center text-[12px] text-[color:var(--np-4a4a4a)]">No new mail</div>
+                        <div className="h-[120px] flex items-center justify-center text-[12px] text-[color:var(--np-6b6b6b)]">No new mail</div>
                     )}
                 </div>
                 <div className={clsx("mt-3 flex items-center gap-2 text-[12px] text-[color:var(--np-3ecf72)] transition-opacity duration-500", phase >= 4 ? "opacity-100" : "opacity-0")}>

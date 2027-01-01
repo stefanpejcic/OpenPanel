@@ -54,11 +54,11 @@ export const EnterpriseTable = ({ className }: { className?: string }) => {
                 <h2
                     id="compare" 
                     className={clsx(
-                        "font-semibold",
-                        "dark:text-gray-400 text-gray-600",
+                        "font-semibold tracking-[-0.045em]",
+                        "text-[color:var(--np-ededed)]",
                     )}
                 >
-                    Compare editions
+                    Compare editions<span aria-hidden="true" className="op-dot">.</span>
                 </h2>
             </div>
 
@@ -646,7 +646,7 @@ const TableTabs = ({ activeTab, setActiveTab }) => {
                         )}
                     >
                         Enterprise edition
-                        <span className={clsx("block", "text-left", "text-xs landing-sm:text-sm", "font-normal", "dark:text-gray-400 text-gray-500")}>14.95€ / month</span>
+                        <span className={clsx("block", "text-left", "text-xs landing-sm:text-sm", "font-normal", "dark:text-gray-400 text-gray-500")}>€14.95 / month</span>
                     </div>
                 </div>
             </div>
@@ -759,7 +759,7 @@ const tableData = [
                     <TableText>forever free</TableText>
                 ),
                 enterprise: (
-                    <TableText>14.95€ / month</TableText>
+                    <TableText>€14.95 / month</TableText>
                 ),
                 valueType: {
                     community: "text",
@@ -2010,7 +2010,7 @@ const tableData = [
                 ),
                 enterprise: (
                     <div className={clsx("flex flex-col", "gap-6", "w-full")}>
-                        <TableText>149.50€ / year (17% OFF)</TableText>
+                        <TableText>€149.50 / year (17% OFF)</TableText>
                         <EnterpriseGetInTouchButton
                             className={clsx("hidden landing-sm:block")}
                             linkClassName={clsx("w-full")}

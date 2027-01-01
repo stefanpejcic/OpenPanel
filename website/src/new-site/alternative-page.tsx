@@ -72,9 +72,6 @@ export const AlternativePage = ({
                     </>
                 }
                 text={heroText}
-                wide="full"
-                // wider than the default 900px so "OpenPanel, the production-ready" fits on the first line
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 note="Free trial: no credit card required, cancel anytime"
             >
                 <PrimaryBtn to={ENTERPRISE_TRIAL_URL} event={`trial_click_hero_${competitor}`} conversion>
@@ -96,7 +93,7 @@ export const AlternativePage = ({
                             <button
                                 type="button"
                                 onClick={() => setShowAll((v) => !v)}
-                                className="cursor-pointer rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-transparent px-5 py-2.5 text-[14px] text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
+                                data-btn="soft"
                             >
                                 {showAll ? "Show less" : "Show the full comparison"}
                             </button>

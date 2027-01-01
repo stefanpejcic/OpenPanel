@@ -255,7 +255,7 @@ const Findings = ({ data }: { data: Data }) => {
                 )}
             </Table>
             {rows.length > limit && (
-                <button type="button" onClick={() => setLimit(limit + 200)} className="mt-4 rounded-lg border border-solid border-[color:var(--np-262626)] bg-transparent px-4 py-2 text-[13px] text-[color:var(--np-ededed)] cursor-pointer">
+                <button type="button" onClick={() => setLimit(limit + 200)} data-btn="soft" className="mt-4">
                     Show more ({rows.length - limit} left)
                 </button>
             )}
@@ -523,7 +523,7 @@ const Overview = ({ data }: { data: Data }) => {
 };
 
 // small pictures under the numbers at the top
-const RED = "#e5484d";
+const RED = "var(--op-red)";
 const GREEN = "var(--np-3ecf72)";
 const OFF = "var(--np-262626)";
 
@@ -591,7 +591,7 @@ const PhpBackportsTable = ({ php }: { php: PhpBackports }) => {
                 ))}
             </Table>
             {php.advisories.length > limit && (
-                <button type="button" onClick={() => setLimit(php.advisories.length)} className="mt-4 rounded-lg border border-solid border-[color:var(--np-262626)] bg-transparent px-4 py-2 text-[13px] text-[color:var(--np-ededed)] cursor-pointer">
+                <button type="button" onClick={() => setLimit(php.advisories.length)} data-btn="soft" className="mt-4">
                     Show all ({php.advisories.length - limit} more)
                 </button>
             )}
@@ -631,9 +631,7 @@ export default function VulnerabilitiesPage({ vulnfeed, phpBackports }: { vulnfe
             <InnerHero
                 crumb={{ label: "Security", to: "/features/security/", current: "Vulnerabilities" }}
                 title="Vulnerability tracking, in public"
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1100px]"
                 text="Every day we check our Go code, the services OpenPanel runs and every container image it uses against NVD, GitHub advisories and the Go vulnerability database. What we find is listed here, along with what we did about it."
-                textClassName="max-w-none"
             />
 
             <Container className="pb-12">
@@ -650,7 +648,7 @@ export default function VulnerabilitiesPage({ vulnfeed, phpBackports }: { vulnfe
                         <Stat
                             href="#images"
                             value={crit}
-                            color={crit ? "#f5a524" : GREEN}
+                            color={crit ? "var(--op-amber)" : GREEN}
                             label={`fixable critical packages in ${Object.values(data.images).filter((i) => !i.error).length} images`}
                         />
                         <Stat

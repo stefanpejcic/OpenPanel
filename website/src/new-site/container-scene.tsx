@@ -47,14 +47,68 @@ export const rect = (x: number, y: number, w: number, d: number, cut = 0): P2[] 
               [x, y + d],
           ];
 
-export const Prism = ({ base, z, h, className }: { base: P2[]; z: number; h: number; className?: string }) => (
-    <g className={className}>
-        {base.map(([ax, ay], i) => {
-            const [bx, by] = base[(i + 1) % base.length];
-            const nx = by - ay;
-            const ny = ax - bx;
-            if (nx + ny <= 0.01) return null; // faces away from the viewer
-            return (
+/* ------------------------------------------------------------------ */
+/* the objects: graphite, lit from the left, with a light upper edge    */
+/* ------------------------------------------------------------------ */
+
+// The materials (.sc* in new-site.module.css are filled with these). One hidden copy for the page, in PageShell
+const shade = (id: string, stops: [string, number?][], v: Record<string, string> = { x2: "0", y2: "1" }) => (
+    <linearGradient id={id} {...v}>
+        {stops.map(([c, o = 1], i) => (
+            <stop key={i} offset={i / (stops.length - 1)} stopColor={c} stopOpacity={o} />
+        ))}
+    </linearGradient>
+);
+const ACROSS = { x2: "1", y2: "1" };
+export const SceneDefs = () => (
+    <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
+        <defs>
+            {shade("sc-top", [["#4b4b4b"], ["#2b2b2b"]], ACROSS)}
+            {shade("sc-left", [["#353535"], ["#1b1b1b"]])}
+            {shade("sc-right", [["#151515"], ["#232323"]], { x2: "1", y2: "0" })}
+            {shade("sc-round", [["#1d1d1d"], ["#444"], ["#161616"]], { x2: "1", y2: "0" })}
+            {/* lighter, for a drawing that stands on the dark section */}
+            {shade("sc-gtop", [["#3fe0a6"], ["#1f8a64"]], ACROSS)}
+            {shade("sc-gleft", [["#1f7a59"], ["#10402f"]])}
+            {shade("sc-gright", [["#0d3326"], ["#155240"]], { x2: "1", y2: "0" })}
+            {shade("sc-rtop", [["#f98b8b"], ["#a13d3d"]], ACROSS)}
+            {shade("sc-rleft", [["#8f3a3a"], ["#4a1d1d"]])}
+            {shade("sc-rright", [["#3a1717"], ["#5c2525"]], { x2: "1", y2: "0" })}
+            {shade("sc-glass", [["#fff", 0.1], ["#fff", 0.01]])}
+            {shade("sc-fill", [["#34d399", 0.34], ["#34d399", 0.08]])}
+            {shade("sc-full", [["#f87171", 0.36], ["#f87171", 0.1]])}
+        </defs>
+    </svg>
+);
+
+// where a box keeps the light from the floor: its base and the base moved away from the light, in one outline
+const shadow = (base: P2[], z: number, h: number) => {
+    const d = Math.min(h * 0.45, 26);
+    const all = [...base, ...base.map(([x, y]) => [x + d, y + d * 0.15] as P2)].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = (list: P2[]) => {
+        const out: P2[] = [];
+        for (const p of list) {
+            while (out.length > 1) {
+                const [a, b] = out.slice(-2);
+                if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+                out.pop();
+            }
+            out.push(p);
+        }
+        return out.slice(0, -1);
+    };
+    return path([...half(all), ...half([...all].reverse())].map(([x, y]) => [x, y, z] as P3), true);
+};
+
+export const Prism = ({ base, z, h, className, flat }: { base: P2[]; z: number; h: number; className?: string; flat?: boolean /* no shadow on the floor */ }) => {
+    const faces = base.map(([ax, ay], i) => {
+        const [bx, by] = base[(i + 1) % base.length];
+        return { ax, ay, bx, by, nx: by - ay, ny: ax - bx };
+    }).filter(({ nx, ny }) => nx + ny > 0.01); // the others face away from the viewer
+    return (
+        <g className={className}>
+            {!flat && h > 12 && <path className={s.scShade} d={shadow(base, z, h)} />}
+            {faces.map(({ ax, ay, bx, by, nx, ny }, i) => (
                 <polygon
                     key={i}
                     className={nx > ny ? s.scRight : nx < ny ? s.scLeft : s.scFront}
@@ -65,10 +119,28 @@ export const Prism = ({ base, z, h, className }: { base: P2[]; z: number; h: num
                         [ax, ay, z + h],
                     ])}
                 />
-            );
-        })}
-        <polygon className={s.scTop} points={pts(base.map(([x, y]) => [x, y, z + h]))} />
-    </g>
+            ))}
+            <polygon className={s.scTop} points={pts(base.map(([x, y]) => [x, y, z + h]))} />
+            {/* the light on the upper edge */}
+            <path className={s.scRim} d={faces.map(({ ax, ay, bx, by }) => path([[ax, ay, z + h], [bx, by, z + h]])).join("")} />
+        </g>
+    );
+};
+
+// small parts on the walls and lids: slots, lights, a sunken field
+export const Slots = ({ lines }: { lines: [P3, P3][] }) => <path className={s.scVent} d={lines.map((l) => path(l)).join("")} />;
+export const Led = ({ at: [x, y, z], wall, part }: { at: P3; wall: "left" | "right"; part?: string }) => {
+    const sq = (r: number) =>
+        path(wall === "left" ? [[x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r]] : [[x, y - r, z - r], [x, y + r, z - r], [x, y + r, z + r], [x, y - r, z + r]], true);
+    return (
+        <g data-led={part}>
+            <path className={s.scHalo} d={sq(8)} />
+            <path className={s.scLed} d={sq(3.5)} />
+        </g>
+    );
+};
+export const Well = ({ x, y, z, w, d, lit }: { x: number; y: number; z: number; w: number; d: number; lit?: boolean }) => (
+    <path className={lit ? s.scLit : s.scWell} d={path(rect(x, y, w, d, 4).map(([a, b]) => [a, b, z] as P3), true)} />
 );
 
 // text lying on a wall: "left" is a wall with constant y, "right" one with constant x
@@ -104,14 +176,21 @@ export const Db = ({ x, y, label }: { x: number; y: number; label: string }) => 
     const ry = r * 0.7071;
     const [cx, cy] = iso([x, y, TOP]);
     const h = 66;
-    const ring = (dy: number) => `M${n1(cx - rx)},${n1(cy - dy)}A${n1(rx)},${n1(ry)} 0 0 0 ${n1(cx + rx)},${n1(cy - dy)}`;
+    const ring = (dy: number, k = 1) => `M${n1(cx - rx * k)},${n1(cy - dy)}A${n1(rx * k)},${n1(ry * k)} 0 0 0 ${n1(cx + rx * k)},${n1(cy - dy)}`;
     return (
         <g>
-            <path className={s.scLeft} d={`${ring(0)}V${n1(cy - h)}A${n1(rx)},${n1(ry)} 0 0 1 ${n1(cx - rx)},${n1(cy - h)}Z`} />
-            <path className={s.scLine} d={ring(22)} />
-            <path className={s.scLine} d={ring(44)} />
+            <ellipse className={s.scShade} cx={n1(cx + 10)} cy={n1(cy + 4)} rx={n1(rx * 1.08)} ry={n1(ry * 1.08)} />
+            <path className={s.scRound} d={`${ring(0)}V${n1(cy - h)}A${n1(rx)},${n1(ry)} 0 0 1 ${n1(cx - rx)},${n1(cy - h)}Z`} />
+            {[20, 42].map((dy) => (
+                <React.Fragment key={dy}>
+                    <path className={s.scVent} d={ring(dy)} />
+                    <path className={s.scRing} d={ring(dy - 2.5)} />
+                </React.Fragment>
+            ))}
             <ellipse className={s.scTop} cx={n1(cx)} cy={n1(cy - h)} rx={n1(rx)} ry={n1(ry)} />
-            <text className={s.scText} fontSize={13} textAnchor="middle" x={n1(cx)} y={n1(cy - h + 4)}>
+            <path className={s.scRim} d={ring(h)} />
+            <ellipse className={s.scWell} cx={n1(cx)} cy={n1(cy - h)} rx={n1(rx * 0.8)} ry={n1(ry * 0.8)} />
+            <text className={clsx(s.scText, s.scInk)} fontSize={13} textAnchor="middle" x={n1(cx)} y={n1(cy - h + 4)}>
                 {label}
             </text>
         </g>
@@ -121,14 +200,13 @@ export const Db = ({ x, y, label }: { x: number; y: number; label: string }) => 
 export const Service = ({ x, y, h, label }: { x: number; y: number; h: number; label: string }) => (
     <g>
         <Prism base={rect(x, y, 90, 90, 8)} z={TOP} h={h} />
-        <polygon className={s.scLine} points={pts(rect(x + 14, y + 14, 62, 62).map(([a, b]) => [a, b, TOP + h] as P3))} />
-        <WallText at={[x + 12, y + 90, TOP + h - 20]} wall="left" size={label.length > 8 ? 10 : 13}>
+        <Well x={x + 15} y={y + 15} z={TOP + h} w={60} d={60} />
+        <Slots lines={[0, 1, 2, 3].map((i) => [[x + 26 + i * 12.6, y + 26, TOP + h], [x + 26 + i * 12.6, y + 64, TOP + h]])} />
+        <WallText at={[x + 12, y + 90, TOP + h - 20]} wall="left" size={label.length > 8 ? 10 : 13} className={s.scInk}>
             {label}
         </WallText>
-        {[0, 1, 2].map((i) => (
-            <path key={i} className={s.scLine} d={path([[x + 90, y + 76, TOP + 12 + i * 8], [x + 90, y + 34, TOP + 12 + i * 8]])} />
-        ))}
-        <path className={s.scLed} d={path([[x + 90, y + 24, TOP + 12], [x + 90, y + 14, TOP + 12], [x + 90, y + 14, TOP + 20], [x + 90, y + 24, TOP + 20]], true)} />
+        <Slots lines={[0, 1, 2, 3, 4].map((i) => [[x + 90, y + 76 - i * 9, TOP + 11], [x + 90, y + 76 - i * 9, TOP + h - 12]])} />
+        <Led at={[x + 90, y + 18, TOP + h - 15]} wall="right" />
     </g>
 );
 
@@ -137,16 +215,11 @@ const BOX_H = 74;
 const AppBox = ({ x, y, label }: { x: number; y: number; label: string }) => (
     <g>
         <Prism base={rect(x, y, 90, 90)} z={TOP} h={BOX_H} />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-            <React.Fragment key={i}>
-                <path className={s.scLine} d={path([[x + 10 + i * 11.6, y + 90, TOP + 8], [x + 10 + i * 11.6, y + 90, TOP + 42]])} />
-                <path className={s.scLine} d={path([[x + 90, y + 10 + i * 11.6, TOP + 8], [x + 90, y + 10 + i * 11.6, TOP + BOX_H - 8]])} />
-            </React.Fragment>
-        ))}
-        <WallText at={[x + 9, y + 90, TOP + BOX_H - 22]} wall="left" size={12.5}>
+        <Slots lines={[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [[[x + 10 + i * 11.6, y + 90, TOP + 9], [x + 10 + i * 11.6, y + 90, TOP + 42]], [[x + 90, y + 10 + i * 11.6, TOP + 9], [x + 90, y + 10 + i * 11.6, TOP + BOX_H - 9]]] as [P3, P3][])} />
+        <WallText at={[x + 9, y + 90, TOP + BOX_H - 22]} wall="left" size={12.5} className={s.scInk}>
             {label}
         </WallText>
-        <path className={s.scLine} d={path([[x + 45, y, TOP + BOX_H], [x + 45, y + 90, TOP + BOX_H]])} />
+        <Well x={x + 22} y={y + 22} z={TOP + BOX_H} w={46} d={46} lit />
     </g>
 );
 
@@ -346,7 +419,7 @@ const LABELS: { id: string; at: P3; on: number[]; node: React.ReactNode }[] = [
         on: [4],
         node:
             a.id === "busy" ? (
-                <span className={clsx(tag, "border-[#e5484d] text-[#e5484d]")}>CPU 100% of its plan</span>
+                <span className={clsx(tag, "border-[color:var(--op-red)] text-[color:var(--op-red)]")}>CPU 100% of its plan</span>
             ) : (
                 <span className={greenTag}>CPU {Math.round(a.level * 100)}%</span>
             ),

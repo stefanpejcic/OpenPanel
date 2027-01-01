@@ -16,7 +16,7 @@ Changes apply only to domains added after you save, existing domains keep their 
 
 These templates have no live preview, so when any of them is changed from its default a warning is shown under the editor: editing them is recommended for advanced users only, and after changing one you should test that everything still works by adding a new user and domain.
 
-The default page and the pages shown on suspended domains and accounts are on the [Domain Templates](/docs/admin/domains/file_templates/) tab.
+The default page and the pages shown on suspended domains and accounts are on the [Domain Templates](/docs/admin/domains/file_templates/) page.
 
 ## Apache VirtualHost
 

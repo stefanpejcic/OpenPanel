@@ -6,7 +6,11 @@ sidebar_position: 2
 
 The dashboard page is the hub of the OpenAdmin interface and provides the overview of the current server performance and usage.
 
-For administrator accounts, the dashboard also displays a quick summary bar with counts for **Servers**, **Containers**, **Users**, **Domains**, **Websites**, **Packages**, and **Emails** (each showing current usage against the license's limit, if any). Reseller accounts instead see their own **OpenPanel accounts** and **Disk space used** usage against the limits set by the administrator.
+The dark part at the top says the most important thing about the server in one sentence, with a button to the page where you can act on it. For example, a service is down, a disk is almost full, certificates couldn't renew, an account has no backup, the OS support or the Enterprise license ends soon, or the server needs a reboot. What else is waiting is listed next to the button. When nothing needs your attention it says **Everything is running**. Next to the drawing of the server are the current **CPU**, **Memory**, **Disk** and **Web connections**, they refresh on their own.
+
+Problems come from unread [notifications](/docs/admin/notifications/): critical ones from the last 7 days first, then warnings from the last 24 hours. One goes away when the problem is resolved, or when you mark the notification as read or snooze it. Notifications that are only news, like a reboot, a login from a new IP address or a changed account, are not shown there. Resellers see only their own welcome line.
+
+For administrator accounts, the dashboard also displays a summary bar with counts for **Servers**, **Containers**, **Users**, **Domains**, **Websites**, **Packages**, and **Emails** (each showing current usage against the license's limit, if any). Reseller accounts instead see their own **OpenPanel accounts** and **Disk space used** usage against the limits set by the administrator.
 
 ![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary.png#gh-light-mode-only)
 ![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary_dark.png#gh-dark-mode-only)
@@ -37,8 +41,8 @@ The dashboard page contains widgets:
 - **Busiest domains** widget: The five domains on this server with the most requests in the last 24 hours, with a graph per hour. Click a graph to open the domain's access log, or **View all** for [all domains](/docs/admin/domains/) sorted by requests.
 - **Help us improve OpenPanel** widget: Shown last until an administrator chooses whether the server sends [anonymous usage stats](/docs/articles/security/outside-services/#usage-stats).
 
-![OpenAdmin dashboard with the summary bar and the User Activity, Latest News, System Information and Resource Usage widgets](/img/openadmin-screenshots/001_dashboard-window.png#gh-light-mode-only)
-![OpenAdmin dashboard with the summary bar and the User Activity, Latest News, System Information and Resource Usage widgets](/img/openadmin-screenshots/001_dashboard-window_dark.png#gh-dark-mode-only)
+![OpenAdmin dashboard with the state of the server at the top, the summary bar and the Resource usage and Busiest domains widgets](/img/openadmin-screenshots/001_dashboard-window.png#gh-light-mode-only)
+![OpenAdmin dashboard with the state of the server at the top, the summary bar and the Resource usage and Busiest domains widgets](/img/openadmin-screenshots/001_dashboard-window_dark.png#gh-dark-mode-only)
 
 ### Notes on the dashboard
 
@@ -88,11 +92,11 @@ Nothing here is only in the setup, every setting also has its own page in OpenAd
 
 ## Collapse a widget
 
-Click the arrow in the top right corner of a widget to show only its title, and again to open it. It's saved on your account, so it stays that way in every browser.
+To hide the content of a widget, click the arrow in its top right corner, so only its title is left. Click it again to open the widget. What you collapse is saved on the admin account, so it's the same in every browser.
 
 ## Usage
 
-In the top-right corner of every page in **OpenAdmin**, administrators can monitor real-time resource usage, including **Load**, **CPU**, **RAM** and **Disk**.
+In the top bar of every page in **OpenAdmin**, administrators can monitor real-time resource usage, including **Load**, **CPU**, **RAM** and **Disk**.
 
 Point at one to open a card with the details. On a phone, tap it. The card stays open while the mouse is over it, so you can use its links to **Top processes** (or **Disk usage**) and [**History**](/docs/admin/advanced/resource-usage/):
 
@@ -144,7 +148,7 @@ The **System information** widget displays information about your server:
 
 ## Resource usage
 
-The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours, or the last hour on a new server that has less than a day of data. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 80% and red from 95%. The button in the title of the widget changes the chart style: **Area**, **Bars** or **Lines**, with CPU and RAM on one chart. The style is saved on your admin account. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
+The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours, or the last hour on a new server that has less than a day of data. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 80% and red from 95%. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
 
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage.png#gh-light-mode-only)
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage_dark.png#gh-dark-mode-only)
@@ -173,7 +177,7 @@ For the OpenPanel UI, administrators can disable this link by going to **Setting
 
 ## Dark mode
 
-To enable dark mode, click your username in the bottom-left corner and pick **Light** or **Dark**. Until you pick one, OpenAdmin follows your browser's setting. The menu and the top bar are dark in both.
+Click your username in the bottom-left corner and pick one of the two icons next to **Theme**: **Light** (sun) or **Dark** (moon). The sidebar and the top bar are dark in both. Until you pick one, OpenAdmin follows your browser's light or dark setting.
 
 ![OpenAdmin dashboard in dark mode](/img/openadmin-screenshots/001_dashboard_dark-window.png#screenshot)
 
@@ -183,10 +187,10 @@ OpenAdmin menu lists all available options in the OpenAdmin interface. Simply cl
 
 The menu comes in two styles, set by the **Menu style** option on [**Settings > OpenPanel**](/docs/admin/settings/openpanel/#display) (the same option sets the default for OpenPanel users):
 
-- **Classic** (default): items are grouped in expandable sections, like the screenshot below.
-- **Modern**: the sidebar has one link per area - Accounts, Hosting Plans, Domains, Emails, Backups, then **Server** (Services, Security, Server) and **Settings** (Settings, License & Support) - and the pages of that area open under it. Click the name of the page in the top bar for the same list.
+- **Classic** (default): items are grouped in expandable sections.
+- **Modern**: the sidebar has one link per area - Accounts, Hosting Plans, Domains, Emails, Backups, then **Server** (Services, Security, Server) and **Settings** (Settings, License & Support) - and the pages of the open area are listed below it, like the screenshot below. The name of the page in the top bar opens the same list.
 
-These docs use the Modern names, so a path like **Server > Server time** means: click **Server** in the sidebar, then **Server time**. In the Classic menu the same pages are in the expandable groups. The pages next to the dashboard are Notifications, Daily summary, [Multi-server](/docs/admin/multi-server/) and License.
+These docs use the Modern names, so a path like **Server > Server time** means: click **Server** in the sidebar, then **Server time** below it. In the Classic menu the same pages are in the expandable groups. Pages with several views, like **Backups > System** or **Services > Podman**, list those views too.
 
 In the Modern menu, a colored dot next to a sidebar item flags something that needs attention - hover it to see what:
 
@@ -195,27 +199,30 @@ In the Modern menu, a colored dot next to a sidebar item flags something that ne
 
 Settings pages (General, OpenPanel, User Defaults, PHP, Notifications, Updates, Custom Code and Service Limits) ask for confirmation before you leave with changes that weren't saved.
 
-![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Server and Settings sections](/img/openadmin-screenshots/001_dashboard-menu.png#gh-light-mode-only)
-![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Server and Settings sections](/img/openadmin-screenshots/001_dashboard-menu_dark.png#gh-dark-mode-only)
+![OpenAdmin sidebar menu with one link per area and the pages of the open area](/img/openadmin-screenshots/001_dashboard-menu.png#gh-light-mode-only)
+![OpenAdmin sidebar menu with one link per area and the pages of the open area](/img/openadmin-screenshots/001_dashboard-menu_dark.png#gh-dark-mode-only)
 
 ## Search
 
-Press **Ctrl + K** (or **Cmd + K** on macOS), or click **Search** in the top bar. Type a part of a name, move with the arrow keys and press **Enter** to open it. **Esc** closes the search.
+Click **Search** in the top bar, or press **Ctrl + K** or **F** on any page. Before you type it offers common actions, like creating an account, adding a domain or restarting a service. Use **↑** and **↓** to move, **Enter** to open a result and **Esc** to close the search.
 
 It finds:
 
-- OpenPanel users, with a link to log in to their OpenPanel
-- domains and websites of all users
-- pages of OpenAdmin, by their current name, their previous name (for example **General Settings** or **CorazaWAF**) or the menu area they are in
+- OpenPanel users with login link for their OpenPanel
+- Website/Domains of users
+- Features/pages in the Admin interface, shown as **Area › Page** - pages can be found by their current name, their previous name (for example **General Settings** or **CorazaWAF**) or the menu area they are in
+
+![OpenAdmin search opened from the top bar, with matching pages, users and websites](/img/openadmin-screenshots/001_dashboard-search.png#gh-light-mode-only)
+![OpenAdmin search opened from the top bar, with matching pages, users and websites](/img/openadmin-screenshots/001_dashboard-search_dark.png#gh-dark-mode-only)
 
 ## Keyboard shortcuts
 
 OpenAdmin UI can be navigated using keyboard shortcuts: [view documentation](/docs/articles/dev-experience/openadmin-keyboard-shortcuts/).
 
-Click your username in the bottom-left corner and select **Keyboard shortcuts** to see and change them.
+Press **?** on any page, or click your username in the bottom-left corner and select **Keyboard shortcuts**, to show the list of available shortcuts:
 
-![Keyboard shortcuts dialog opened with Ctrl + K, listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts.png#gh-light-mode-only)
-![Keyboard shortcuts dialog opened with Ctrl + K, listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts_dark.png#gh-dark-mode-only)
+![Keyboard shortcuts dialog listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts.png#gh-light-mode-only)
+![Keyboard shortcuts dialog listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts_dark.png#gh-dark-mode-only)
 
 ## Take the tour
 
@@ -240,6 +247,6 @@ The **Recent messages** button in the top bar lists the results of your actions 
 
 Search, filters and sorting of most lists stay in the address of the page, so a reload, the Back button or a shared link opens the same list.
 
-## Features you don't use yet
+## On a phone
 
-Pages like the web firewall, Emails, FTP, DNS cluster or Multi-server explain with a drawing what the feature does until you start using it. Close it with **×** and it isn't shown again.
+A bar at the bottom of the screen has **Dashboard**, **Accounts**, **Search** and **Menu**. **Menu** opens the whole sidebar.

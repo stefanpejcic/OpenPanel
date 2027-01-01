@@ -29,7 +29,7 @@ const REQS: Req[] = [
 const NODES = [
     ["Visitor", "You"],
     ["Varnish", "Varnish"],
-    ["PHP · OPcache", "PHP"],
+    ["PHP, OPcache", "PHP"],
     ["Redis", "Redis"],
     ["Database", "DB"],
 ];
@@ -38,7 +38,7 @@ const NODES = [
 const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
     <span
         className={clsx(
-            "rounded-full border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
+            "rounded-[7px] border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
             edition === "enterprise" ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-2a2a2a)] text-[color:var(--np-8a8a8a)]",
         )}
     >
@@ -47,7 +47,7 @@ const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
 );
 
 const Lane = ({ at, req, done }: { at: number; req: Req; done: boolean }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-4 landing-sm:px-5 py-4">
+    <div className="rounded-[18px] border border-solid border-[color:var(--np-line)] bg-[color:var(--np-0a0a0a)] px-4 landing-sm:px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span className={clsx("font-mono text-[12.5px] min-w-0 truncate", ink)}>
                 <span className={dim}>GET</span> {req.url}
@@ -71,7 +71,7 @@ const Lane = ({ at, req, done }: { at: number; req: Req; done: boolean }) => (
                         )}
                         <span
                             className={clsx(
-                                "shrink-0 rounded-full border border-solid px-2 landing-sm:px-3 py-1 text-[10.5px] landing-sm:text-[12px] whitespace-nowrap transition-colors duration-300",
+                                "shrink-0 rounded-[9px] border border-solid px-2 landing-sm:px-3 py-1 text-[10.5px] landing-sm:text-[12px] whitespace-nowrap transition-colors duration-300",
                                 answers
                                     ? "border-[color:var(--np-3ecf72)] bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]"
                                     : reached
@@ -94,14 +94,14 @@ const Lane = ({ at, req, done }: { at: number; req: Req; done: boolean }) => (
 type Logo = React.FC<React.SVGProps<SVGSVGElement>>;
 
 const Layer = ({ n, title, tools, text, active, edition, children }: React.PropsWithChildren<{ n: number; title: string; tools: [string, Logo][]; text: string; active: boolean; edition: "community" | "enterprise" }>) => (
-    <div className={clsx("rounded-lg border border-solid bg-[color:var(--np-0a0a0a)] p-5 flex flex-col transition-colors duration-300", active ? "border-[color:var(--np-3ecf72)]" : "border-[color:var(--np-1c1c1c)]")}>
+    <div className={clsx("rounded-[18px] border border-solid bg-[color:var(--np-0a0a0a)] p-5 flex flex-col transition-colors duration-300", active ? "border-[color:var(--np-3ecf72)]" : "border-[color:var(--np-1c1c1c)]")}>
         <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">
-                {n} · {title}
+            <span className="text-[12.5px] text-[color:var(--np-8a8a8a)]">
+                {n}. {title}
             </span>
             <EditionPill edition={edition} />
         </div>
-        <div className={clsx("mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[18px] leading-[24px]", ink)}>
+        <div className={clsx("mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[19px] font-semibold tracking-[-0.03em] leading-[24px]", ink)}>
             {tools.map(([name, L]) => (
                 <span key={name} className="inline-flex items-center gap-2">
                     <L width={20} height={20} className="shrink-0" />

@@ -1,8 +1,8 @@
 // Animated AI Assistant conversation for the /features/ai/ hero: the user types a
 // request, the assistant streams its answer, shows an approval card, the user approves
 // and the result lands in the activity log. Loops through two scenarios taken from
-// the prompts listed on the page. Starts when visible; reduced motion shows the
-// first conversation finished, without animation.
+// the prompts listed on the page. The first one is
+// shown finished, the next starts a bit later; reduced motion stays on the first one.
 import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
@@ -89,7 +89,12 @@ export const AiHeroChat = () => {
         };
 
         const run = async () => {
-            let i = 0;
+            // the first conversation is already there, finished
+            await wait(2800);
+            if (!alive) return;
+            setFade(true);
+            await wait(450);
+            let i = 1;
             while (alive) {
                 const sc = SCENARIOS[i % SCENARIOS.length];
                 setN(i % SCENARIOS.length);
@@ -152,9 +157,9 @@ export const AiHeroChat = () => {
     const composer = phase === TYPE ? sc.ask.slice(0, typed) : "";
 
     return (
-        <div ref={root} className="flex flex-col text-[14px] min-h-[520px] landing-sm:min-h-[475px]">
+        <div ref={root} className="flex flex-col px-3 pb-2 text-[14px] min-h-[520px] landing-sm:min-h-[475px]">
             <div className={clsx("flex flex-col gap-4 flex-1 transition-opacity duration-300", fade && "opacity-0")} aria-live="off">
-                {phase >= SENT && <div className="self-end max-w-[75%] rounded-lg bg-[color:var(--np-1c1c1c)] px-4 py-3 text-[color:var(--np-ededed)]">{sc.ask}</div>}
+                {phase >= SENT && <div className="self-end max-w-[75%] rounded-[18px] bg-[color:var(--np-1c1c1c)] px-4 py-3 text-[color:var(--np-ededed)]">{sc.ask}</div>}
 
                 {phase === SENT && (
                     <div className="h-[22px] flex items-center">
@@ -163,7 +168,7 @@ export const AiHeroChat = () => {
                 )}
 
                 {phase >= LOOKUP && sc.lookup && (
-                    <div className="self-start inline-flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12px] text-[color:var(--np-8a8a8a)]">
+                    <div className="self-start inline-flex items-center gap-2 rounded-[8px] border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12px] text-[color:var(--np-8a8a8a)]">
                         <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={12} />
                         {sc.lookup}
                         {phase === LOOKUP && <Dots />}
@@ -178,7 +183,7 @@ export const AiHeroChat = () => {
                 )}
 
                 {phase >= CARD && (
-                    <div className="max-w-[460px] rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
+                    <div className="max-w-[460px] rounded-[18px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
                         <div className="flex items-center gap-2 text-[13px] text-[color:var(--np-ededed)]">
                             <Ico d={sc.card.icon} size={15} className="text-[color:var(--np-8a8a8a)]" />
                             {sc.card.title}
@@ -193,20 +198,20 @@ export const AiHeroChat = () => {
                         </div>
                         <div className="mt-4 flex items-center gap-2">
                             {phase >= DONE ? (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-3ecf72)]">
+                                <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-3ecf72)]">
                                     <Ico d={I.check} size={13} /> Approved
                                 </span>
                             ) : (
                                 <>
                                     <span
                                         className={clsx(
-                                            "rounded-full bg-[color:var(--np-ededed)] px-4 py-1.5 text-[12.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
+                                            "rounded-[8px] bg-[color:var(--np-ededed)] px-4 py-1.5 text-[12.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
                                             phase === PRESS && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0f0f0f)]",
                                         )}
                                     >
                                         Approve
                                     </span>
-                                    <span className="rounded-full bg-[color:var(--np-1c1c1c)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">Cancel</span>
+                                    <span className="rounded-[8px] bg-[color:var(--np-1c1c1c)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">Cancel</span>
                                 </>
                             )}
                         </div>
@@ -228,7 +233,7 @@ export const AiHeroChat = () => {
             </div>
 
             {/* composer */}
-            <div className="mt-5 flex items-center gap-3 rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-4 py-3">
+            <div className="mt-5 flex items-center gap-3 rounded-[18px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-4 py-3">
                 <span className={clsx("flex-1 min-w-0 truncate text-[13.5px]", composer ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-6b6b6b)]")}>
                     {composer || "Ask about your account..."}
                     {phase === TYPE && <span className="ml-px inline-block w-px h-[15px] align-[-2px] bg-[color:var(--np-ededed)] animate-pulse" />}

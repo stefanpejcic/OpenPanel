@@ -235,7 +235,7 @@ const fieldClass = clsx(
     "border border-solid",
     "bg-[color:var(--np-111)]",
     "text-[color:var(--np-ededed)]",
-    "placeholder:text-[color:var(--np-4a4a4a)]",
+    "placeholder:text-[color:var(--np-6b6b6b)]",
     "px-3 py-2.5",
     "text-[14px]",
     "outline-none focus:border-[color:var(--np-4a4a4a)]",
@@ -296,7 +296,6 @@ const Install: React.FC = () => {
                 crumb={{ label: "OpenPanel", to: "/", current: "Install command generator" }}
                 title="Install OpenPanel"
                 text="Connect to a fresh server as root over SSH and run the command below. The defaults work for most servers, change the options further down and the command updates as you go."
-                wide
             />
             <Container className="pb-28">
                 <div className="flex flex-col gap-4">
@@ -317,7 +316,7 @@ const Install: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => setValues({})}
-                                        className="cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] border border-solid border-[color:var(--np-2a2a2a)] bg-transparent text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
+                                        className="cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[12.5px] border border-solid border-[color:var(--np-2a2a2a)] bg-transparent text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
                                     >
                                         Reset
                                     </button>
@@ -325,7 +324,7 @@ const Install: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={copy}
-                                    className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]"
+                                    data-btn="primary" data-size="sm"
                                 >
                                     {copied ? "Copied" : "Copy"}
                                 </button>
@@ -420,12 +419,12 @@ const Install: React.FC = () => {
                                                     className={clsx(
                                                         fieldClass,
                                                         err
-                                                            ? "border-[#e5484d]"
+                                                            ? "border-[color:var(--op-red)]"
                                                             : "border-[color:var(--np-2a2a2a)]",
                                                     )}
                                                 />
                                                 {err ? (
-                                                    <span className="text-[12.5px] text-[#ff6369]">{err}</span>
+                                                    <span className="text-[12.5px] text-[color:var(--op-red)]">{err}</span>
                                                 ) : (
                                                     <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{o.description}</span>
                                                 )}

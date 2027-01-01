@@ -114,7 +114,7 @@ export const Shot = ({ item, icon, className }: { item: Item; icon: string; clas
     item.screenshot ? (
         <img src={item.screenshot} alt={`${item.name} screenshot`} loading="lazy" referrerPolicy="no-referrer" className={`block w-full object-cover object-left-top bg-[color:var(--np-111)] ${className ?? ""}`} />
     ) : (
-        <div className={`flex items-center justify-center bg-[color:var(--np-111)] text-[color:var(--np-4a4a4a)] ${className ?? ""}`}>
+        <div className={`flex items-center justify-center bg-[color:var(--np-111)] text-[color:var(--np-6b6b6b)] ${className ?? ""}`}>
             <Ico d={icon} size={44} />
         </div>
     );
@@ -189,7 +189,7 @@ const Grid = ({ items, query, icon, install, empty, base, built, stars }: { item
 };
 
 const Search = ({ value, onChange, count, noun }: { value: string; onChange: (v: string) => void; count: number; noun: string }) => (
-    <label className="flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-2 w-full landing-sm:w-[260px]">
+    <label className="op-search flex items-center gap-2 border border-solid border-[color:var(--np-262626)] px-3.5 py-2 w-full landing-sm:w-[260px]">
         <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[color:var(--np-6b6b6b)]" />
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={`Search ${count} ${noun}`} aria-label={`Search ${noun}`} className="w-full bg-transparent border-0 outline-none text-[13px] text-[color:var(--np-ededed)] placeholder:text-[color:var(--np-6b6b6b)]" />
     </label>
@@ -243,7 +243,6 @@ export function PluginsPage() {
                         <br className="hidden landing-md:block" /> Install any of them from OpenAdmin in one click.
                     </>
                 }
-                wide="full"
             >
                 <PrimaryBtn to={editUrl("plugins")} newTab event="marketplace_submit_plugin">
                     Submit a plugin
@@ -343,7 +342,6 @@ export function ThemesPage() {
                         <br className="hidden landing-md:block" /> Install any of them from OpenAdmin in one click.
                     </>
                 }
-                wide="full"
             >
                 <PrimaryBtn to={editUrl("userThemes")} newTab event="marketplace_submit_theme">
                     Submit a theme

@@ -22,7 +22,7 @@ const UptimeKuma = () => (
     <div className="p-4">
         <div className="flex items-center justify-between">
             <span className="text-[13px] text-[color:var(--np-ededed)]">Uptime Kuma</span>
-            <span className="rounded-full bg-[color-mix(in_srgb,var(--np-3ecf72)_15%,transparent)] px-2 py-0.5 text-[11px] text-[color:var(--np-3ecf72)]">3 up</span>
+            <span className="rounded-[5px] bg-[color-mix(in_srgb,var(--np-3ecf72)_15%,transparent)] px-2 py-0.5 text-[11px] text-[color:var(--np-3ecf72)]">3 up</span>
         </div>
         <div className="mt-3 flex flex-col gap-2.5">
             {["shop.com", "api.shop.com", "blog.shop.com"].map((m, i) => (
@@ -260,7 +260,7 @@ export const ContainerFlow = () => {
                 </div>
                 <span
                     className={clsx(
-                        "mt-5 self-start rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-all duration-150",
+                        "mt-5 self-start rounded-[8px] px-4 py-1.5 text-[12.5px] font-medium transition-all duration-150",
                         filled >= 3 ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-6b6b6b)]",
                         pressed && (hover === 0 || step < STEPS.length) && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0a0a0a)]",
                     )}
@@ -277,7 +277,7 @@ export const ContainerFlow = () => {
                         const running = step === i;
                         return (
                             <div key={label}>
-                                <div className={clsx("flex items-center gap-2.5 text-[13px] transition-colors", done ? "text-[color:var(--np-ededed)]" : running ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-4a4a4a)]")}>
+                                <div className={clsx("flex items-center gap-2.5 text-[13px] transition-colors", done ? "text-[color:var(--np-ededed)]" : running ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-6b6b6b)]")}>
                                     <span
                                         className={clsx(
                                             "w-5 h-5 shrink-0 rounded-full flex items-center justify-center border border-solid transition-colors",
@@ -326,7 +326,7 @@ export const ContainerFlow = () => {
                     {live ? (
                         <Live />
                     ) : (
-                        <div className="h-[170px] flex items-center justify-center text-[12px] text-[color:var(--np-4a4a4a)]">Waiting for the container…</div>
+                        <div className="h-[170px] flex items-center justify-center text-[12px] text-[color:var(--np-6b6b6b)]">Waiting for the container…</div>
                     )}
                 </div>
                 <div className={clsx("mt-3 flex items-center gap-2 text-[12px] transition-opacity duration-500", live ? "opacity-100 text-[color:var(--np-3ecf72)]" : "opacity-0")}>

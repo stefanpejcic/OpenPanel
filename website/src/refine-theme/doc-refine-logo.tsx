@@ -71,7 +71,7 @@ const VersionTag = () => {
             title={`OpenPanel ${label} changelog`}
             className={clsx(
                 "no-underline hover:no-underline",
-                "rounded-full border border-solid",
+                "rounded-[5px] border border-solid",
                 "border-gray-300 dark:border-gray-700",
                 "px-2 py-[1px] text-[11px] leading-[16px] font-medium",
                 "text-gray-500 dark:text-gray-400",

@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # User backups
 
-*OpenAdmin > Backups > Users* controls how hosting users' own account backups (websites, databases, etc., via each user's `docker-volume-backup` service) run. It's only available to Administrators and Users, not Resellers. It has three tabs: **Settings**, **Configuration**, and **Runs**.
+*OpenAdmin > Backups > Users* controls how hosting users' own account backups (websites, databases, etc., via each user's `docker-volume-backup` service) run. It's only available to Administrators and Users, not Resellers. It has three views, listed below **Users** in the menu: **Settings**, **Configuration**, and **Runs**.
 
 There are two mutually exclusive modes, controlled entirely by the schedule of the `opencli docker-backup` [System Cron Job](/docs/admin/advanced/crons/):
 
@@ -69,7 +69,7 @@ Fatal error running command: main.(*Config).resolve: SSH hostname given without 
 
 The image tag `offen/docker-volume-backup:v2` follows new releases, so a server that worked before can start failing right after an OpenPanel update pulls the newer image, with no change to the configuration.
 
-OpenAdmin (**Configuration** tab) and the panel (**Backups > Destination**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
+OpenAdmin (**Configuration**) and the panel (**Backups > Destination**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
 
 1. Read the key the destination presents. Before 2.0.33 pick the ECDSA key if the server has one, otherwise RSA, and ed25519 only when it has neither (see the warning below):
 
@@ -116,7 +116,7 @@ A **Restore default** button fetches OpenPanel's shipped default `backup.env` fr
 
 ### Runs
 
-Raw log of every `opencli docker-backup` run (`/var/log/openpanel/admin/docker-backup.log`).
+Log of every `opencli docker-backup` run (`/var/log/openpanel/admin/docker-backup.log`), with the result of each account. **Only failed** hides the accounts that went well, and **Raw** shows the log file as it is.
 
 ![User Backups Runs tab with the log of past backup runs](/img/openadmin-screenshots/backups/user-runs.png#gh-light-mode-only)
 ![User Backups Runs tab with the log of past backup runs](/img/openadmin-screenshots/backups/user-runs_dark.png#gh-dark-mode-only)

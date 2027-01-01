@@ -5,7 +5,7 @@ export const STATE_PATH = process.env.PANEL_URL ? `.auth/state_${new URL(process
 export const OUT_DIR = process.env.OUT_DIR || '../../static/img/openpanel-screenshots';
 export const VIEWPORT_WIDTH = 1100;
 
-import { rename, all, click, fill, fillVisible, selectFirst, maskIPs, hideNotices, hideOnboarding, hideText, markCard, tab, markSection, bulkSelect, onlyRows, fitBulkBar, firstRows } from './helpers.mjs';
+import { rename, maskAttrs, trimDomains, all, click, fill, fillVisible, selectFirst, maskIPs, hideNotices, hideOnboarding, hideText, markCard, tab, markSection, bulkSelect, onlyRows, fitBulkBar, firstRows } from './helpers.mjs';
 
 // the rule exceptions section is collapsed until a domain has some
 const wafExceptions = values => async page => {
@@ -17,8 +17,8 @@ const wafExceptions = values => async page => {
 };
 
 // readable names for the demo's random mysql users and databases
-const MYSQL_USERS = { u1pd6u5s: 'wp_blog_user', stefan: 'shop_admin' };
-const MYSQL_DBS = { bd37zzjy: 'wp_blog', stefan: 'shop_db' };
+const MYSQL_USERS = { u1pd6u5s: 'wp_blog_user', stefan: 'shop_admin', mmt3mvdd: 'wp_blog_user', '1vvglwuuz7': 'shop_admin', novi_user: 'app_user' };
+const MYSQL_DBS = { bd37zzjy: 'wp_blog', stefan: 'shop_db', mzmmilph: 'wp_blog', matomo_a4tri8: 'shop_db', proba: 'app_db' };
 const MONGO_NAMES = { claudetestuser: 'shop_admin', claudetest: 'shop_db' };
 const PG_NAMES = { postgredb: 'shop_db', postgreuser: 'shop_admin' };
 const PASSWORD = 'hT9#vQ2m!Lx7pR4z';
@@ -60,6 +60,38 @@ const DOMAINS = {
   'testing@': 'designer@',
   '28cp-memekid3-superJumbo.jpg': 'team-photo.jpg',
   nodeaplikacija: 'nodeapp',
+  javaaplikacija: 'javaapp',
+  rubyaplikacija: 'rubyapp',
+  // the e2e server: account, databases and its own host names
+  mzmmilph: 'wp_blog',
+  mmt3mvdd: 'wp_blog_user',
+  matomo_a4tri8: 'shop_db',
+  '1vvglwuuz7': 'shop_admin',
+  'pw-test-alias@': 'office@',
+  'target@external-test.example.com': 'team@example.org',
+  radofol_1e7tmr: 'drafts',
+  radofol_qsh178: 'drafts-2025',
+  radozip_1e7tmr: 'notes',
+  radozip_qsh178: 'notes-2025',
+  'reload-fast-1e7tmr': 'todo',
+  'reload-slow-1e7tmr': 'contact-old',
+  'pw-eicar-1e7tmr': 'old-site',
+  'pw-eicar': 'old-site',
+  'pw-scan': 'uploads',
+  'job-1e7tmr': 'backup.sh',
+  '1e7tmr': 'backup',
+  novi_user: 'app_user',
+  mongo_proba: 'shop_db',
+  'stefan.openpanel.org': 'panel.example.com',
+  'ns1.openpanel.org': 'ns1.example.net',
+  'ns2.openpanel.org': 'ns2.example.net',
+  testinguser2: 'maria',
+  testinguser: 'john',
+  'quota-test@shared.tests.openpanel.org': 'sales@example.com',
+  'mail.shared.tests.openpanel.org': 'mail.example.com',
+  'quota-test@': 'sales@',
+  'src-test@': 'info@',
+  'dst-test@': 'support@',
   pythonaplikacija: 'pythonapp',
   bd37zzjy: 'wp_blog',
   u1pd6u5s: 'wp_blog_user',
@@ -143,6 +175,8 @@ const bkPicker = async page => {
   await page.waitForTimeout(400);
 };
 
+// a mailbox that exists on the server
+const MAILBOX = process.env.MAILBOX || 'info@wp.tests.openpanel.org';
 const MAIL_HOST = { 'demo.openpanel.com': 'mail.example.com' };
 // test server mailboxes for the migrate page, also with the non-breaking hyphens the table shows
 const MIGRATE_NAMES = {
@@ -180,10 +214,24 @@ const MIGRATE_LOG = [
 ].join('\n');
 
 
+// custom dashboard sections and passkeys left by the e2e tests
+const hideTestSections = async page => {
+  await page.evaluate(() => {
+    for (const h of document.querySelectorAll('#dash-tools h2, #dash-tools h3')) if (/^PW Section/.test(h.textContent.trim())) (h.closest('section, [data-section], .tools-section') || h.parentElement).remove();
+    // folders in the folder picker
+    for (const li of document.querySelectorAll('main :is(li, label, tr, [role=option], button, div)')) if (!li.querySelector('li, label, tr, input[type=text]') && /^(blog\.)?((mail|shop)\.)?(bulk-[\w.-]+|dns-parent-test\.com|_backups|pw-[\w.-]+|radofol\w*|radovanfolder\w*|folder_\w+|test_subdir\w*)$/.test(li.innerText?.trim())) { const row = li.closest('li, tr, label') || li; row.style.display = 'none'; }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode()); ) if (/Test Passkey \d+/.test(n.textContent)) n.textContent = n.textContent.replace(/Test Passkey \d+/, 'Work laptop');
+  });
+};
+
 // runs on every shot after its own prepare(), so selectors there can still use the real names
-export const globalPrepare = all(rename(DOMAINS, 'body'), maskIPs('main'), hideNotices);
+export const globalPrepare = all(trimDomains(8), rename(DOMAINS, 'body'), maskIPs('body'), maskAttrs(DOMAINS), hideNotices, hideTestSections);
 
 const DEMO_HOST = { 'demo.openpanel.com': 'panel.example.com', 'test@test.com': 'john@example.com' };
+
+// a database with tables
+const GAVRAN_DB = process.env.GAVRAN_DB || 'mzmmilph';
 
 // Gavran shows the test server's random database names and the account in its header
 const gavranNames = async page => {
@@ -208,6 +256,15 @@ const mysqlFixtures = async page => {
       if (sizeCell && sizeCell.style.display !== 'none') sizeCell.textContent = size;
     });
   });
+};
+
+// the dashboard's Tools view, look is details or columns
+const toolsView = look => async page => {
+  await hideOnboarding(page);
+  await page.locator('#tour-dashboard-view button').last().click();
+  await page.locator(`#tools-look button[data-look=${look}]`).click();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.waitForTimeout(600);
 };
 
 // menu style comes from the menu_style cookie, which the server reads, so set it and reload; cleared again so later shots get the default
@@ -265,8 +322,8 @@ const maskTokens = async page => {
 };
 
 // file manager fixtures: keep a few tidy rows and give the odd test files readable names
-const FM_KEEP = ['wp.tests.openpanel.org', 'php.tests.openpanel.org', 'files.tests.openpanel.org', 'backups', 'index.php', 'index.html', '20MB.zip', 'mtr_output.txt', 'notes.txt', 'site-backup.zip'];
-const FM_NAMES = { '20MB.zip': 'site-backup.zip', 'mtr_output.txt': 'notes.txt' };
+const FM_KEEP = ['wp.tests.openpanel.org', 'php.tests.openpanel.org', 'files.tests.openpanel.org', 'backups', 'index.php', 'index.html', '20MB.zip', 'mtr_output.txt', 'notes.txt', 'site-backup.zip', 'petarfajl_1e7tmr.txt_bak', 'radovanfajl_qsh178.txt'];
+const FM_NAMES = { 'petarfajl_1e7tmr.txt_bak': 'index.php', 'radovanfajl_qsh178.txt': 'notes.txt', '20MB.zip': 'site-backup.zip', 'mtr_output.txt': 'notes.txt' };
 const fmFixture = async page => {
   await page.evaluate(([keep, names]) => {
     document.querySelectorAll('#filemanager_table tbody tr.clickable-row').forEach(tr => {
@@ -375,7 +432,7 @@ export const pages = {
           await page.waitForTimeout(400);
           await page.mouse.move(0, 0);
         },
-        crop: { from: '#databases-table thead', to: '.export-section >> visible=true', pad: 16 },
+        crop: { from: '#databases-table .export-section [role=dialog] >> visible=true', clamp: false, pad: 12 },
       },
       {
         name: 'delete',
@@ -405,7 +462,8 @@ export const pages = {
   'mysql/users': {
     url: '/mysql/users',
     before: onlyRows('#users-table', ['wp_blog_user', 'shop_admin']),
-    prepare: rename(MYSQL_USERS, '#users-table'),
+    // onlyRows() names the first two users, so their databases get the matching names
+    prepare: rename({ ...MYSQL_USERS, matomo_a4tri8: 'wp_blog', mzmmilph: 'shop_db' }, '#users-table'),
     shots: [
       {
         name: 'list',
@@ -437,16 +495,17 @@ export const pages = {
     shots: [
       {
         name: 'form',
+        // the privileges overlap on a narrower page
+        viewportWidth: 1440,
         alt: 'Assign User to Database form with user and database dropdowns and a grid of privilege checkboxes',
         prepare: all(
           async page => {
             await page.waitForFunction(() => document.querySelectorAll("select[name='db_user'] option").length > 1);
-            await page.selectOption("select[name='db_user']", 'wp_blog_user');
-            await page.selectOption("select[name='database_name']", 'wp_blog');
+            for (const sel of ['db_user', 'database_name']) await page.locator(`select[name='${sel}']`).evaluate(e => { e.value = [...e.options].map(o => o.value).filter(Boolean)[0]; e.dispatchEvent(new Event('change', { bubbles: true })); });
             await page.waitForTimeout(1200);
           },
           rename(MYSQL_USERS, "select[name='db_user']"),
-          rename(MYSQL_DBS, "select[name='database_name']"),
+          rename(MYSQL_DBS, 'main'),
         ),
         crop: 'content',
       },
@@ -507,27 +566,27 @@ export const pages = {
     shots: [
       {
         name: 'tab',
-        alt: 'Gavran link in the MySQL page tabs, next to phpMyAdmin',
-        crop: { from: '#page-tabs a', to: '#page-tabs a[href="/mysql/gavran"]', pad: 8 },
+        alt: 'Gavran link in the list of MySQL pages, next to phpMyAdmin',
+        crop: { from: '#page-tabs a', to: '#page-tabs a[href="/mysql/gavran"]', pad: 8, clamp: false },
       },
       {
         name: 'window',
         alt: 'Gavran open on a database with its tables, and the Back to the control panel button at the top right',
-        url: '/gavran/mysql/db/lsuyammv',
+        url: `/gavran/mysql/db/${GAVRAN_DB}`,
         viewportHeight: 620,
         prepare: gavranNames,
       },
       {
         name: 'import',
         alt: 'Gavran import dialog for a database with the file picker',
-        url: '/gavran/mysql/db/lsuyammv/import',
+        url: `/gavran/mysql/db/${GAVRAN_DB}/import`,
         prepare: gavranNames,
         crop: { from: '[data-testid=import-form]', pad: 0, clamp: false },
       },
       {
         name: 'export',
         alt: 'Gavran export dialog with the tables, the format (SQL, CSV, JSON, Markdown, Excel) and options',
-        url: '/gavran/mysql/db/lsuyammv/export',
+        url: `/gavran/mysql/db/${GAVRAN_DB}/export`,
         prepare: gavranNames,
         crop: { from: '[data-testid=export-form]', pad: 0, clamp: false },
       },
@@ -607,7 +666,7 @@ export const pages = {
         name: 'form',
         alt: 'Change MySQL root password form with a new password field and a password strength bar',
         prepare: async page => {
-          await page.locator('main input:not([type=hidden])').first().fill('hT9#vQ2m!Lx7pR4z');
+          await page.locator('main input:not([type=hidden])').first().fill('hT9vQ2mLx7pR4z');
           await page.waitForTimeout(300);
         },
         crop: 'content',
@@ -637,7 +696,7 @@ export const pages = {
         prepare: click('#databases-table tbody tr:first-of-type button.btn-danger', 300),
         crop: { from: '#databases-table thead', to: '#databases-table tbody tr:first-of-type' },
       },
-      bulkShot('#databases-table', ['wp_blog', 'shop_db'], 'Two PostgreSQL databases selected with the bulk actions bar offering Export, Assign user, Remove user and Delete', { keep: ['wp_blog', 'shop_db'] }),
+      bulkShot('#databases-table', ['wp_blog', 'shop_db'], 'A PostgreSQL database selected with the bulk actions bar offering Export, Assign user, Remove user and Delete', { keep: ['wp_blog', 'shop_db'] }),
     ],
   },
   'postgresql/new_db': {
@@ -656,7 +715,7 @@ export const pages = {
         prepare: click('#users-table tbody tr:first-of-type button.btn-danger', 300),
         crop: { from: '#users-table thead', to: '#users-table tbody tr:first-of-type' },
       },
-      bulkShot('#users-table', ['wp_blog_user', 'shop_admin'], 'Two PostgreSQL users selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete'),
+      bulkShot('#users-table', ['wp_blog_user', 'shop_admin'], 'A PostgreSQL user selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete'),
     ],
   },
   'postgresql/new_user': {
@@ -749,7 +808,7 @@ export const pages = {
     url: '/account/sessions',
     prepare: maskIPs(),
     shots: [
-      { name: 'list', alt: 'Active Sessions table with the IP address, creation time, online status and a Terminate action for each session', crop: 'content' },
+      { name: 'list', alt: 'Active Sessions table with the IP address, creation time, online status and a Terminate action for each session', before: firstRows('#sessions-table', 6), crop: 'content' },
       { ...bulkShot('#sessions-table', 2, 'Two sessions selected with the bulk actions bar offering Terminate'), before: firstRows('#sessions-table', 4) },
     ],
   },
@@ -759,8 +818,8 @@ export const pages = {
     shots: [
       {
         name: 'list',
-        alt: 'Login History table with the country flag, IP address and login time of each successful login',
-        crop: { from: 'main section > div:first-child', to: 'main table tbody tr:nth-of-type(6)' },
+        alt: 'Login history page with the number of logins, IP addresses and countries, and the logins listed by IP address',
+        crop: 'content',
       },
     ],
   },
@@ -788,12 +847,13 @@ export const pages = {
           await page.locator('.dr-pop').waitFor();
           await page.waitForTimeout(250);
         },
-        crop: { from: '.activity-toolbar', to: '.dr-pop', pad: 12 },
+        crop: { from: '.dr-pop', clamp: false, pad: 0 },
       },
     ],
   },
   'account/notifications': {
     url: '/account/notifications',
+    before: page => page.evaluate(() => document.querySelectorAll('main input[type=checkbox][name*=login]').forEach(c => { if (!c.checked && !/known|every/.test(c.name)) c.click(); })),
     prepare: rename({ 'stefan@test.rs': 'john@example.com' }, 'body'),
     shots: [
       { name: 'form', alt: 'Email Notifications page with a card and switch for each event, a Learn more link on each card and the Save Preferences button', crop: 'content' },
@@ -818,7 +878,7 @@ export const pages = {
   },
   // Error Logs and Daily Summary are new in 2.0.16, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs statistics/error_logs statistics/daily_summary statistics/daily_summary-toast applications/wordpress-errors
   'statistics/error_logs': {
-    url: '/error-logs?from=2026-11-10&to=2026-11-10&tz=0',
+    url: '/error-logs',
     // one row per service and severity reads better than 98 rows of the same 502
     before: async page => {
       await page.evaluate(() => {
@@ -894,7 +954,7 @@ export const pages = {
     prepare: async page => {
       await page.locator('.swagger-ui .opblock').first().waitFor({ timeout: 15000 }).catch(() => {});
     },
-    shots: [{ name: 'page', alt: 'API Reference page with the interactive OpenPanel API documentation and the Download spec button', crop: { content: 'main', maxHeight: 900 } }],
+    shots: [{ name: 'page', alt: 'API Reference page with the interactive OpenPanel API documentation and the Download spec button', viewportHeight: 1000, crop: { content: 'main', maxHeight: 900 } }],
   },
   // bulk actions are new in 2.0.12, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs account/mcp
   'account/mcp': {
@@ -909,7 +969,7 @@ export const pages = {
   'domains/domains': {
     url: '/domains',
     shots: [
-      { name: 'list', alt: 'Domains page listing domains with their status, PHP version, SSL certificate and WAF toggle', prepare: hideColumns(['docroot']), crop: 'content' },
+      { name: 'list', alt: 'Domains page listing domains with their status, PHP version, SSL certificate and WAF toggle', before: onlyRows('#domains-table', ['wp.tests.openpanel.org', 'php.tests.openpanel.org', 'nodejs.tests.openpanel.org', 'files.tests.openpanel.org', 'python.tests.openpanel.org', 'website-builder.tests.openpanel.org', 'redirect.tests.openpanel.org']), prepare: hideColumns(['docroot']), crop: 'content' },
       {
         name: 'filters',
         alt: 'Status filter open next to Show Columns, with the PHP Version, SSL, Type and Redirect filters beside it',
@@ -953,7 +1013,7 @@ export const pages = {
   },
   // bulk actions are new in 2.0.12, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs domains/dns
   'domains/dns': {
-    url: '/domains/edit-dns-zone/example.test.rs',
+    url: '/domains/edit-dns-zone/wp.tests.openpanel.org',
     shots: [
       {
         name: 'list',
@@ -984,11 +1044,13 @@ export const pages = {
     shots: [{ name: 'editor', alt: 'VirtualHosts file editor showing the domain configuration with the Save Changes button', crop: { content: 'main', maxHeight: 760 } }],
   },
   'domains/logs': {
-    url: '/domains/log/wp.tests.openpanel.org',
+    url: '/domains/log/wordpress.tests.openpanel.org',
     shots: [
       {
         name: 'list',
         alt: 'Domain Logs table with the timestamp, client IP, method and requested URI of each request',
+        // a taller page doesn't paint completely
+        viewportHeight: 1100,
         crop: { from: 'main section > div:first-child', to: 'main table tbody tr:nth-of-type(10)' },
       },
     ],
@@ -1004,7 +1066,7 @@ export const pages = {
     shots: [{ name: 'list', alt: 'Dynamic DNS page listing entries with their subdomain, record type, IP, TTL and update URL', crop: 'content' }],
   },
   'domains/capitalize': {
-    url: '/domains/capitalize/example.test.rs',
+    url: '/domains/capitalize/wp.tests.openpanel.org',
     prepare: async page => {
       await page.evaluate(() => {
         const box = document.getElementById('letters-container');
@@ -1040,13 +1102,13 @@ export const pages = {
     shots: [{ name: 'report', alt: 'GoAccess report for a domain with request totals, unique visitors and a chart of daily visitors', crop: { from: '#overall', pad: 16, clamp: false, height: 760 } }],
   },
   'domains/delete': {
-    url: '/domains/delete?domain=example.test.rs',
+    url: '/domains/delete?domain=wp.tests.openpanel.org',
     shots: [{ name: 'form', alt: 'Delete domain confirmation page with the Delete Domain button', crop: 'content' }],
   },
   // bulk actions are new in 2.0.12, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs emails/emails
   'emails/emails': {
     url: '/emails',
-    before: onlyRows('#email-accounts', ['info@', 'sales@', 'john@']),
+    before: onlyRows('#email-accounts', ['info@', 'john@']),
     shots: [
       { name: 'list', alt: 'Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons', crop: 'content' },
       {
@@ -1054,7 +1116,7 @@ export const pages = {
         alt: 'Webmail, Manage and Connect Devices buttons in the row of an email account',
         crop: { from: 'main table thead', to: 'main table tbody tr:first-of-type' },
       },
-      bulkShot('#email-accounts', ['info@example.test.rs', 'sales@example.test.rs'], 'Two email accounts selected with the bulk actions bar offering suspend and unsuspend of incoming and outgoing email, Change quota, Change password and Delete', { keep: ['info@', 'sales@', 'john@'] }),
+      bulkShot('#email-accounts', 2, 'Two email accounts selected with the bulk actions bar offering suspend and unsuspend of incoming and outgoing email, Change quota, Change password and Delete', { keep: ['info@', 'john@'] }),
     ],
   },
   'emails/new': {
@@ -1072,11 +1134,11 @@ export const pages = {
     ],
   },
   'emails/edit': {
-    url: '/emails/edit/info@wp.tests.openpanel.org',
+    url: `/emails/edit/${MAILBOX}`,
     shots: [{ name: 'form', alt: 'Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field', crop: 'content' }],
   },
   'emails/connect': {
-    url: '/emails/info/info@wp.tests.openpanel.org',
+    url: `/emails/info/${MAILBOX}`,
     prepare: rename(MAIL_HOST),
     shots: [{ name: 'page', alt: 'Connect Devices page with the username, incoming and outgoing servers and the IMAP and SMTP ports', crop: 'content' }],
   },
@@ -1134,6 +1196,7 @@ export const pages = {
     url: '/emails/deliverability',
     prepare: async page => {
       await page.waitForFunction(() => !document.querySelector('main').innerText.includes('Checking'), null, { timeout: 30000 }).catch(() => {});
+      await firstRows('main table', 8)(page);
       await page.waitForTimeout(500);
     },
     shots: [{ name: 'list', alt: 'Email Deliverability overview listing domains with the status of their email DNS records', crop: 'content' }],
@@ -1196,11 +1259,11 @@ export const pages = {
     ],
   },
   'emails/delete': {
-    url: '/emails/delete/info@example.test.rs',
+    url: '/emails/delete/info@wp.tests.openpanel.org',
     shots: [{ name: 'form', alt: 'Delete email account confirmation for the selected address', crop: 'content' }],
   },
   'emails/aliases_manage': {
-    url: '/emails/aliases/support@example.test.rs',
+    url: '/emails/aliases/support@wp.tests.openpanel.org',
     shots: [{ name: 'page', alt: 'Manage alias page listing its destination addresses with Remove buttons and a field to add a destination', crop: 'content' }],
   },
   'files/files': {
@@ -1292,7 +1355,7 @@ export const pages = {
     ],
   },
   'files/edit': {
-    url: '/file-manager/edit-file/index.php',
+    url: '/file-manager/edit-file/wp.tests.openpanel.org/index.php',
     shots: [{ name: 'editor', alt: 'File editor with syntax highlighting and the Save button', viewportHeight: 420 }],
   },
   'files/upload': {
@@ -1307,7 +1370,7 @@ export const pages = {
     url: '/files.trash',
     // inline restore/delete are new in 2.0.14, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs files/trash
     // readable names for the test server's leftover trash items
-    prepare: rename({ radofol_11u8yy: 'old-theme', radozip_11u8yy: 'backup-2025.zip', 'smoke2.txt': 'notes.txt', claude_smoke_dir: 'docs' }, 'main'),
+    prepare: rename({ radofol_11u8yy: 'old-theme', radozip_11u8yy: 'backup-2025.zip', 'smoke2.txt': 'notes.txt', claude_smoke_dir: 'docs', 'pw-git-rollback': 'old-theme', radofol_backup: 'drafts', radozip_backup: 'notes', 'reload-fast-backup': 'todo', 'reload-slow-backup': 'contact-old', 'extras.tests.openpanel.org': 'example.com', '/_data/': '/' }, 'main'),
     shots: [
       { name: 'list', alt: 'Trash page listing deleted files with their deletion date and original path, and the Restore All, Restore, Delete All and Delete buttons', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true, pad: 24 } },
       {
@@ -1359,7 +1422,7 @@ export const pages = {
   },
   // FTP_QUOTA_USER picks an account on the server the page is shot from
   'files/ftp_quota': {
-    url: `/ftp/quota/${process.env.FTP_QUOTA_USER || 'stefan@wp.tests.openpanel.org'}`,
+    url: `/ftp/quota/${process.env.FTP_QUOTA_USER || 'deploy@wp.tests.openpanel.org'}`,
     shots: [{ name: 'form', alt: 'Change FTP quota form with the current quota and usage, and the quota field with a MB/GB unit', crop: 'content' }],
   },
   'files/ftp_connections': {
@@ -1367,11 +1430,11 @@ export const pages = {
     shots: [{ name: 'list', alt: 'FTP Connections page listing current FTP sessions', crop: 'content' }],
   },
   'files/ftp_password': {
-    url: '/ftp/password/stefan@wp.tests.openpanel.org',
+    url: '/ftp/password/deploy@wp.tests.openpanel.org',
     shots: [{ name: 'form', alt: 'Change FTP password form with a new password field', crop: 'content' }],
   },
   'files/ftp_path': {
-    url: '/ftp/path/stefan@wp.tests.openpanel.org',
+    url: '/ftp/path/deploy@wp.tests.openpanel.org',
     shots: [{ name: 'form', alt: 'Change FTP path form with the folder field', crop: 'content' }],
   },
   'files/backups': {
@@ -1824,7 +1887,7 @@ export const pages = {
   'advanced/resource_history': {
     url: '/server/usage/history',
     prepare: async page => { await page.waitForTimeout(1500); },
-    shots: [{ name: 'page', alt: 'Historical CPU and Memory Usage charts and a table of past usage', crop: { from: 'main', to: 'main table tbody tr:nth-of-type(6)', fromTop: true } }],
+    shots: [{ name: 'page', alt: 'Historical CPU and Memory Usage charts and a table of past usage', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true } }],
   },
   'advanced/server_info': {
     url: '/server/info',
@@ -1840,22 +1903,19 @@ export const pages = {
     prepare: hideOnboarding,
     shots: [
       // wide enough for the modern dashboard's two section columns
-      { name: 'window', alt: 'OpenPanel dashboard with the sidebar, feature shortcuts in two columns of sections, and the 2FA, Information and Usage widgets', viewportWidth: 1440, viewportHeight: 820 },
+      { name: 'window', alt: 'OpenPanel dashboard with the sidebar, feature shortcuts in two columns of sections, and the 2FA, Information and Usage widgets', viewportWidth: 1440, viewportHeight: 1000 },
       { name: 'twofa', alt: 'Two-Factor Authentication widget showing 2FA as disabled with the Click to Enable button', prepare: all(hideOnboarding, markCard('Two-Factor Authentication')), crop: { from: '[data-shot=card]', pad: 12 } },
       { name: 'information', alt: 'Information widget with the username, plan, IP address and last login IP address', prepare: hideOnboarding, crop: { from: '#dashboard_info', pad: 12 } },
       { name: 'usage', alt: 'Usage section of the dashboard Overview with storage, inodes, CPU and memory against the plan limits', prepare: hideOnboarding, crop: { from: '#dashboard_usage', pad: 12 } },
       { name: 'howto', alt: 'General How-to widget with links to knowledge base articles', prepare: all(hideOnboarding, markCard('General How-to')), crop: { from: '[data-shot=card]', pad: 12 } },
-      {
-        name: 'layout',
-        alt: 'User menu with the Layout row, showing the lock and reset buttons',
-        prepare: async page => {
-          await hideOnboarding(page);
-          await page.locator('button[aria-label="User settings"]').click();
-          await page.waitForTimeout(400);
+      // the Tools view comes from the dashboard's own tabs, nothing is saved because only GET requests go through
+      { name: 'tools', alt: 'OpenPanel dashboard on the Tools view with the search box and the features grouped in sections, each with its description', prepare: toolsView('details'), viewportWidth: 1440, viewportHeight: 1000 },
+      { name: 'tools-columns', alt: 'Tools view switched to Columns, with the features in columns of names and without descriptions', prepare: toolsView('columns'), viewportWidth: 1440, viewportHeight: 1000 },
+      { name: 'layout', alt: 'End of the Tools view with the Layout lock and reset buttons below the last section', prepare: async page => {
+          await toolsView('details')(page);
+          await page.setViewportSize({ width: VIEWPORT_WIDTH, height: await page.evaluate(() => document.documentElement.scrollHeight) });
         },
-        viewportHeight: 820,
-        crop: { from: '#popup-menu > div', clamp: false, pad: 8 },
-      },
+        crop: { from: '#tour-dashboard-layout', clamp: false, pad: 16 } },
       {
         name: 'favorites',
         alt: 'Star icon in the top-right corner of the page header, used to add the current page to favorites',
@@ -1884,7 +1944,7 @@ export const pages = {
       },
       {
         name: 'search',
-        alt: 'Search box opened from the magnifying glass icon in the header, with results for mysql',
+        alt: 'Search opened from the top bar, with results for mysql',
         prepare: async page => {
           await hideOnboarding(page);
           await page.locator('#openSearchBtn').click();
@@ -1892,7 +1952,9 @@ export const pages = {
           await page.waitForTimeout(2000);
         },
         viewportHeight: 820,
-        crop: { from: '#searchGroup', to: '#filteredDropdown', clamp: false, pad: 8 },
+        // under 1300px the sidebar covers the left edge of the search
+        viewportWidth: 1440,
+        crop: { from: '.op-pal-box', clamp: false, pad: 0 },
       },
     ],
   },
@@ -2010,7 +2072,7 @@ export const pages = {
         name: 'bulk',
         alt: 'Site Manager with one site selected and the bulk action bar with Update, Backup, Detach and Delete buttons',
         prepare: async page => {
-          await page.locator('main .site-select-box').nth(1).check();
+          await page.locator('main .site-select-box:visible').last().check();
           await page.waitForTimeout(600);
         },
         viewportHeight: 900,
@@ -2465,7 +2527,7 @@ export const pages = {
     ],
   },
   'files/files_empty': {
-    url: '/files/test',
+    url: '/files/wordpress.tests.openpanel.org',
     shots: [{ name: 'empty', alt: 'File Manager showing an empty folder with the No items found message', crop: 'content' }],
   },
   'files/files_modern': {

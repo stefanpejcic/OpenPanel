@@ -64,14 +64,14 @@ type Result = {
 };
 
 const SEV: Record<Severity, { label: string; color: string; bg: string }> = {
-    critical: { label: "Critical", color: "#e5484d", bg: "#e5484d1f" },
-    warning: { label: "Warning", color: "#f5a524", bg: "var(--np-2a1a08)" },
+    critical: { label: "Critical", color: "var(--op-red)", bg: "#e5484d1f" },
+    warning: { label: "Warning", color: "var(--op-amber)", bg: "var(--np-2a1a08)" },
     info: { label: "Info", color: "var(--np-a1a1a1)", bg: "var(--np-111)" },
     good: { label: "Passed", color: "var(--np-3ecf72)", bg: "var(--np-0d2416)" },
 };
 
 // PageSpeed bands: 90-100 good, 50-89 needs work, 0-49 poor
-const scoreColor = (n: number) => (n >= 90 ? "var(--np-3ecf72)" : n >= 50 ? "#f5a524" : "#e5484d");
+const scoreColor = (n: number) => (n >= 90 ? "var(--np-3ecf72)" : n >= 50 ? "var(--op-amber)" : "var(--op-red)");
 const scoreWord = (n: number) => (n >= 90 ? "Good" : n >= 50 ? "Needs work" : "Poor");
 
 const STEPS = [
@@ -201,14 +201,14 @@ const HintLinks = ({ docs, links }: { docs?: string; links?: { label: string; to
 
 const SevPill = ({ sev }: { sev: Severity }) => (
     <span
-        className="inline-flex items-center justify-center rounded-full px-2.5 py-[3px] text-[11.5px] leading-[15px] font-medium whitespace-nowrap min-w-[64px]"
+        className="inline-flex items-center justify-center rounded-[5px] px-2.5 py-[3px] text-[11.5px] leading-[15px] font-medium whitespace-nowrap min-w-[64px]"
         style={{ color: SEV[sev].color, background: SEV[sev].bg }}
     >
         {SEV[sev].label}
     </span>
 );
 
-const cvssColor = (n: number) => (n >= 7 ? "#e5484d" : n >= 4 ? "#f5a524" : "var(--np-a1a1a1)");
+const cvssColor = (n: number) => (n >= 7 ? "var(--op-red)" : n >= 4 ? "var(--op-amber)" : "var(--np-a1a1a1)");
 
 // vulnerability database logos (same ones as the WP Manager in OpenPanel), on a light chip so they read in both themes
 const SOURCE_LOGOS: Record<string, { src: string; h: number }> = {
@@ -259,7 +259,7 @@ const VulnList = ({ vulns }: { vulns: Vuln[] }) => (
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12.5px]">
                         {v.unfixed ? (
-                            <span className="mr-1" style={{ color: "#e5484d" }}>No fix released yet</span>
+                            <span className="mr-1" style={{ color: "var(--op-red)" }}>No fix released yet</span>
                         ) : (
                             v.fixed_in && <span className="mr-1 text-[color:var(--np-8a8a8a)]">Fixed in {v.fixed_in}</span>
                         )}
@@ -364,7 +364,7 @@ const FindingRow = ({ f }: { f: Finding }) => {
                 <span className="flex-1 text-[15px] leading-[22px]">
                     {f.title}
                     {f.openpanel && f.severity !== "good" && (
-                        <span className="ml-2 inline-flex rounded-full px-2 py-[1px] text-[11px] align-middle" style={{ color: "var(--np-3ecf72)", background: "var(--np-0d2416)" }}>
+                        <span className="ml-2 inline-flex rounded-[5px] px-2 py-[1px] text-[11px] align-middle" style={{ color: "var(--np-3ecf72)", background: "var(--np-0d2416)" }}>
                             {runsOP ? "Fixable in OpenPanel" : "Solved by OpenPanel"}
                         </span>
                     )}
@@ -492,7 +492,7 @@ const SummaryLine = ({ line }: { line: SummaryLineT }) => (
             {line.label && <span className="text-[color:var(--np-6b6b6b)]">{line.label}: </span>}
             {line.findings.map((f, i) => (
                 <React.Fragment key={i}>
-                    {i > 0 && <span className="text-[color:var(--np-4a4a4a)]"> · </span>}
+                    {i > 0 && <span className="text-[color:var(--np-6b6b6b)]"> · </span>}
                     <button type="button" onClick={() => jump(`f-${f.id}`)} className={linkBtn}>
                         {line.short ? line.short(f.title) : f.title}
                     </button>
@@ -530,8 +530,8 @@ const Report = ({ r }: { r: Result }) => {
                     </div>
                     <div className="mt-1 text-[13px] text-[color:var(--np-6b6b6b)]">Security score</div>
                     <div className="mt-4 flex justify-center gap-3 text-[12px] text-[color:var(--np-6b6b6b)]">
-                        <span><span style={{ color: "#e5484d" }}>▲</span> 0–49</span>
-                        <span><span style={{ color: "#f5a524" }}>■</span> 50–89</span>
+                        <span><span style={{ color: "var(--op-red)" }}>▲</span> 0–49</span>
+                        <span><span style={{ color: "var(--op-amber)" }}>■</span> 50–89</span>
                         <span><span style={{ color: "var(--np-3ecf72)" }}>●</span> 90–100</span>
                     </div>
                 </Card>
@@ -544,7 +544,7 @@ const Report = ({ r }: { r: Result }) => {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {(["critical", "warning", "info", "good"] as Severity[]).map((k) => (
-                            <span key={k} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px]" style={{ color: SEV[k].color, background: SEV[k].bg }}>
+                            <span key={k} className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1 text-[13px]" style={{ color: SEV[k].color, background: SEV[k].bg }}>
                                 <span className="font-mono">{r.summary[k]}</span> {SEV[k].label}
                             </span>
                         ))}
@@ -752,7 +752,7 @@ const ScanProgress = ({ host }: { host: string }) => {
                 {STEPS.map((label, i) => {
                     const state = i < current ? "done" : i === current ? "active" : "todo";
                     return (
-                        <li key={label} className={clsx("flex items-center gap-2.5 text-[14px] transition-colors", state === "todo" ? "text-[color:var(--np-4a4a4a)]" : "text-[color:var(--np-a1a1a1)]")}>
+                        <li key={label} className={clsx("flex items-center gap-2.5 text-[14px] transition-colors", state === "todo" ? "text-[color:var(--np-6b6b6b)]" : "text-[color:var(--np-a1a1a1)]")}>
                             <span className="w-4 h-4 flex items-center justify-center shrink-0">
                                 {state === "done" ? (
                                     <span style={{ color: "var(--np-3ecf72)" }}>✓</span>
@@ -998,7 +998,7 @@ const ShareMenu = ({ r, onSaved, hidden }: { r: Result | null; onSaved: (id: str
                             />
                         </div>
                     )}
-                    {err && <p className="mx-3 mt-0 mb-2 text-[12.5px]" style={{ color: "#e5484d" }}>{err}</p>}
+                    {err && <p className="mx-3 mt-0 mb-2 text-[12.5px]" style={{ color: "var(--op-red)" }}>{err}</p>}
                     <button
                         type="button"
                         role="menuitem"
@@ -1132,7 +1132,6 @@ export default function SecurityAudit() {
                 crumb={{ label: "Security", to: "/features/security/", current: "Site Check" }}
                 title="Website Security Check"
                 text="Free, no sign-up. Enter a domain, URL or IP address and we run a passive check of what anyone on the internet can see: SSL, headers, software, exposed files, WordPress, open ports, email and DNS, blocklists and performance."
-                textClassName="max-w-[880px]"
             />
 
             <section className="pb-10">
@@ -1160,13 +1159,13 @@ export default function SecurityAudit() {
                             onChange={(e) => setInput(e.target.value)}
                             placeholder="example.com, https://example.com/shop or 203.0.113.10"
                             aria-label="Domain, URL or IP address"
-                            className="flex-1 h-12 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-4 text-[15px] text-[color:var(--np-ededed)] placeholder:text-[color:var(--np-4a4a4a)] outline-none focus:border-[color:var(--np-6b6b6b)]"
+                            className="flex-1 h-12 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-4 text-[15px] text-[color:var(--np-ededed)] placeholder:text-[color:var(--np-6b6b6b)] outline-none focus:border-[color:var(--np-6b6b6b)]"
                         />
                         <button
                             type="submit"
                             disabled={loading || !input.trim() || sameSite}
                             title={sameSite ? "This site was just checked, see the report below" : undefined}
-                            className="h-12 px-6 rounded-md border-0 bg-[color:var(--np-ededed)] text-[color:var(--np-000)] text-[15px] font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            data-btn="primary"
                         >
                             {loading ? "Scanning…" : sameSite ? "Checked" : fromLink && hostOf(input) === hostOf(result?.meta.host ?? "") ? "Check again" : "Check my site"}
                         </button>
@@ -1199,13 +1198,13 @@ export default function SecurityAudit() {
                     ))}
 
                     {error && (
-                        <div className="mt-8 rounded-md p-4 text-[14px]" style={{ color: "#e5484d", background: "#e5484d1f" }} role="alert">
+                        <div className="mt-8 rounded-md p-4 text-[14px]" style={{ color: "var(--op-red)", background: "#e5484d1f" }} role="alert">
                             {error}
                         </div>
                     )}
 
                     {result?.meta.blocked && !loading && (
-                        <div className="no-print mt-8 rounded-md p-4 text-[14px] leading-[22px]" style={{ color: "#f5a524", background: "#f5a5241f" }} role="alert">
+                        <div className="no-print mt-8 rounded-md p-4 text-[14px] leading-[22px]" style={{ color: "var(--op-amber)", background: "#f5a5241f" }} role="alert">
                             <strong>The site's firewall blocked our scanner during the check, so some results are missing.</strong>{" "}
                             {result.meta.blocked.no_answer} of {result.meta.blocked.requests} requests got no answer after the home page loaded. Firewalls like CrowdSec, CSF and
                             Fail2ban ban an address that asks for many missing files. Exposed files, plugin versions and TLS versions could not be checked. If this is your

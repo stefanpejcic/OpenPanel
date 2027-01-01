@@ -28,7 +28,7 @@ const Step = ({ n, title, tag, children, actions, compact }: { n: string; title:
         <div>
             <div className="flex flex-wrap items-center gap-3">
                 <h2 className="m-0 text-[22px] font-normal text-[color:var(--np-ededed)]">{title}</h2>
-                {tag && <span className="rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-2.5 py-0.5 text-[12px] text-[color:var(--np-a1a1a1)]">{tag}</span>}
+                {tag && <span className="rounded-[5px] border border-solid border-[color:var(--np-2a2a2a)] px-2.5 py-0.5 text-[12px] text-[color:var(--np-a1a1a1)]">{tag}</span>}
             </div>
             <div className="mt-3 flex flex-col gap-3 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)] [&_p]:m-0 [&_strong]:font-normal [&_strong]:text-[color:var(--np-ededed)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline [&_code]:text-[color:var(--np-ededed)]">
                 {children}
@@ -51,7 +51,6 @@ export default function Support() {
                 crumb={{ label: "OpenPanel", to: "/", current: "Support" }}
                 title="Support"
                 text="Support is answered by the people who write OpenPanel and OpenAdmin. This is usually the fastest way to get an answer:"
-                wide="full"
             />
             <section className="pb-28">
                 <Container className="max-w-[1000px] flex flex-col gap-4">

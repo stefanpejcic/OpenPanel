@@ -16,17 +16,18 @@ const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const SITE_HOST = "openpanel.com";
 // bump when the design changes, so every cached image is drawn again
-const DESIGN = "np2-1";
+const DESIGN = "graphite-1";
 
-// new-site colours (dark theme)
+// colors of src/css/graphite.css, dark
 const C = {
-    bg: "#000000",
-    text: "#ededed",
-    muted: "#8a8a8a",
-    faint: "#6b6b6b",
-    pillBg: "#0a0a0a",
-    pillBorder: "#333333",
+    text: "#fafafa",
+    muted: "#b3b3b3",
+    faint: "#8a8a8a",
+    green: "#34d399",
 };
+
+// which drawing of static/img/art goes with a page or a topic, the same list as in the page heroes
+const ART = require("../src/data/art.json");
 
 // static/icons/openpanel_logo.svg, viewBox "0 0 213 215"
 const LOGO_PATH =
@@ -435,7 +436,7 @@ function headline(title) {
     return (rest.length ? rest : parts).join(" · ");
 }
 
-// Strip emoji/symbol glyphs the Inter font can't render (would show as tofu boxes).
+// Strip emoji/symbol glyphs the font can't render (would show as tofu boxes).
 const EMOJI_PATTERN = /[\u{2190}-\u{2BFF}\u{1F000}-\u{1FFFF}\u{FE0F}\u{200D}]/gu;
 
 function clean(rawText, maxLength) {
@@ -443,52 +444,73 @@ function clean(rawText, maxLength) {
     return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}…`;
 }
 
+// the letters of the site's own font, satori can't read the woff2 in static/fonts
 let fontsPromise = null;
 function loadFonts() {
-    if (!fontsPromise) {
-        const file = (w) => fs.readFile(require.resolve(`@fontsource/inter/files/inter-latin-${w}-normal.woff`));
-        fontsPromise = Promise.all([400, 500, 600].map(file)).then((data) =>
-            [400, 500, 600].map((weight, i) => ({ name: "Inter", data: data[i], weight, style: "normal" })),
-        );
-    }
+    fontsPromise ??= Promise.all(
+        [400, 600].map(async (weight) => ({
+            name: "Geist",
+            data: await fs.readFile(path.join(__dirname, "fonts", `geist-${weight}.ttf`)),
+            weight,
+            style: "normal",
+        })),
+    );
     return fontsPromise;
 }
 
-// The hero's scan-line art, frozen: the OpenPanel mark and a few torn blocks drawn with
-// 1px lines, brighter in a vertical band like the sweep on the site, fading out at the bottom.
-let artUri = null;
-function linesArt() {
-    if (artUri) return artUri;
-    const W = OG_WIDTH;
-    const H = OG_HEIGHT;
-    const k = 640 / 213;
-    let rows = "";
-    for (let y = 0; y < H; y += 6) rows += `<rect x="0" y="${y}" width="${W}" height="1.2"/>`;
-    const blocks = [[640, 470, 150, 40], [1060, 520, 120, 70], [560, 60, 110, 26], [980, 0, 220, 60]];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+const dataUri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+
+// graphite with soft light behind the drawing, as in the hero of the pages
+const BACKGROUND = dataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}">
 <defs>
-<linearGradient id="g" x1="0" x2="${W}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.34"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.08"/>
-</linearGradient>
-<clipPath id="c">
-<path transform="translate(690,30) scale(${k}) translate(0,215) scale(0.1,-0.1)" d="${LOGO_PATH}"/>
-${blocks.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("")}
-</clipPath>
-<linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="m"><rect width="${W}" height="${H}" fill="url(#f)"/></mask>
+<linearGradient id="b" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#0d0d0d"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+<radialGradient id="l" cx="890" cy="250" r="470" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.15"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="s" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 </defs>
-<g clip-path="url(#c)" mask="url(#m)" fill="url(#g)">${rows}</g>
-</svg>`;
-    artUri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-    return artUri;
+<rect width="100%" height="100%" fill="url(#b)"/><rect width="100%" height="100%" fill="url(#l)"/>
+<ellipse cx="930" cy="470" rx="270" ry="90" fill="url(#s)"/>
+</svg>`);
+
+const artFiles = new Map();
+async function loadArt(name) {
+    if (!artFiles.has(name)) {
+        const svg = await fs.readFile(path.join(__dirname, "../static/img/art", `${name}.svg`), "utf8");
+        const [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(/[\s,]+/).map(Number);
+        artFiles.set(name, { src: dataUri(svg), ratio: h / w });
+    }
+    return artFiles.get(name);
+}
+
+// site pages: the longest matching start of the path. Posts and docs: the topic in the title, then the folder, then the description
+function artName({ permalink, title, description }, byTopic) {
+    const at = permalink.replace(/\/+$/, "") || "/";
+    const starts = Object.keys(ART.paths).filter((p) => p === at || at.startsWith(`${p === "/" ? "" : p}/`)).sort((a, b) => b.length - a.length);
+    const topic = (text) => ART.words.find(([, words]) => new RegExp(words, "i").test(text || ""))?.[0];
+    if (!byTopic) return ART.paths[starts[0]] ?? "server";
+    const folder = starts.find((p) => p.split("/").length > 3);
+    return topic(title) ?? ART.paths[folder] ?? topic(description) ?? ART.paths[starts[0]] ?? "server";
 }
 
 const el = (type, style, children, extra = {}) => ({ type, props: { style, children, ...extra } });
 
-async function renderOgSvg({ label, title, description, footer }) {
-    const fonts = await loadFonts();
-    const size = title.length <= 28 ? 72 : title.length <= 60 ? 62 : 52;
-    const svg = await satori(
+// The title word by word, so that the green dot stays next to the last one (satori has no inline elements)
+function titleWords(title, size) {
+    const words = title.split(" ");
+    const last = words.pop();
+    const ends = /[.?!…:)"”]$/.test(last) && !last.endsWith(".");
+    return [
+        ...words.map((w) => el("span", { marginRight: size * 0.23 }, w)),
+        el("span", { display: "flex" }, [el("span", {}, last.replace(/\.$/, "")), ends ? null : el("span", { color: C.green }, ".")].filter(Boolean)),
+    ];
+}
+
+async function renderOgSvg({ label, title, description, footer, art }) {
+    const [fonts, drawing] = await Promise.all([loadFonts(), loadArt(art)]);
+    const long = title.length > 46;
+    const size = title.length <= 16 ? 96 : title.length <= 34 ? 78 : title.length <= 62 ? 64 : 54;
+    const width = Math.min(430, 420 / drawing.ratio);
+    const height = width * drawing.ratio;
+    return satori(
         el(
             "div",
             {
@@ -498,77 +520,46 @@ async function renderOgSvg({ label, title, description, footer }) {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                background: C.bg,
-                padding: "64px 72px",
-                fontFamily: "Inter",
+                padding: "60px 68px",
+                fontFamily: "Geist",
             },
             [
-                el("img", { position: "absolute", left: 0, top: 0, width: OG_WIDTH, height: OG_HEIGHT }, undefined, {
-                    src: linesArt(),
-                    width: OG_WIDTH,
-                    height: OG_HEIGHT,
-                }),
+                el("img", { position: "absolute", left: 0, top: 0, width: OG_WIDTH, height: OG_HEIGHT }, undefined, { src: BACKGROUND, width: OG_WIDTH, height: OG_HEIGHT }),
+                el("img", { position: "absolute", left: 940 - width / 2, top: 305 - height / 2, width, height }, undefined, { src: drawing.src, width, height }),
                 el("div", { display: "flex", alignItems: "center", gap: 14 }, [
                     el(
                         "svg",
                         {},
                         el("path", {}, undefined, { d: LOGO_PATH, transform: "translate(0,215) scale(0.1,-0.1)", fill: C.text }),
-                        { width: 40, height: 40, viewBox: "0 0 213 215" },
+                        { width: 38, height: 38, viewBox: "0 0 213 215" },
                     ),
-                    el("span", { fontSize: 30, fontWeight: 600, color: C.text, letterSpacing: -0.6 }, "OpenPanel"),
+                    el("span", { fontSize: 30, fontWeight: 600, color: C.text, letterSpacing: -1 }, "OpenPanel"),
                 ]),
                 el(
                     "div",
                     { display: "flex", flexDirection: "column", alignItems: "flex-start" },
                     [
+                        el("div", { display: "flex", fontSize: 21, color: C.muted, marginBottom: 18 }, label),
                         el(
                             "div",
-                            {
-                                display: "flex",
-                                fontSize: 18,
-                                fontWeight: 500,
-                                color: C.text,
-                                border: `1px solid ${C.pillBorder}`,
-                                background: C.pillBg,
-                                borderRadius: 999,
-                                padding: "7px 18px",
-                                marginBottom: 26,
-                            },
-                            label,
+                            { display: "flex", flexWrap: "wrap", fontSize: size, fontWeight: 600, lineHeight: 1.03, letterSpacing: -size * 0.05, color: C.text, maxWidth: 660 },
+                            titleWords(title, size),
                         ),
-                        el(
-                            "div",
-                            {
-                                display: "block",
-                                lineClamp: 3,
-                                fontSize: size,
-                                fontWeight: 600,
-                                lineHeight: 1.06,
-                                letterSpacing: -size * 0.036,
-                                color: C.text,
-                                maxWidth: 840,
-                            },
-                            title,
-                        ),
-                        description
-                            ? el(
-                                  "div",
-                                  { display: "block", lineClamp: 2, marginTop: 22, fontSize: 24, lineHeight: 1.45, color: C.muted, maxWidth: 720 },
-                                  description,
-                              )
+                        description && !long
+                            ? el("div", { display: "block", lineClamp: 2, marginTop: 22, fontSize: 23, lineHeight: 1.45, color: C.muted, maxWidth: 590 }, description)
                             : null,
                     ].filter(Boolean),
                 ),
-                el("div", { display: "flex", fontSize: 19, color: C.faint, letterSpacing: 0.2 }, footer),
+                el("div", { display: "flex", fontSize: 19, color: C.faint }, footer),
             ],
         ),
         { width: OG_WIDTH, height: OG_HEIGHT, fonts },
     );
-    return svg;
 }
 
 function svgToPng(svg, width) {
-    return new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng();
+    // the text is already outlines, looking for system fonts would take longer than the drawing
+    return new Resvg(svg, { fitTo: { mode: "width", value: width }, font: { loadSystemFonts: false } }).render().asPng();
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -655,11 +646,13 @@ function pluginOgImages(context) {
             const wanted = new Set();
 
             for (const job of jobs) {
+                job.art = artName(job, /^\/(docs|blog)\/./.test(job.permalink));
+                const { src } = await loadArt(job.art); // in the hash too, so a changed drawing is drawn again
                 const imagePath = permalinkToOgImagePath(job.permalink);
                 const outputFile = path.join(context.siteDir, "static", imagePath);
                 const hash = crypto
                     .createHash("sha1")
-                    .update([DESIGN, job.label, job.title, job.description, job.footer].join("\n"))
+                    .update([DESIGN, job.label, job.title, job.description, job.footer, src].join("\n"))
                     .digest("hex");
                 nextCache[imagePath] = hash;
                 const sizes = [[OG_WIDTH, outputFile]];

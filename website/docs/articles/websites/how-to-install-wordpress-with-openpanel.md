@@ -25,7 +25,7 @@ OpenPanel's Site Manager lets you install WordPress in just a few clicks.
    Click **Start Installation** to begin.
    ![SiteManager_3.png](/img/panel/v2/wpgSitemanager3.png)
 5. Once the installation is complete, you'll be redirected to the **WP Manager**, where you can manage all of your installed WordPress sites.
-   ![SiteManager_4.png](/img/panel/v2/wpgSitemanager4.png)
+   ![WordPress Manager with the installed site, its version and the Login as admin and Manage buttons](/img/openpanel-screenshots/applications/wp_manager-page.png)
 
 ## Install WordPress manually
 

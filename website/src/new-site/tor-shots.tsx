@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { Btn, dim, Field, green, Head, ink, line, mid, pad, Show, Steps, Tag, typeText, useLoop, wait } from "./flow-kit";
+import { Btn, Card as Sheet, dim, foot, Field, green, Head, ink, line, mid, Show, Steps, Tag, typeText, useLoop, wait } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 // the addresses from the docs
@@ -13,8 +13,8 @@ const ADDR2 = "c5tozhhewwt5vlj6ov65lj25awxxsmkpf5mzz3fqcmsdj56ef6ixfgad.onion";
 const cut = (a: string) => `${a.slice(0, 12)}…${a.slice(-10)}`;
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className="min-w-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 flex flex-col">
-        <div className={clsx("text-[11px] uppercase tracking-[0.14em]", dim)}>{title}</div>
+    <div className="min-w-0 rounded-[18px] bg-[color:var(--np-0a0a0a)] shadow-[0_0_0_1px_var(--np-line),0_1px_2px_rgb(0_0_0/0.04)] p-5 flex flex-col">
+        <div className={clsx("text-[14px] font-semibold tracking-[-0.02em]", ink)}>{title}</div>
         <div className="mt-4 flex-1 flex flex-col">{children}</div>
     </div>
 );
@@ -41,7 +41,7 @@ export const TorFlow = () => {
 
     return (
         <div ref={root} className="grid gap-3 landing-lg:grid-cols-3" aria-hidden="true">
-            <Card title="1 · Enter .onion">
+            <Card title="1. Enter .onion">
                 <Field label="Domain name" active={phase === 0}>
                     {name}
                 </Field>
@@ -52,21 +52,21 @@ export const TorFlow = () => {
                     <Btn press={phase === 1}>Add domain</Btn>
                 </div>
             </Card>
-            <Card title="2 · Get the address">
+            <Card title="2. Get the address">
                 <div className={clsx("text-[12.5px]", mid)}>Your new Tor address:</div>
                 <Show on={phase >= 2} className="mt-2">
                     <div className={clsx("font-mono text-[13px] leading-[21px] break-all", ink)}>{ADDR}</div>
                 </Show>
                 <Steps className="mt-auto pt-5" done={phase >= 2 ? 3 : 0} busy={phase === 1} items={["Keys made on your server", "Web server connected", "Tor running in the account"]} />
             </Card>
-            <Card title="3 · Open it in Tor Browser">
-                <div className={clsx("flex-1 rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] overflow-hidden transition-opacity duration-500", phase === 3 ? "opacity-100" : "opacity-30")}>
+            <Card title="3. Open it in Tor Browser">
+                <div className={clsx("flex-1 rounded-[13px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] overflow-hidden transition-opacity duration-500", phase === 3 ? "opacity-100" : "opacity-30")}>
                     <div className={clsx("px-3 py-2 border-b font-mono text-[11.5px] truncate", line, mid)}>http://{cut(ADDR)}</div>
                     <div className="p-4">
-                        <div className={clsx("text-[16px]", ink)}>shop.com</div>
+                        <div className={clsx("text-[16px] font-semibold tracking-[-0.03em]", ink)}>shop.com</div>
                         <div className="mt-3 grid grid-cols-3 gap-2">
                             {[0, 1, 2].map((i) => (
-                                <span key={i} className="h-12 rounded bg-[color:var(--np-1c1c1c)]" />
+                                <span key={i} className="h-12 rounded-[8px] bg-[color:var(--np-1c1c1c)]" />
                             ))}
                         </div>
                     </div>
@@ -92,23 +92,25 @@ export const TorExisting = () => {
     return (
         <div ref={root} className="text-[13px]">
             <Head title="Domains" sub="One website, two addresses" />
-            <div className={clsx("flex items-center justify-between gap-4 py-4", pad)}>
+            <Sheet className="m-3 overflow-hidden">
+            <div className="flex items-center justify-between gap-4 px-4 py-3.5">
                 <span className="min-w-0">
-                    <span className={clsx("block", ink)}>shop.com</span>
+                    <span className={clsx("block font-semibold", ink)}>shop.com</span>
                     <span className={clsx("block font-mono text-[11.5px] leading-[18px] truncate", dim)}>/var/www/html/shop.com</span>
                 </span>
-                <Tag tone="info">https · everyone</Tag>
+                <Tag tone="ok">https, everyone</Tag>
             </div>
             <Show on={on}>
-                <div className={clsx("flex items-center justify-between gap-4 py-4 border-t", pad, line)}>
+                <div className={clsx("flex items-center justify-between gap-4 px-4 py-3.5 border-t", line)}>
                     <span className="min-w-0">
                         <span className={clsx("block font-mono text-[12.5px] truncate", ink)}>{cut(ADDR2)}</span>
                         <span className={clsx("block font-mono text-[11.5px] leading-[18px] truncate", dim)}>/var/www/html/shop.com</span>
                     </span>
-                    <Tag tone="ok">http · over Tor</Tag>
+                    <Tag tone="ok">http, over Tor</Tag>
                 </div>
             </Show>
-            <div className={clsx("flex items-center gap-2 py-3.5 border-t", pad, line, mid)}>
+            </Sheet>
+            <div className={clsx("flex items-center gap-2 px-5 pb-4 pt-1 text-[12.5px]", mid)}>
                 <Ico d={I.check} size={13} className={clsx("shrink-0", green)} />
                 Same folder, change a file once
             </div>
@@ -134,7 +136,7 @@ export const TorKeys = () => {
             <Head title="Add domain" sub="An address you already have">
                 <Tag tone={n === 3 ? "ok" : "muted"}>{n === 3 ? "Added" : "Checking"}</Tag>
             </Head>
-            <div className={clsx("flex flex-col gap-3 py-4 border-b", pad, line)}>
+            <Sheet className="m-3 flex flex-col gap-3 p-4">
                 <Field label="Domain name">
                     <span className="font-mono">{cut(ADDR)}</span>
                 </Field>
@@ -144,8 +146,8 @@ export const TorKeys = () => {
                 <Field label="Secret key file">
                     <span className="font-mono">/var/www/html/keys/hs_ed25519_secret_key</span>
                 </Field>
-            </div>
-            <Steps className={clsx("py-4", pad)} done={n} busy items={["Valid v3 address", "The public key makes this address", "The secret key belongs to the public key"]} />
+            </Sheet>
+            <Steps className={foot} done={n} busy items={["Valid v3 address", "The public key makes this address", "The secret key belongs to the public key"]} />
         </div>
     );
 };
@@ -168,24 +170,26 @@ export const TorIsolation = () => {
     });
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Containers" sub="Account: stefan" />
+            <Head title="Containers" sub="Tor runs inside the account" />
+            <Sheet className="m-3 overflow-hidden">
             {SERVICES.map(([name, what]) => (
-                <div key={name} className={clsx("flex items-center justify-between gap-4 py-3 border-b", pad, line)}>
+                <div key={name} className={clsx("flex items-center justify-between gap-4 border-b px-4 py-3", line)}>
                     <span>
-                        <span className={clsx("font-mono text-[12.5px]", ink)}>{name}</span> <span className={dim}>· {what}</span>
+                        <span className={clsx("font-semibold", ink)}>{name}</span> <span className={clsx("ml-1.5 text-[12px]", dim)}>{what}</span>
                     </span>
                     <Tag tone="ok">Running</Tag>
                 </div>
             ))}
-            <div className={clsx("flex items-center justify-between gap-4 py-3 border-b bg-[color:var(--np-111)]", pad, line)}>
+            <div className="flex items-center justify-between gap-4 bg-[color:var(--np-111)] px-4 py-3">
                 <span>
-                    <span className={clsx("font-mono text-[12.5px]", ink)}>tor</span> <span className={dim}>· .onion addresses</span>
+                    <span className={clsx("font-semibold", ink)}>tor</span> <span className={clsx("ml-1.5 text-[12px]", dim)}>.onion addresses</span>
                 </span>
                 <Tag tone={up ? "ok" : "warn"}>{up ? "Running" : "Starting"}</Tag>
             </div>
-            <div className={clsx("flex items-center justify-between gap-4 py-3.5", pad, mid)}>
+            </Sheet>
+            <div className={clsx(foot, "flex items-center justify-between gap-4", mid)}>
                 Ports opened in the firewall for Tor
-                <span className={clsx("font-mono text-[14px]", ink)}>0</span>
+                <span className={clsx("text-[18px] font-semibold", ink)}>0</span>
             </div>
         </div>
     );
@@ -208,13 +212,13 @@ export const TorCli = () => {
         await wait(5000);
     });
     return (
-        <div ref={root} className={clsx("py-5 font-mono text-[12.5px] leading-[21px] bg-[color:var(--np-050505)] min-h-[190px]", pad)}>
-            <div className={ink}>
-                <span className={dim}>#</span> {cmd}
+        <div ref={root} role="img" aria-label="opencli domains-add .onion in a terminal and the address it made" className="op-night min-h-[190px] !rounded-[18px] px-6 py-6 font-mono text-[12.5px] leading-[21px]">
+            <div>
+                <span className="text-[#8a8a8a]">#</span> {cmd}
             </div>
             <Show on={done}>
-                <div className={clsx("break-all", green)}>Domain {ADDR} added successfully</div>
-                <div className={clsx("mt-3", dim)}># the same over the API: POST /api/domains</div>
+                <div className="break-all text-[#3ecf72]">Domain {ADDR} added successfully</div>
+                <div className="mt-3 text-[#8a8a8a]"># the same over the API: POST /api/domains</div>
             </Show>
         </div>
     );
