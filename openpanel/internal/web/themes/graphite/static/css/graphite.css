@@ -243,7 +243,6 @@ html.op-vt::view-transition-old(root),html.op-vt::view-transition-new(root){anim
 ::view-transition-old(op-name),::view-transition-new(op-name){height:100%;width:auto}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 @media(prefers-reduced-motion:no-preference){
-main .op-page-header>*,main .op-page-header~:not(.fixed,[role=dialog],[id$=-bar],[data-refresh],script,style){animation-duration:.32s}
 /* a ring draws itself once */
 html:not(.op-vt-ring) main svg circle[stroke-dasharray]:not([stroke-dashoffset]){animation:op-draw .8s var(--out) backwards}
 /* dialogs grow out of the place that was clicked */
@@ -518,7 +517,7 @@ img[src$="/images/placeholder.svg"]{content:url(../img/site-wait.svg)}
 
 /* how long a PHP version is still supported: a full ring, a part of it, or a red mark */
 :is(span,div):has(>.h-3\.5.w-1.rounded-sm){--r:#9a9a94;--p:0%;position:relative;display:inline-block;flex:none;width:1rem;height:1rem;border-radius:50%;vertical-align:-.1875rem;background:conic-gradient(var(--r) var(--p),rgb(127 127 127/.28) 0);-webkit-mask:radial-gradient(closest-side,#0000 60%,#000 64%);mask:radial-gradient(closest-side,#0000 60%,#000 64%)}
-:is(span,div):has(>.h-3\.5.w-1.rounded-sm)>*{display:none}
+:is(span,div)>.h-3\.5.w-1.rounded-sm{display:none}
 :is(span,div):has(>.h-3\.5.w-1.bg-emerald-500){--r:#10b981;--p:100%}:is(span,div):has(>.h-3\.5.w-1.bg-yellow-500){--r:#e0a106;--p:62%}:is(span,div):has(>.h-3\.5.w-1.bg-red-500){--r:#ef4444;--p:22%}
 /* versions in the wizard: a menu like the other ones */
 nav.lg\:col-span-1>ul.divide-y{margin-top:.5rem;border:0;border-radius:0;display:grid;gap:.125rem;overflow:visible}nav.lg\:col-span-1>ul.divide-y>li{border:0!important}
