@@ -486,7 +486,7 @@
                             </span>
                         </template>
                     </div>
-                    <p class="mt-1 text-sm text-gray-500">{{.T.Get "Restore or download backups from destination."}}</p>
+                    <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Scheduled backups, to restore or download everything or only one file, database or mailbox."}}{{if .UserAllowed.backup_wizard}} {{.T.Get "For one archive of the whole account right now, use"}} <a href="/backup-wizard" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Backup wizard"}}</a>.{{end}}</p>
                 </div>
                 {{if not .NoTarget}}
                 <div class="flex flex-none items-center gap-2">

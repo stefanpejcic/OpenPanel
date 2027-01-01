@@ -9,7 +9,7 @@
             <div class="flex items-center gap-x-3">
                 <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Backup wizard"}}</h1>
             </div>
-            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Create and download backups of your account."}}</p>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "One archive of the whole account, made when you ask for it, to download or move to another server."}}{{if .UserAllowed.backups}} {{.T.Get "For backups on a schedule, and to restore single files, databases or mailboxes, use"}} <a href="/backups/list" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Backups"}}</a>.{{end}}</p>
         </div>
     </div>
 </section>
