@@ -565,7 +565,7 @@ document.addEventListener("DOMContentLoaded", function () {
                {{if eq .Type "symlink"}}
                <span class="font-mono text-xs text-gray-400 dark:text-gray-600" title="{{$.T.Get "A symlink uses the permissions of what it points to."}}">{{.Sym}}</span>
                {{else}}
-               <button type="button" data-perm-open title="{{.Sym}}" aria-label="{{$.T.Get "Change permissions of"}} {{.Name}}" class="rounded px-1.5 py-0.5 font-mono text-xs tabular-nums transition hover:bg-gray-100 dark:hover:bg-gray-800/80 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 {{if .WorldWritable}}text-red-600 dark:text-red-500{{else}}text-gray-600 dark:text-gray-400{{end}}">{{if .Mode}}{{.Mode}}{{else}}{{.Permissions}}{{end}}</button>
+               <button type="button" data-perm-open title="{{.Sym}}" aria-label="{{$.T.Get "Change permissions of"}} {{.Name}}" class="rounded px-1.5 py-0.5 max-sm:min-h-9 max-sm:min-w-11 max-sm:px-2 font-mono text-xs tabular-nums transition hover:bg-gray-100 dark:hover:bg-gray-800/80 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 {{if .WorldWritable}}text-red-600 dark:text-red-500{{else}}text-gray-600 dark:text-gray-400{{end}}">{{if .Mode}}{{.Mode}}{{else}}{{.Permissions}}{{end}}</button>
                {{end}}
             </td>
          </tr>
