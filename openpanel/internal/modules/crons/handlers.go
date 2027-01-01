@@ -214,16 +214,48 @@ func writeCronFile(path, content string, truncate bool) error {
 // stopIdleCron removes the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
 func stopIdleCron(ctx context.Context, userContext string) {
 	// down removes the container, so only a missing one is already idle, a just started or crash looping one isn't "running"
-	if docker.GetContainerStatus(ctx, userContext, "cron").State != "not_found" {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+	if cronStatus(ctx, userContext, "cron").State != "not_found" {
+		cronStartStop(ctx, userContext, "cron", "deactivate", "")
 	}
 }
 
+// tests replace these
+var (
+	cronStatus    = docker.GetContainerStatus
+	cronRunning   = docker.IsServiceRunning
+	cronStartStop = docker.StartOrStopContainer
+	cronCompose   = docker.ComposeContainer
+	readCronFile  = func(userContext string) ([]byte, error) { return tenantfs.ReadFile(cronFilePath(userContext)) }
+)
+
+func cronFileHasJobs(userContext string) bool {
+	content, err := readCronFile(userContext)
+	if err != nil {
+		// an unreadable file is no reason to stop someone's jobs
+		return !os.IsNotExist(err)
+	}
+	return hasCronJobs(strings.Split(string(content), "\n"))
+}
+
+// restartOrActivateCron applies crons.ini, without an enabled job cron is stopped instead
 func restartOrActivateCron(ctx context.Context, userContext string) {
-	if !docker.IsServiceRunning(ctx, userContext, "cron") {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "activate", "detached")
-	} else {
-		docker.ComposeContainer(ctx, userContext, "cron", "restart")
+	if !cronFileHasJobs(userContext) {
+		stopIdleCron(ctx, userContext)
+		return
+	}
+	if cronRunning(ctx, userContext, "cron") {
+		cronCompose(ctx, userContext, "cron", "restart")
+		return
+	}
+	go startCron(userContext)
+}
+
+// startCron runs in the background, the last job can be deleted while the container is still being made
+func startCron(userContext string) {
+	ctx := context.Background()
+	cronStartStop(ctx, userContext, "cron", "activate", "")
+	if !cronFileHasJobs(userContext) {
+		stopIdleCron(ctx, userContext)
 	}
 }
 

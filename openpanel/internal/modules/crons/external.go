@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
-	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
 // AddJob adds a job to crons.ini and restarts cron, comment has to be unique (e.g. "moodle-" + domain) so RemoveJobByComment can find it
@@ -91,12 +90,7 @@ func HasJob(userContext, comment string) bool {
 	return false
 }
 
-// Reload applies userContext's crons.ini after something else rewrote it (a backup restore), cron only gets started when the file has jobs
+// Reload applies userContext's crons.ini after something else rewrote it (a backup restore)
 func Reload(ctx context.Context, userContext string) {
-	content, _ := tenantfs.ReadFile(cronFilePath(userContext))
-	if strings.Contains(string(content), "[job-exec") {
-		restartOrActivateCron(ctx, userContext)
-	} else if docker.IsServiceRunning(ctx, userContext, "cron") {
-		docker.ComposeContainer(ctx, userContext, "cron", "restart")
-	}
+	restartOrActivateCron(ctx, userContext)
 }
