@@ -475,7 +475,7 @@ func heroAttacks(in *heroInput) *Hero {
 	}
 	s := in.latest[0]
 	return &Hero{Key: "attacks", Tone: "ok", Art: "security", Title: in.t.Get("%(count)s attacks blocked yesterday", "count", s.Num(s.TotalBlocked())),
-		Text: in.t.Get("There is nothing you need to do."), Links: in.links("summary", "See what was blocked", "/dashboard/summary")}
+		Text: in.t.Get("There is nothing you need to do."), Links: in.links("summary", "See what was blocked", "/summary")}
 }
 
 func heroVisitors(in *heroInput) *Hero {
@@ -487,7 +487,7 @@ func heroVisitors(in *heroInput) *Hero {
 		return nil
 	}
 	return &Hero{Key: "visitors", Tone: "ok", Art: "stats", Title: in.t.Get("Twice as many visitors as the day before"),
-		Text: in.t.Get("%(count)s people came yesterday.", "count", in.latest[0].Num(n)), Links: in.links("summary", "See the day", "/dashboard/summary")}
+		Text: in.t.Get("%(count)s people came yesterday.", "count", in.latest[0].Num(n)), Links: in.links("summary", "See the day", "/summary")}
 }
 
 func heroTwofa(in *heroInput) *Hero {
