@@ -273,17 +273,17 @@ The install script is automatically tested against each distribution below:
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-12-31 08:36 UTC | ✅ Pass | 17m28s | **recommended for AMD CPU** |
-| Ubuntu | 26 | 2026-12-31 08:28 UTC | ✅ Pass | 2m43s |  |
-| Debian | 12 | 2026-12-31 08:58 UTC | ✅ Pass | 3m16s |  |
-| Debian | 13 | 2026-12-31 09:09 UTC | ✅ Pass | 2m38s |  |
-| AlmaLinux | 9.7 | 2026-12-31 08:00 UTC | ✅ Pass | 7m54s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-12-31 07:45 UTC | ✅ Pass | 10m36s |  |
+| Ubuntu | 24 | 2027-01-01 08:45 UTC | ✅ Pass | 2m31s | **recommended for AMD CPU** |
+| Ubuntu | 26 | 2027-01-01 08:37 UTC | ✅ Pass | 2m37s |  |
+| Debian | 12 | 2027-01-01 08:52 UTC | ✅ Pass | 2m59s |  |
+| Debian | 13 | 2027-01-01 09:01 UTC | ✅ Pass | 2m46s |  |
+| AlmaLinux | 9.7 | 2027-01-01 08:11 UTC | ✅ Pass | 7m47s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2027-01-01 07:55 UTC | ✅ Pass | 11m2s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-12-31 09:16 UTC | ✅ Pass | 12m1s |  |
+| RockyLinux | 10 | 2027-01-01 09:09 UTC | ✅ Pass | 11m31s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-12-31 08:14 UTC | ✅ Pass | 9m23s |  |
+| CentOS | 10 | 2027-01-01 08:24 UTC | ✅ Pass | 9m8s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
