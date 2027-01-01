@@ -252,4 +252,4 @@ OpenPanel provides [terminal commands](/docs/opencli/email/) and [UI](https://op
 
 ## Webmail
 
-[Roundcube](https://roundcube.net/) is the default webmail client, [Golub](https://golubmail.com/) can be used instead. Switch between them on *OpenAdmin > Emails > Settings* or with `opencli email-webmail client golub`, see [Email settings](/docs/admin/emails/settings/).
+[Golub](https://golubmail.com/) is the default webmail client, [Roundcube](https://roundcube.net/) can be used instead, and servers that had it before OpenPanel 2.2 keep it. Switch between them on *OpenAdmin > Emails > Settings* or with `opencli email-webmail client <golub|roundcube>`, see [Email settings](/docs/admin/emails/settings/).

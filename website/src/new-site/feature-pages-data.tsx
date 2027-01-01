@@ -12,13 +12,13 @@ import { WpVulnStats } from "./wp-vuln-stats";
 import { ContainerFlow } from "./container-flow";
 import { ContainerScene } from "./container-scene";
 import { WpFlow } from "./wp-flow";
-import { EmailFlow } from "./email-flow";
 import { CacheFlow } from "./cache-flow";
 import { CacheScene } from "./cache-scene";
 import { CacheDatabase, CacheObject, CacheOpcache, CacheRules, CacheVarnish } from "./cache-shots";
 import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
 import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "./wp-shots";
 import { TorCli, TorExisting, TorFlow, TorIsolation, TorKeys } from "./tor-shots";
+import { WebmailClients } from "./webmail-clients";
 import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
@@ -47,6 +47,7 @@ export type FeatureSection = {
     visualAlt: string;
     panel?: Panel | null; // the page of the panel around it when it is not the one of PANELS in feature-page.tsx, null for none
     docs?: { label: string; to: string };
+    wide?: boolean; // title next to the text, the illustration under them as wide as the page
     edition?: "community" | "enterprise";
     before?: React.ReactNode; // full-width block rendered above this section
     note?: React.ReactNode; // small line under the docs link
@@ -62,9 +63,9 @@ export type FeaturePageData = {
     badge?: React.ReactNode;
     heroTitle: React.ReactNode;
     heroText: React.ReactNode;
-    heroVisual: React.ReactNode;
-    heroBadges: string[];
-    stats: { value: React.ReactNode; label: string; note?: string; to?: string }[];
+    heroVisual?: React.ReactNode;
+    heroBadges?: string[];
+    stats?: { value: React.ReactNode; label: string; note?: string; to?: string }[];
     sections: FeatureSection[];
     scene?: React.FC<{ sectionIds: string[] }>; // one drawing for all sections, pinned while they scroll (wide screens)
     compareTitle: string;
@@ -426,13 +427,6 @@ const email: FeaturePageData = {
             Mailboxes, webmail, filters and spam protection, plus live SPF, DKIM and DMARC checks for every domain. Customers fix their own DNS, bring their old mail along and manage accounts without opening a ticket.
         </>
     ),
-    heroVisual: <EmailFlow />,
-    heroBadges: ["SPF, DKIM and DMARC checks", "One-click DKIM keys", "IMAP migration"],
-    stats: [
-        { value: "3", label: "DNS records checked live per domain" },
-        { value: "1 click", label: "DKIM key, added to the DNS zone" },
-        { value: "Per hour", label: "Sending limits per domain" },
-    ],
     sections: [
         {
             id: "accounts",
@@ -463,9 +457,9 @@ const email: FeaturePageData = {
         },
         {
             id: "filters",
-            title: "Filters, auto-replies and webmail",
-            text: "Sieve filters match on sender, subject, body, headers or spam score, then file, forward, reject or auto-reply. Webmail opens from the panel without a password.",
-            points: ["Vacation auto-responder per account", "Raw Sieve editor for power users", "Roundcube or Golub, picked by the administrator"],
+            title: "Filters and auto-replies",
+            text: "Sieve filters match on sender, subject, body, headers or spam score, then file, forward, reject or auto-reply.",
+            points: ["Vacation auto-responder per account", "Raw Sieve editor for power users"],
             visual: <EmailFilters />,
             visualAlt: "Email filters page with conditions and actions",
             docs: { label: "Email filters", to: "/docs/panel/emails/filters/" },
@@ -479,6 +473,21 @@ const email: FeaturePageData = {
             panel: { page: "Emails", menu: "email", art: "emails", admin: true },
             visualAlt: "Domain limits in OpenAdmin with emails sent this hour and the hourly limit per domain",
             docs: { label: "Rspamd spam filter", to: "/docs/admin/emails/rspamd/" },
+        },
+        {
+            id: "webmail",
+            title: "Webmail: Golub or Roundcube",
+            text: (
+                <>
+                    Two webmail clients to choose from. By default it&apos;s <a href="https://golubmail.com/">Golub</a>, light and fast, with your brand name and logo. Prefer Roundcube? The administrator can switch to it at any time.
+                </>
+            ),
+            points: ["Opens without a password", "Same mailbox in both", "On your own domain"],
+            visual: <WebmailClients />,
+            visualAlt: "Golub and Roundcube side by side, open on the same mailbox",
+            wide: true,
+            panel: null,
+            docs: { label: "Webmail settings", to: "/docs/admin/emails/settings/#webmail" },
         },
     ],
     compareTitle: "Fewer \"my emails go to spam\" tickets",

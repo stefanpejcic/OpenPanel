@@ -804,7 +804,7 @@ Webmail domain updated to https://webmail.example.com
 
 Add `--debug` to display verbose information.
 
-Display the webmail client users get, `roundcube` (the default) or `golub`:
+Display the webmail client users get, `golub` (the default) or `roundcube`:
 
 ```bash
 opencli email-webmail client
