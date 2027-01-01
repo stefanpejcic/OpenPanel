@@ -44,6 +44,8 @@
                 placeholder="192.168.1.1
 10.0.0.0/24
 8.8.8.8/32">{{join .IPs "\n"}}</textarea>
+            {{with .YourIP}}<p id="your-ip" class="mt-2 text-xs text-gray-500">{{$.T.Get "Your address right now is"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{.}}</span></p>
+            <p id="own-ip-warning" x-show="!errorMessage && blocksMe()" x-cloak role="status" class="mt-3 flex gap-2 rounded-md bg-yellow-50 p-3 text-sm text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500"><i class="ri-error-warning-line" aria-hidden="true"></i><span><span class="font-mono" x-text="blocksMe()"></span> {{$.T.Get "covers your own address, so you won't be able to open your websites either."}}</span></p>{{end}}
             <p id="blocked-ips-error" class="mt-2 text-xs text-red-600 dark:text-red-500" x-show="errorMessage" x-text="errorMessage" role="alert"></p>
             </div>
         </div>
@@ -60,6 +62,29 @@ function ipBlocker() {
     return {
         ips: `{{join .IPs "\n"}}`,
         errorMessage: '',
+        yourIP: {{toJSON .YourIP}},
+        // an address as one number and how many bits it has, null when it isn't one
+        toBits(a) {
+            if (/^\d+(\.\d+){3}$/.test(a)) return [a.split('.').reduce((n, p) => n * 256n + BigInt(p), 0n), 32];
+            try { a = new URL(`http://[${a}]/`).hostname.slice(1, -1); } catch { return null; }
+            const [head, tail] = a.split('::');
+            const left = head ? head.split(':') : [], right = tail ? tail.split(':') : [];
+            const groups = tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
+            return [groups.reduce((n, g) => n * 65536n + BigInt('0x' + g), 0n), 128];
+        },
+        // the first line that covers the browser's own address, '' when none does
+        blocksMe() {
+            const me = this.yourIP && this.toBits(this.yourIP);
+            if (!me) return '';
+            return this.ips.split('\n').map(l => l.trim()).find(line => {
+                if (!line || !this.validateIP(line)) return false;
+                const [addr, len] = line.split('/');
+                const net = this.toBits(addr);
+                if (!net || net[1] !== me[1]) return false;
+                const drop = BigInt(net[1] - (len === undefined ? net[1] : +len));
+                return net[0] >> drop === me[0] >> drop;
+            }) || '';
+        },
         validateIP(ip) {
             // Regex for IPv4, IPv6, or CIDR
             const ipv4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
@@ -84,9 +109,10 @@ function ipBlocker() {
         },
         validateAndSubmit(event) {
             this.filterInput();
-            if (!this.errorMessage) {
-                event.target.submit();
-            }
+            if (this.errorMessage) return;
+            const form = event.target, mine = this.blocksMe();
+            if (!mine) { form.submit(); return; }
+            opConfirm(mine + ' ' + {{toJSON (.T.Get "covers your own address, so you won't be able to open your websites either.")}}, { title: {{toJSON (.T.Get "Block your own address?")}}, ok: {{toJSON (.T.Get "Block anyway")}}, danger: true }).then(yes => { if (yes) form.submit(); });
         }
     }
 }
