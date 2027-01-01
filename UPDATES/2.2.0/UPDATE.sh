@@ -605,12 +605,64 @@ skip_setup() {
 }
 skip_setup
 
-# Golub 0.5.0 and Gavran 0.3.0 have the design of the panel, servers that use them get the new version, nothing else is switched
+# Golub 0.5.1 and Gavran 0.3.1 have the design of the panel, servers that use them get the new version, nothing else is switched
 MAIL_COMPOSE="${MAIL_COMPOSE:-/usr/local/mail/openmail/compose.yml}"
 ROOT_COMPOSE="${ROOT_COMPOSE:-/root/docker-compose.yml}"
 ROOT_ENV="${ROOT_ENV:-/root/.env}"
-GOLUB_NEW="${GOLUB_NEW:-0.5.0}"
-GAVRAN_NEW="${GAVRAN_NEW:-0.3.0}"
+GOLUB_NEW="${GOLUB_NEW:-0.5.1}"
+GAVRAN_NEW="${GAVRAN_NEW:-0.3.1}"
+
+# Gavran and Golub read the name, logos and icon from Settings > OpenPanel > Branding at /brand, here only the mount is added, OpenAdmin does the rest
+mount_brand() {
+    mkdir -p "${BRAND_APPS:-/etc/openpanel/openpanel/brand-apps}"
+    python3 - "$ROOT_COMPOSE" gavran "$MAIL_COMPOSE" golub <<'PY'
+import sys
+import yaml
+
+LINE = "/etc/openpanel/openpanel/brand-apps:/brand:ro"
+
+
+def add(path, name):
+    with open(path) as f:
+        text = f.read()
+    want = yaml.safe_load(text)
+    svc = (want.get("services") or {}).get(name)
+    if not isinstance(svc, dict) or any("/brand" == str(v).split(":")[1:2][0] for v in svc.get("volumes") or [] if isinstance(v, str) and ":" in v):
+        return
+    root = yaml.compose(text)
+    node = next(v for k, v in root.value if k.value == "services")
+    node = next(v for k, v in node.value if k.value == name)
+    if node.flow_style:
+        return
+    lines = text.split("\n")
+    vol = next(((k, v) for k, v in node.value if k.value == "volumes"), None)
+    if vol:
+        first = vol[1].value[0].start_mark
+        if vol[1].flow_style:
+            return
+        # before the first one, in its style
+        lines.insert(first.line, lines[first.line][:first.column] + LINE)
+    else:
+        key = node.value[0][0].start_mark
+        pad = " " * key.column
+        lines[key.line:key.line] = [pad + "volumes:", pad + "  - " + LINE]
+    svc["volumes"] = [LINE] + list(svc.get("volumes") or [])
+    new = "\n".join(lines)
+    if yaml.safe_load(new) != want:
+        return
+    with open(path, "r+") as f:
+        f.write(new)
+        f.truncate()
+
+
+for path, name in zip(sys.argv[1::2], sys.argv[2::2]):
+    try:
+        add(path, name)
+    except Exception:
+        pass
+PY
+}
+mount_brand
 
 # true for a plain version below the second one, a word like stable or a version the admin raised stays
 older() {

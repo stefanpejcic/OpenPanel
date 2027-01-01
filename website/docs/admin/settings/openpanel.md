@@ -18,6 +18,8 @@ Settings for the OpenPanel user panel, grouped in sections: how it looks, what u
 
 The favicon and each logo are either uploaded or set as a URL. When nothing is set, the field offers an upload, and **Use an image URL instead** switches to a URL field. Once an image is set, its path or URL is shown, with **Upload a new image** to replace it. Uploads can be PNG, JPEG, WebP, GIF or SVG, up to 1 MB, recommended size 200×36px for a logo. They're saved in `/etc/openpanel/openpanel/brand/` as `logo.<ext>`, `logo_dark.<ext>` and `favicon.<ext>` and served by OpenPanel at `/brand/`. A new upload replaces the old file of the same image, and switching to a URL or clearing the field removes the upload. The other images are never touched. A favicon in the `.ico` format can only be set as a URL.
 
+Golub webmail and [Gavran](/docs/panel/mysql/gavran) use the same brand name, logos and favicon. Saving a new one starts both again, which takes a few seconds: open webmail pages reload, and an import that runs in Gavran stops. There a picture has to be PNG, JPEG, WebP or SVG up to 512 KB, and OpenAdmin shows a message when one can't be used. Logos of resellers are not used in them.
+
 ![Branding section with the brand name, favicon, logo and logout URL](/img/openadmin-screenshots/settings/openpanel-branding.png#gh-light-mode-only)
 ![Branding section with the brand name, favicon, logo and logout URL](/img/openadmin-screenshots/settings/openpanel-branding_dark.png#gh-dark-mode-only)
 

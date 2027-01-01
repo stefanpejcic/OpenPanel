@@ -46,6 +46,7 @@ chown root:openpanel <folder> && chmod 750 <folder>
 | `/root/openpanel_run_after_update` | opencli | script | Your own commands, run after every OpenPanel update |
 | `/etc/openpanel/openpanel/service/pagespeed.api` | OpenPanel, OpenAdmin | text | PageSpeed Insights API key |
 | `/etc/openpanel/openpanel/brand/` | OpenPanel, OpenAdmin | images | Logo and favicon uploaded in OpenAdmin |
+| `/etc/openpanel/openpanel/brand-apps/` | Golub, Gavran | images, env | Name, logos and favicon from OpenAdmin for Golub and Gavran, written by OpenAdmin |
 | `/etc/openpanel/openpanel/templates/`, `templates/themes.yml` | OpenPanel, OpenAdmin | dir | Installed [OpenPanel themes](/docs/articles/dev-experience/openpanel-themes) and the list of available ones |
 | `/etc/openpanel/openpanel/plugins/`, `plugins/plugins.yml` | OpenPanel, OpenAdmin | dir | Installed [OpenPanel plugins](/docs/articles/dev-experience/openpanel-plugins) and the list of available ones |
 | `/etc/openpanel/openpanel/hooks/` | opencli | scripts | Your own [scripts that run before or after an opencli command](/docs/articles/dev-experience/openpanel-pre-post-hooks) |

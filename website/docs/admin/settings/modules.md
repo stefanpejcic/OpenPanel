@@ -436,7 +436,7 @@ Customize options:
 
 ## phpMyAdmin
 
-The **`phpmyadmin`** module allows users to manage phpMyAdmin service.
+The **`phpmyadmin`** module allows users to manage phpMyAdmin service. Servers installed with 2.2.0 or newer have it off, with [Gavran](#gavran) on instead.
 
 When enabled:
 * Users can open phpMyAdmin from the [**MySQL > phpMyAdmin**](/docs/panel/mysql/phpmyadmin/) link (opens in a new tab, logged in automatically).
@@ -453,7 +453,7 @@ How-to guides:
 
 ## Gavran
 
-The **`gavran`** module lets users manage their MySQL, MariaDB and PostgreSQL databases in [Gavran](https://github.com/stefanpejcic/Gavran), a lightweight database client that works next to phpMyAdmin. It's off by default and available from OpenPanel 2.0.37.
+The **`gavran`** module lets users manage their MySQL, MariaDB and PostgreSQL databases in [Gavran](https://github.com/stefanpejcic/Gavran), a lightweight database client that works next to phpMyAdmin or instead of it. It's available from OpenPanel 2.0.37 and on by default on servers installed with 2.2.0 or newer.
 
 When enabled:
 * OpenAdmin starts the `gavran` container right away, the first start downloads its image.
