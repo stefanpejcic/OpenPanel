@@ -8,7 +8,7 @@
 
             <!-- search field -->
             <div x-cloak
-                x-show="isOpen" class="op-pal" role="dialog" aria-modal="true" aria-label="{{.T.Get "Search"}}" @click.self="closeSearch">
+                x-show="isOpen" :data-open="isOpen" class="op-pal" role="dialog" aria-modal="true" aria-label="{{.T.Get "Search"}}" @click.self="closeSearch">
                 <div class="op-pal-box">
                 <input type="search" x-model="searchText" x-ref="searchInput" @input="fetchResults" @keydown.escape="closeSearch" @keydown.arrow-down.prevent="moveActive(1)" @keydown.arrow-up.prevent="moveActive(-1)" @keydown.enter.prevent="selectActive" placeholder="{{.T.Get "Search"}}" id="searchInput" class="op-pal-in">
 

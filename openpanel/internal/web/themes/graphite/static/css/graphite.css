@@ -66,8 +66,8 @@ main table.text-sm>:is(thead,tbody)>tr{border:0}
 main table.text-sm>thead :is(tr,th){background:none}
 main table.text-sm>thead th{border-block:0;font-weight:500;color:var(--color-gray-500)}
 main table.text-sm>thead th :is(a,button).group{font-weight:500;color:inherit}
-main table.text-sm>thead th :is(a,button).group:is(:hover,:focus-visible,:has(>svg[class~="text-gray-900"]:not([style*="none"]))){background:none;color:var(--color-gray-900)}
-.dark main table.text-sm>thead th :is(a,button).group:is(:hover,:focus-visible,:has(>svg[class~="text-gray-900"]:not([style*="none"]))){color:#fafafa}
+main table.text-sm>thead th :is(a,button).group:is(:hover,:focus-visible){background:none;color:var(--color-gray-900)}
+.dark main table.text-sm>thead th :is(a,button).group:is(:hover,:focus-visible){color:#fafafa}
 /* the arrow only shows on the sorted column and under the pointer */
 main table.text-sm>thead th .group>svg.text-gray-400{opacity:0;transition:opacity .15s}
 main table.text-sm>thead th .group:is(:hover,:focus-visible)>svg.text-gray-400{opacity:1}
@@ -184,7 +184,7 @@ main :is(h2,h3).text-sm.font-semibold{font-size:1rem}
 #sidebar .op-fly a:focus-visible{outline:2px solid #ededed;outline-offset:-2px}
 
 /* every page starts with a dark header like the hero, with the object of its section */
-.op-page-header.dark:has([data-popper-placement]:not(.hidden)){z-index:51!important}
+.op-page-header.dark.gr-over{z-index:51!important}
 .op-page-header.dark:not(.op-hero){position:relative;z-index:6;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:11.5rem;margin:.75rem .75rem .5rem;border:0!important;border-radius:.875rem;padding:1.5rem 1.25rem!important;background:radial-gradient(42rem 22rem at 86% 0,#2b2b2b,transparent 72%),#0d0d0d;color:#fafafa;box-shadow:0 24px 48px -30px rgb(0 0 0/.55)}
 html.dark .op-page-header.dark:not(.op-hero){box-shadow:inset 0 0 0 1px rgb(255 255 255/.06)}
 .op-page-header.dark:not(.op-hero,.op-acc)::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--art) right 2.5rem top .75rem/auto 9.75rem no-repeat;pointer-events:none}
@@ -351,7 +351,7 @@ html.theme-split{--x:0}
 .op-find kbd{padding:0 .375rem;border-radius:.3rem;background:#2e2e2e;color:#d4d4d4;font:500 .75rem/1.25rem inherit}
 @media(max-width:1100px){.op-find{padding-inline:.5625rem}.op-find :is(span,kbd){display:none}}
 @media(max-width:767px){.op-find{display:none}}
-#main_header:has(.op-pal:not([style*="display: none"])){z-index:60}
+#main_header:has(.op-pal[data-open=true]){z-index:60}
 .op-pal{position:fixed;z-index:70;inset:0;padding:min(14vh,8rem) 1rem 1rem;background:rgb(0 0 0/.6);backdrop-filter:blur(6px)}
 .op-pal-box{position:relative;display:flex;flex-direction:column;width:min(40rem,100%);max-height:min(34rem,76vh);margin:auto;border-radius:1rem;overflow:hidden;background:#1b1b1b;color:#ededed;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),0 40px 90px rgb(0 0 0/.6)}
 .op-pal-in{flex:none;height:3.75rem;border:0;outline:0;box-shadow:inset 0 -1px rgb(255 255 255/.08);background:none;padding-inline:3.25rem 4.5rem;font-size:1.125rem;color:#fafafa;appearance:none}

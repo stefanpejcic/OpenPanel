@@ -18,6 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -66,40 +67,67 @@ var liveAccounts = func(ctx context.Context) (map[string]bool, error) {
 
 // listMailboxes reads the mailbox folders of domains without following symlinks, sizes from the files under each
 func listMailboxes(userContext string, domains []string, have map[string]bool) []Mailbox {
-	var out []Mailbox
+	// one look in the folder above them, most domains have no mailboxes and asking for each takes long with thousands of domains
+	type mailDir struct{ root, rel, domain string }
+	seen := map[string]map[string]bool{}
+	var dirs []mailDir
 	for _, d := range domains {
 		if !mailSegmentOK(d) {
 			continue
 		}
 		rootDir, rel := mailDomainRoot(userContext, d)
-		root, err := paths.OpenRoot(rootDir)
-		if err != nil {
-			continue
-		}
-		entries, err := fs.ReadDir(root.FS(), rel)
-		if err != nil {
-			root.Close()
-			continue
-		}
-		for _, e := range entries {
-			if !e.IsDir() || e.Type()&fs.ModeSymlink != 0 || !mailSegmentOK(e.Name()) {
-				continue
-			}
-			addr := strings.ToLower(e.Name() + "@" + d)
-			var size int64
-			fs.WalkDir(root.FS(), path.Join(rel, e.Name()), func(_ string, de fs.DirEntry, err error) error {
-				if err == nil && de.Type().IsRegular() {
-					if info, err := de.Info(); err == nil {
-						size += info.Size()
-					}
+		parent := path.Dir(rel)
+		key := rootDir + "\x00" + parent
+		if seen[key] == nil {
+			seen[key] = map[string]bool{}
+			if root, err := paths.OpenRoot(rootDir); err == nil {
+				entries, _ := fs.ReadDir(root.FS(), parent)
+				root.Close()
+				for _, e := range entries {
+					seen[key][e.Name()] = true
 				}
-				return nil
-			})
-			out = append(out, Mailbox{Address: addr, Bytes: size, HasAccount: have[addr]})
+			}
 		}
-		root.Close()
+		if seen[key][path.Base(rel)] {
+			dirs = append(dirs, mailDir{rootDir, rel, d})
+		}
+	}
+	var out []Mailbox
+	for _, list := range parallel.Map(dirs, func(m mailDir) []Mailbox { return domainMailboxes(m.root, m.rel, m.domain, have) }) {
+		out = append(out, list...)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Bytes > out[j].Bytes })
+	return out
+}
+
+// domainMailboxes is listMailboxes for one domain
+func domainMailboxes(rootDir, rel, domain string, have map[string]bool) []Mailbox {
+	root, err := paths.OpenRoot(rootDir)
+	if err != nil {
+		return nil
+	}
+	defer root.Close()
+	entries, err := fs.ReadDir(root.FS(), rel)
+	if err != nil {
+		return nil
+	}
+	var out []Mailbox
+	for _, e := range entries {
+		if !e.IsDir() || e.Type()&fs.ModeSymlink != 0 || !mailSegmentOK(e.Name()) {
+			continue
+		}
+		addr := strings.ToLower(e.Name() + "@" + domain)
+		var size int64
+		fs.WalkDir(root.FS(), path.Join(rel, e.Name()), func(_ string, de fs.DirEntry, err error) error {
+			if err == nil && de.Type().IsRegular() {
+				if info, err := de.Info(); err == nil {
+					size += info.Size()
+				}
+			}
+			return nil
+		})
+		out = append(out, Mailbox{Address: addr, Bytes: size, HasAccount: have[addr]})
+	}
 	return out
 }
 

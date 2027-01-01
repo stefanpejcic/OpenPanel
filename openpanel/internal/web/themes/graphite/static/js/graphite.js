@@ -110,3 +110,13 @@ if (nav) {
         if (main) new MutationObserver(() => { later = later || requestAnimationFrame(() => { later = 0; scan(); }); }).observe(main, { childList: true, subtree: true });
     });
 })();
+
+// a class and not :has([data-popper-placement]) in the css: with that the browser restyles the whole page each time a menu is set up, 17 seconds on a
+// list of 2000 domains
+['click', 'keyup'].forEach(function (e) {
+    document.addEventListener(e, function () {
+        setTimeout(function () {
+            document.querySelectorAll('.op-page-header.dark').forEach(function (h) { h.classList.toggle('gr-over', !!h.querySelector('[data-popper-placement]:not(.hidden)')); });
+        });
+    }, true);
+});

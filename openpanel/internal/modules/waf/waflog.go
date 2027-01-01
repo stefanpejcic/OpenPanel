@@ -127,8 +127,12 @@ func domainLogTail(domain string, max int) []json.RawMessage {
 func wafLogSizes(domains []string) (sizes map[string]int64, seen bool) {
 	sizes = map[string]int64{}
 	want := map[string]string{}
+	own := ownWAFLogs(domains)
 	for _, d := range domains {
 		want[strings.ToLower(d)] = d
+		if !own[d] {
+			continue
+		}
 		if info, err := tenantfs.Stat(wafLogPath(d)); err == nil {
 			sizes[d] += info.Size()
 			seen = true

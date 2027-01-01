@@ -68,10 +68,28 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 {{end}}
 
-<section aria-label="{{.T.Get "Records Table"}}" x-data="dnsTypeFilter()">
+<style>
+/* on a phone each record is a small card, the table hid everything but the name behind the buttons */
+@media (max-width:639px){
+#dns-records thead{display:none}
+#dns-records tr.domain_row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"c n a" "c t a" "c v v";align-items:center;padding-block:.625rem;border-bottom:1px solid var(--color-gray-200)}
+.dark #dns-records tr.domain_row{border-color:var(--color-gray-800)}
+#dns-records tr.domain_row>td{position:static!important;width:auto!important;max-width:none;padding-block:.125rem!important;border:0!important;background:none!important;box-shadow:none!important;white-space:normal;text-align:start;overflow-wrap:anywhere}
+#dns-records tr.domain_row>td:nth-child(1){grid-area:c}
+#dns-records tr.domain_row>td:nth-child(2){grid-area:n}
+#dns-records tr.domain_row>td:nth-child(3){display:none}
+#dns-records tr.domain_row>td:nth-child(4){grid-area:t;font-size:.75rem}
+#dns-records tr.domain_row>td:nth-child(5){grid-area:v}
+#dns-records tr.domain_row>td:nth-child(6){grid-area:a}
+/* while a record is edited its TTL has to be there too */
+#dns-records tr.domain_row:has(input:not([type=checkbox]),select,textarea){grid-template-areas:"c n" "c l" "c t" "c v" "c a";grid-template-columns:auto minmax(0,1fr)}
+#dns-records tr.domain_row:has(input:not([type=checkbox]),select,textarea)>td:nth-child(3){display:block;grid-area:l}
+}
+</style>
+<section id="dns-records" aria-label="{{.T.Get "Records Table"}}" x-data="dnsTypeFilter()">
 <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-4 dark:border-gray-800">
-    <div>
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Edit DNS for"}} <span class="punycode">{{.Domain}}</span></h1>
+    <div class="min-w-0">
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Edit DNS for"}} <span class="punycode [overflow-wrap:anywhere]">{{.Domain}}</span></h1>
         <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Total DNS records:"}} <span id="total_records_count" class="font-medium tabular-nums text-gray-900 dark:text-gray-50">{{.TotalRecords}}</span></p>
     </div>
 
@@ -90,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </ul>
         </div>
     </div>
-    <div class="grid grid-cols-3 gap-2 sm:hidden">
+    <div class="flex flex-wrap gap-2 sm:hidden">
         <a href="/domains/edit-dns-zone/{{.Domain}}?view=code" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2"><i class="ri-code-line" aria-hidden="true"></i>{{.T.Get "Edit DNS file"}}</a>
         <a href="/domains/export-dns-zone/{{.Domain}}" target="_blank" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2"><i class="ri-download-line" aria-hidden="true"></i>{{.T.Get "Export zone"}}</a>
         <a href="#" data-drawer-target="drawer-right-restart-zone" data-drawer-show="drawer-right-restart-zone" data-drawer-placement="right" aria-controls="drawer-right-restart-zone" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2 text-red-600 dark:text-red-500"><i class="ri-refresh-line" aria-hidden="true"></i>{{.T.Get "Reset Zone"}}</a>
@@ -115,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
 
     {{template "bulk_open" (dict "T" .T "Table" "#filemanager_table" "Endpoint" (printf "/domains/dns/bulk/%s" .Domain))}}
-    <div class="overflow-x-auto">
+    <div class="relative overflow-x-auto">
             <table class="w-full border-t border-gray-200 text-sm dark:border-gray-800 [&>tbody>tr>td]:py-2.5 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8" id="filemanager_table">
                 <thead>
                     <tr>
@@ -428,7 +446,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             {{if .Comment}}
                                 <div class="flex items-start gap-2">
                                     <div class="min-w-0">{{.DisplayValue}}</div>
-                                    <div class="shrink-0"><div id="tooltip-manage-{{.LineNumber}}" role="tooltip" class="tooltip invisible absolute z-10 inline-block rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white opacity-0 shadow-xs transition-opacity duration-300 dark:bg-gray-800"><span class="hidden"> ; </span>{{.Comment}}<div class="tooltip-arrow" data-popper-arrow></div></div><span data-tooltip-target="tooltip-manage-{{.LineNumber}}" class="text-gray-400"><i class="ri-chat-1-line text-base leading-none" aria-hidden="true"></i></span></div>
+                                    <div class="shrink-0"><div id="tooltip-manage-{{.LineNumber}}" role="tooltip" class="tooltip invisible absolute z-10 inline-block max-w-xs [overflow-wrap:anywhere] rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white opacity-0 shadow-xs transition-opacity duration-300 dark:bg-gray-800"><span class="hidden"> ; </span>{{.Comment}}<div class="tooltip-arrow" data-popper-arrow></div></div><span data-tooltip-target="tooltip-manage-{{.LineNumber}}" class="text-gray-400"><i class="ri-chat-1-line text-base leading-none" aria-hidden="true"></i></span></div>
                                 </div>
                             {{else}}{{.DisplayValue}}{{end}}
                         </td>
@@ -736,8 +754,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
 
 <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
-    <div>
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Edit DNS file for"}} <span class="punycode">{{.Domain}}</span></h1>
+    <div class="min-w-0">
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Edit DNS file for"}} <span class="punycode [overflow-wrap:anywhere]">{{.Domain}}</span></h1>
         <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Please be cautious and make sure you understand the changes you are making."}}</p>
     </div>
 
@@ -754,7 +772,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </ul>
         </div>
     </div>
-    <div class="grid grid-cols-3 gap-2 sm:hidden">
+    <div class="flex flex-wrap gap-2 sm:hidden">
         <a href="/domains/edit-dns-zone/{{.Domain}}?view=table" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2"><i class="ri-table-line" aria-hidden="true"></i>{{.T.Get "Edit as table"}}</a>
         <a href="/domains/export-dns-zone/{{.Domain}}" target="_blank" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2"><i class="ri-download-line" aria-hidden="true"></i>{{.T.Get "Download file"}}</a>
         <a href="#" data-drawer-target="drawer-right-restart-zone" data-drawer-show="drawer-right-restart-zone" data-drawer-placement="right" aria-controls="drawer-right-restart-zone" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 px-2 text-red-600 dark:text-red-500"><i class="ri-refresh-line" aria-hidden="true"></i>{{.T.Get "Reset Zone"}}</a>
@@ -848,7 +866,7 @@ document.getElementById('save_zone_button').addEventListener('click', function()
 
 {{if .Picks}}
 
-{{$T := .T}}{{$zones := .Zones}}
+{{$T := .T}}
 <div x-data="{ q: '' }">
 <!-- #domains is the picker the upstream page had, choosing one opens its zone -->
 <div class="flex flex-col gap-2 px-4 pb-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
@@ -878,7 +896,7 @@ document.getElementById('save_zone_button').addEventListener('click', function()
     </thead>
     <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
         {{range .Picks}}
-        {{$pick := .}}{{$zone := false}}{{range $zones}}{{if eq .Domain $pick.Domain}}{{$zone = .}}{{end}}{{end}}
+        {{$zone := index $.ZoneOf .Domain}}
         <tr x-show="q === '' || $el.dataset.search.includes(q.toLowerCase())" data-search="{{lower .Domain}}" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
             <td class="px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 dark:text-gray-50">
                 {{if .Disabled}}<span class="punycode">{{.Domain}}</span>{{else}}<a href="/domains/edit-dns-zone/{{.Domain}}" class="hover:underline hover:underline-offset-4"><span class="punycode">{{.Domain}}</span></a>{{end}}

@@ -41,13 +41,14 @@ func domainWAFRow(domain string, detected map[string][]string) DomainWAFRow {
 	row.Level = parseWAFLevel(c)
 	active := parseWAFProfiles(c)
 	row.ProfileKeys = active
-	row.Recommended = recommendedNames(active, detected)
+	if len(detected) > 0 {
+		row.Recommended = recommendedNames(active, detected)
+	}
 	for _, key := range active {
 		if p, ok := profileByKey(key); ok {
 			row.Profiles = append(row.Profiles, p.Name)
 		}
 	}
-	row.Blocks = domainWAFStats(domain, 86400).Blocks
 	return row
 }
 

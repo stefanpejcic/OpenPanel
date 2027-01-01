@@ -6,6 +6,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -23,7 +24,8 @@ type DNSPageData struct {
 	ViewMode     string
 	Domains      []appctx.Domain // zone-having domains only, for the selector
 	Picks        []web.DomainPick
-	ZoneRecords  int // list page: records across all zones
+	ZoneOf       map[string]any // list page: the summary of a domain that has a zone
+	ZoneRecords  int            // list page: records across all zones
 	Rows         []ZoneRow
 	Serial       string
 	ZoneContent  string
@@ -75,12 +77,27 @@ func renderDNSListPage(a *appctx.App, w http.ResponseWriter, r *http.Request, do
 	var picks []web.DomainPick
 	var zones []ZoneSummary
 	total := 0
-	for _, d := range domainRows {
+	// every zone is read once and a few at a time, one by one 2000 domains take 9 seconds
+	type zoneInfo struct {
+		count string
+		sum   ZoneSummary
+	}
+	read := parallel.Map(domainRows, func(d DomainZoneRow) (z zoneInfo) {
+		if !d.ZoneFileExists {
+			return z
+		}
+		content, err := tenantfs.ReadFile(zoneFilePath(d.DomainURL))
+		if err == nil {
+			z.count = zoneRecords(string(content))
+		}
+		z.sum = summarizeZone(d.DomainURL, string(content))
+		return z
+	})
+	for i, d := range domainRows {
 		if d.ZoneFileExists {
 			withZone = append(withZone, appctx.Domain{DomainURL: d.DomainURL})
-			picks = append(picks, web.DomainPick{Domain: d.DomainURL, Detail: zoneRecordCount(d.DomainURL)})
-			content, _ := tenantfs.ReadFile(zoneFilePath(d.DomainURL))
-			z := summarizeZone(d.DomainURL, string(content))
+			picks = append(picks, web.DomainPick{Domain: d.DomainURL, Detail: read[i].count})
+			z := read[i].sum
 			zones = append(zones, z)
 			total += z.Records
 		} else {
@@ -91,7 +108,11 @@ func renderDNSListPage(a *appctx.App, w http.ResponseWriter, r *http.Request, do
 			picks = append(picks, web.DomainPick{Domain: d.DomainURL, Disabled: true, Note: note})
 		}
 	}
-	data := DNSPageData{LayoutData: layout, Domains: withZone, Picks: picks, Zones: zones, ZoneRecords: total}
+	zoneOf := make(map[string]any, len(zones))
+	for _, z := range zones {
+		zoneOf[z.Domain] = z
+	}
+	data := DNSPageData{LayoutData: layout, Domains: withZone, Picks: picks, Zones: zones, ZoneOf: zoneOf, ZoneRecords: total}
 	for _, v := range web.Nameservers(a.Config, auth.UserContext(r)) {
 		if v != "" {
 			data.Nameservers = append(data.Nameservers, v)

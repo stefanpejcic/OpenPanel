@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 // excludedRuleID and excludedTag are always the first (hidden) entry in SecRuleRemoveById/SecRuleRemoveByTag, stripped from what's shown/edited in the UI
@@ -149,4 +151,51 @@ func domainWAFStats(domain string, seconds int) wafLogStats {
 	timeWindow := time.Now().Unix() - int64(seconds)
 	eachDomainEntry(domain, func(l []byte) bool { return countWAFEntry(&stats, l, timeWindow) })
 	return stats
+}
+
+// wafStatsForDomains is domainWAFStats for a list of domains, all.log is read once for all of them
+func wafStatsForDomains(domains []string, seconds int) map[string]wafLogStats {
+	want := make(map[string]string, len(domains))
+	for _, d := range domains {
+		want[strings.ToLower(d)] = d
+	}
+	found := map[string]*wafLogStats{}
+	stats := func(d string) *wafLogStats {
+		if found[d] == nil {
+			found[d] = &wafLogStats{}
+		}
+		return found[d]
+	}
+	timeWindow := time.Now().Unix() - int64(seconds)
+	scanBackward(wafSharedLogPath(), func(l []byte) bool {
+		d, ok := hostOwner(want, logHost(l))
+		return ok && countWAFEntry(stats(d), l, timeWindow)
+	})
+	for d := range ownWAFLogs(domains) {
+		scanBackward(wafLogPath(d), func(l []byte) bool { return countWAFEntry(stats(d), l, timeWindow) })
+	}
+	out := make(map[string]wafLogStats, len(found))
+	for d, s := range found {
+		out[d] = *s
+	}
+	return out
+}
+
+// ownWAFLogs are the domains with a log of their own from older versions, one look in the folder instead of one per domain
+func ownWAFLogs(domains []string) map[string]bool {
+	out := map[string]bool{}
+	entries, err := tenantfs.ReadDir(wafLogDir)
+	if err != nil {
+		return out
+	}
+	have := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		have[e.Name()] = true
+	}
+	for _, d := range domains {
+		if have[d+".log"] {
+			out[d] = true
+		}
+	}
+	return out
 }

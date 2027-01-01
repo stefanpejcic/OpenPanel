@@ -9,6 +9,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -51,13 +52,12 @@ func handleEditDNSZone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	outputJSON := r.URL.Query().Get("output") == "json"
 
 	if domainParam == "" {
-		rows := make([]DomainZoneRow, 0, len(domainData))
-		for _, d := range domainData {
-			rows = append(rows, DomainZoneRow{
+		rows := parallel.Map(domainData, func(d appctx.Domain) DomainZoneRow {
+			return DomainZoneRow{
 				DomainID: d.DomainID, DomainName: d.Docroot, DomainURL: d.DomainURL,
 				ZoneFileExists: fileExists(zoneFilePath(d.DomainURL)),
-			})
-		}
+			}
+		})
 		if outputJSON {
 			dicts := make([]map[string]any, len(rows))
 			for i, row := range rows {
@@ -129,13 +129,9 @@ func handleEditDNSZone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderDNSTablePage(a, w, r, domainParam, rows, serialNumber, dnsZoneIssues, zoneDomains)
 }
 
-// zoneRecordCount is the number of records in a domain's zone, SOA left out like the zone table does
-func zoneRecordCount(domain string) string {
-	content, err := tenantfs.ReadFile(zoneFilePath(domain))
-	if err != nil {
-		return ""
-	}
-	return strconv.Itoa(len(buildZoneRows(parseZoneWithLineNumbers(string(content)))))
+// zoneRecords is the number of records in a zone, SOA left out like the zone table does
+func zoneRecords(content string) string {
+	return strconv.Itoa(len(buildZoneRows(parseZoneWithLineNumbers(content))))
 }
 
 func fileExists(path string) bool {

@@ -127,8 +127,14 @@ func handleWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	detected := detectProfilesForUser(r.Context(), a, userID)
 	var disabledDomains []string
 	wafRows := parallel.Map(domains, func(d appctx.Domain) DomainWAFRow { return domainWAFRow(d.DomainURL, detected[d.DomainURL]) })
+	names := make([]string, len(domains))
+	for i, d := range domains {
+		names[i] = d.DomainURL
+	}
+	logStats := wafStatsForDomains(names, 86400)
 	for i, d := range domains {
 		row := wafRows[i]
+		row.Blocks = logStats[d.DomainURL].Blocks
 		rows[d.DomainURL] = row
 		status := row.Status
 		modsecStatus[d.DomainURL] = status
