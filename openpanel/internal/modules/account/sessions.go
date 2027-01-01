@@ -25,6 +25,8 @@ import (
 type ActiveSession struct {
 	SessionToken string
 	IPAddress    string
+	Browser      string // "Chrome on Windows", empty when unknown
+	Login        string // what it was opened with, see logUserLogin
 	CreatedAt    string
 	ExpiresIn    string
 	Current      bool
@@ -64,7 +66,7 @@ func handleActiveSessions(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		}
 
 		sessionsList = append(sessionsList, ActiveSession{
-			SessionToken: token, IPAddress: ip, CreatedAt: createdAt, ExpiresIn: expiresIn,
+			SessionToken: token, IPAddress: ip, Browser: knownBrowser(data["browser"]), Login: data["login"], CreatedAt: createdAt, ExpiresIn: expiresIn,
 			Current: token == auth.SessionToken(r),
 		})
 	}
@@ -82,6 +84,37 @@ func handleActiveSessions(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Expires", "0")
 
 	renderActiveSessionsPage(a, w, r, sessionsList)
+}
+
+// knownBrowser is empty when the browser couldn't be told, so the page doesn't say "Unknown"
+func knownBrowser(b string) string {
+	if strings.HasPrefix(b, "Unknown") {
+		return ""
+	}
+	return b
+}
+
+// handleTerminateOtherSessions logs the account out everywhere but here
+func handleTerminateOtherSessions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserID(r)
+	current := auth.SessionToken(r)
+	if current == "" {
+		http.Redirect(w, r, "/account/sessions", http.StatusFound)
+		return
+	}
+	n := clearOtherUserSessions(r.Context(), a, userID, current)
+	sess, _ := a.Sessions.Get(r, session.CookieName)
+	if n == 0 {
+		flash.Add(sess, "info", web.Tr(a, r, "There are no other sessions."))
+	} else {
+		flash.Add(sess, "success", web.Tr(a, r, "All other sessions were logged out."))
+		if data, err := a.InjectData(r.Context(), userID); err == nil {
+			username, _ := data["current_username"].(string)
+			_ = logger.RecordUserAction(a.Config, username, fmt.Sprintf("logged out %d other sessions", n), reqip.ClientIP(r))
+		}
+	}
+	_ = a.Sessions.Save(r, w, sess)
+	http.Redirect(w, r, "/account/sessions", http.StatusFound)
 }
 
 // sessionTime turns the stored "2026-11-05T10:03:54.071078" into "2026-11-05 10:03:54", anything it can't read is kept as is
@@ -147,6 +180,7 @@ func RegisterSessions(mux *http.ServeMux, a *appctx.App) {
 		return auth.RequireLogin(a, "sessions")(h)
 	}
 	mux.Handle("GET /account/sessions", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleActiveSessions(a, w, r) }))
+	mux.Handle("POST /account/sessions/terminate-others", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleTerminateOtherSessions(a, w, r) }))
 	mux.Handle("POST /account/sessions/terminate/{session_token}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleTerminateSession(a, w, r) }))
 	mux.Handle("POST /account/sessions/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		web.ServeBulkDispatch(a, mux, w, r, sessionsBulkActions(web.RequestTranslator(a, r)), func(_, _, token string) (*web.BulkCall, web.BulkResult) {

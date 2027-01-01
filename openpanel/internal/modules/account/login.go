@@ -363,6 +363,7 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 		"created_at": time.Now().UTC().Format(isoLayout),
 		"username":   username,
 		"login":      via,
+		"browser":    browserFromUserAgent(r.UserAgent()),
 	}
 	if g := grants.From(r.Context()); g != "" {
 		data["grant"] = g
