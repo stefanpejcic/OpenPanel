@@ -16195,3 +16195,155 @@ msgstr ""
 #: internal/web/templates/dashboard/onboarding.html
 msgid "New default"
 msgstr ""
+
+#: internal/web/templates/files/_backups_v2_jobs.html
+msgid "Make it exactly as it was"
+msgstr ""
+
+#: internal/web/templates/files/_backups_v2_jobs.html
+msgid "Backing up the current files first"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "The server backs up your account on its own."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Open a backup to look inside, restore or download."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Find older backups"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "New backups are turned off for your account. You can still restore the ones below."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "New backups"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Older archive"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Some of your data couldn't be read when this backup was made."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Incomplete"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2.html
+msgid "Show more"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Restore all files"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Your current cron jobs are replaced with the ones from the backup."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Overwrite, newer files stay"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Files from the backup replace the ones you have. Files added since then are kept."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Files added since the backup are deleted. Your current files are backed up first."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Files, emails, databases and settings go back to how they were. Newer files and emails stay, but changes in databases since then are lost."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "The databases go back to how they were. Anything added to them since then is lost."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Emails from the backup come back. Newer emails stay."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "The DNS records go back to how they were. Later changes are lost."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "The web server settings of these domains go back to how they were. Later changes are lost."
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Delete newer files?"
+msgstr ""
+
+#: internal/web/templates/files/backups_v2_view.html
+msgid "Delete and restore"
+msgstr ""
+
+#: internal/modules/backupsv2/handlers.go
+msgid "Not restored: %(items)s"
+msgstr ""
+
+#: internal/modules/backupsv2/handlers.go
+msgid "Two downloads are already running. Wait for one to finish."
+msgstr ""
+
+#: internal/modules/backupsv2/list.go
+msgid "The domain isn't on your account."
+msgstr ""
+
+#: internal/modules/backupsv2/old.go
+msgid "Only files of a new backup can be made exactly as they were."
+msgstr ""
+
+#: internal/modules/backupsv2/old.go
+msgid "Too many items at once. Pick a folder instead."
+msgstr ""
+
+#: internal/modules/backupsv2/old.go
+msgid "Cron jobs of an older backup can't be downloaded on their own."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "The database couldn't be restored. It is the same as before."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "Nothing was restored, because the current files couldn't be backed up first."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "The database couldn't be restored and is damaged. Contact your hosting provider, they have a copy of it."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "The cron jobs in this backup use options that aren't allowed."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "This folder can't be made exactly as it was. Pick a smaller folder, or keep the newer files."
+msgstr ""
+
+#: internal/modules/backups/queue.go
+msgid "Cancelled while restoring, anything restored before that stays and a database can be left incomplete."
+msgstr ""
+
+#: internal/modules/backups/queue.go
+msgid "Interrupted, the panel restarted while this was running."
+msgstr ""
+
+#: internal/modules/backupsv2/restore.go
+msgid "Restored. The files from before are in the newest backup."
+msgstr ""
+
+#: internal/modules/backupsv2/opencli.go
+msgid "No file list for this backup, it was made before file browsing was available."
+msgstr ""

@@ -18,6 +18,7 @@ import { CacheScene } from "./cache-scene";
 import { CacheDatabase, CacheObject, CacheOpcache, CacheRules, CacheVarnish } from "./cache-shots";
 import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
 import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "./wp-shots";
+import { BackupsAccounts, BackupsDestination, BackupsFlow, BackupsRecover, BackupsRestore } from "./backups-shots";
 import { TorCli, TorExisting, TorFlow, TorIsolation, TorKeys } from "./tor-shots";
 import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
 
@@ -883,4 +884,145 @@ const tor: FeaturePageData = {
     ctaTitle: <>Your first .onion website, in a minute</>,
 };
 
-export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email, cache, tor];
+/* ------------------------------------------------------------------ */
+/* Backups                                                             */
+/* ------------------------------------------------------------------ */
+
+// docs/admin/backups/accounts.md and settings.md, docs/panel/backups/server-backups.md, docs/admin/multi-server/account-backups.md
+const backups: FeaturePageData = {
+    slug: "backups",
+    short: "Backups",
+    lead: "Incremental, encrypted backups of every account, with restores your users do themselves.",
+    metaTitle: "Hosting Panel with Incremental Encrypted Backups | OpenPanel",
+    metaDescription:
+        "Incremental backups of every hosting account to S3, SFTP, B2, Azure, Google Cloud, WebDAV or Dropbox. Encrypted, with restores of one file, database or mailbox.",
+    heroTitle: (
+        <>
+            Back up every day.
+            <br className="hidden landing-md:block" /> <Accent>Upload only what changed.</Accent>
+        </>
+    ),
+    heroText: (
+        <>
+            OpenPanel is a web hosting control panel with incremental backups built in. The server backs up every account on your schedule, encrypts it and sends only the changes to your storage. Your customers open any backup and take back what they need, without a ticket.
+        </>
+    ),
+    heroVisual: <BackupsFlow />,
+    heroBadges: ["Included in Enterprise", "Your own storage", "No agent or plugin to install"],
+    stats: [
+        { value: "8", label: "Kinds of storage", note: "From S3 and SFTP to Dropbox" },
+        { value: "1 key", label: "For every account", note: "Encrypted before it leaves the server" },
+        { value: "6", label: "Kinds of data in a backup", note: "Files, databases, emails, DNS and more" },
+    ],
+    sections: [
+        {
+            id: "restore",
+            title: "Customers restore it themselves",
+            text: "One deleted file shouldn't mean a support ticket, or rolling back a whole website. Users open a backup in their panel, look inside and restore just the part they need.",
+            points: [
+                "One file, folder, database, mailbox or DNS zone, or all of it",
+                "Keep files added after the backup, or go back to exactly how it was",
+                "Download anything from a backup without restoring it",
+            ],
+            visual: <BackupsRestore />,
+            visualAlt: "A backup opened in OpenPanel with one file selected and restored, the other files stay as they were",
+            panel: { page: "Backups", menu: "backups", art: "backups" },
+            docs: { label: "Restoring from a backup", to: "/docs/panel/backups/server-backups/" },
+            edition: "enterprise",
+        },
+        {
+            id: "storage",
+            title: "Your storage, your keys",
+            text: "Send backups to storage you already pay for. Everything is encrypted on the server first, with a separate key for each account, so the storage provider can't read it.",
+            points: [
+                "S3 compatible storage, SFTP, WebDAV, Azure Blob, Backblaze B2, Google Cloud, Dropbox or a mounted folder",
+                "Test the connection before you save",
+                "Download the keys and keep a copy off the server",
+            ],
+            visual: <BackupsDestination />,
+            visualAlt: "Backup settings with the destination changing between S3, SFTP, Backblaze B2 and WebDAV, and a working connection test",
+            docs: { label: "Backup settings", to: "/docs/admin/backups/settings/" },
+            edition: "enterprise",
+        },
+        {
+            id: "accounts",
+            title: "See right away which backup failed",
+            text: "All accounts are in one list, with the last good backup, the size and the reason when something went wrong. Get a message on Slack, Discord, Telegram or by email when a backup fails.",
+            points: [
+                "New accounts are backed up from the start",
+                "Resellers can use your storage or their own",
+                "Limits for CPU, memory and speed, so websites go first",
+                "Regular checks that the backups can be read",
+            ],
+            visual: <BackupsAccounts />,
+            visualAlt: "List of accounts in OpenAdmin with a failed backup on top, fixed by backing up again",
+            docs: { label: "Account backups", to: "/docs/admin/backups/accounts/" },
+            edition: "enterprise",
+        },
+        {
+            id: "recover",
+            title: "Lost a server? Make its accounts again on another",
+            text: (
+                <>
+                    With <PointLink to="/features/clustering/">several servers</PointLink> in one OpenAdmin, the master keeps the backup keys of the others. When a server is gone for good, choose its accounts and where they should go.
+                </>
+            ),
+            points: [
+                "Accounts come back from their newest backup, with websites, databases and mailboxes",
+                "Backups follow an account when you move it, nothing is uploaded again",
+                "If the old server returns, it stops backing up the accounts that moved",
+            ],
+            visual: <BackupsRecover />,
+            visualAlt: "Recover accounts page making the accounts of a lost server on another server, one after another",
+            docs: { label: "Backups of all servers", to: "/docs/admin/multi-server/account-backups/" },
+            edition: "enterprise",
+        },
+    ],
+    compareTitle: "Without a full copy every night",
+    compareSubtitle: "Many hosting panels pack every account into one large archive, again and again.",
+    compareRows: [
+        { feature: "Daily backup", typical: "The whole account, every time", openpanel: "Only what changed" },
+        { feature: "Restoring one file", typical: "Download and unpack the archive", openpanel: "Open the backup and choose it" },
+        { feature: "Who restores", typical: "Often the support team", openpanel: "The user, in their own panel" },
+        { feature: "Encryption", typical: "Optional or missing", openpanel: "Always on, one key per account" },
+        { feature: "Lost server", typical: "Import archives by hand", openpanel: "Choose accounts and a new server" },
+    ],
+    faq: [
+        {
+            question: "What is an incremental backup?",
+            answer: "A backup that only saves what changed since the last one. In OpenPanel the first backup of an account has everything, and the next ones add only new and changed data. You can still open and restore each of them as a full backup, and deleting an old one doesn't break the others.",
+        },
+        {
+            question: "Where can OpenPanel store backups?",
+            answer: "On S3 compatible storage, SFTP, WebDAV, Azure Blob Storage, Backblaze B2, Google Cloud Storage, Dropbox, or in a folder on the server such as a mounted network disk. SFTP logs in with an SSH key only.",
+        },
+        {
+            question: "What is in the backup of an account?",
+            answer: "Website files, databases, mailboxes, DNS zones, the web server settings of domains and cron jobs. You choose which of these to include and can leave out files by pattern, such as logs or cache folders.",
+        },
+        {
+            question: "Are the backups encrypted?",
+            answer: "Yes, always. Data is encrypted on the server before it's uploaded, with a separate key for every account. The backups can't be opened without the key, so download the keys from OpenAdmin and keep them in a safe place off the server.",
+        },
+        {
+            question: "Can my customers restore their own backups?",
+            answer: "Yes. Users see their backups on the Backups page in OpenPanel, where they can look inside, download and restore. The destination, the schedule and how long backups are kept are set by the administrator or the reseller.",
+        },
+        {
+            question: "How often are backups made?",
+            answer: "As often as you set: every few hours, every day, week or month, or on a cron schedule of your own. You can also start a backup by hand at any time. Old backups are kept for 14 days by default, or by number, or a few per day, week and month.",
+        },
+        {
+            question: "What happens to the backups I already have?",
+            answer: "They keep working. After the update the settings of your current backups are copied, turned off, and each account stays on its current backups until you move it. Old archives are not deleted and can still be restored.",
+        },
+        {
+            question: "Which edition has incremental backups?",
+            answer: "They are in OpenPanel Enterprise, at no extra cost. You only pay for the storage you choose.",
+        },
+    ],
+    related: [{ label: "Multi-Server", text: "All your servers in one OpenAdmin, with accounts that move between them.", to: "/features/clustering/" }],
+    ctaTitle: <>Backups you don&apos;t have to think about</>,
+};
+
+export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email, cache, backups, tor];

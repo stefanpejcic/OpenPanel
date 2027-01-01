@@ -60,7 +60,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Files group
-	if has("filemanager", "trash", "ftp", "disk_usage", "backups", "backup_wizard", "inodes", "malware_scan", "fix_permissions") {
+	if has("filemanager", "trash", "ftp", "disk_usage", "backups_v2", "backups", "backup_wizard", "inodes", "malware_scan", "fix_permissions") {
 		var links []NavLink
 		if allowed["filemanager"] {
 			links = append(links,
@@ -76,7 +76,12 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 			)
 		}
 		links = add(links, "ftp", "/ftp", "FTP accounts", strings.HasPrefix(path, "/ftp"), "")
-		links = add(links, "backups", "/backups", "Backups", strings.HasPrefix(path, "/backups"), "")
+		links = add(links, "backups_v2", "/backups-v2", "Backups", strings.HasPrefix(path, "/backups-v2"), "")
+		oldLabel := "Backups"
+		if allowed["backups_v2"] {
+			oldLabel = "Older archive"
+		}
+		links = add(links, "backups", "/backups", oldLabel, path == "/backups" || strings.HasPrefix(path, "/backups/"), "")
 		links = add(links, "backup_wizard", "/backup-wizard", "Backup wizard", strings.HasPrefix(path, "/backup-wizard"), "")
 		links = add(links, "malware_scan", "/malware-scanner", "ClamAV scanner", strings.HasPrefix(path, "/malware-scanner"), "")
 		links = add(links, "disk_usage", "/disk-usage/", "Disk usage", strings.HasPrefix(path, "/disk-usage"), "")

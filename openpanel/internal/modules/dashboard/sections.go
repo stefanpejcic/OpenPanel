@@ -131,6 +131,7 @@ func allSections() []Section {
 			{"fix_permissions", "/fix-permissions", "bi-file-binary-fill", "Fix Permissions", "", false},
 		}},
 		{Key: "backups", Title: "Backups", Icon: "bi-cloud-check", Items: []SectionItem{
+			{"backups_v2", "/backups-v2", "bi-folder-check", "Backups", "", false},
 			{"backups", "/backups", "bi-folder-check", "Backups", "", false},
 			{"backups", "/backups/list", "bi-arrow-counterclockwise", "Restore", "", false},
 			{"backups", "/backups/settings", "bi-gear", "Configuration", "", false},
@@ -245,6 +246,7 @@ func classicSections() []Section {
 			{"ftp", "/ftp", "bi-folder-symlink-fill", "FTP Accounts", "", false},
 			{"ftp", "/ftp/connections", "bi-folder-symlink", "FTP Connections", "", false},
 			{"disk_usage", "/disk-usage/", "bi-folder-plus", "Disk Usage", "", false},
+			{"backups_v2", "/backups-v2", "bi-folder-check", "Backups", "", false},
 			{"backups", "/backups", "bi-folder-check", "Backups", "", false},
 			{"backup_wizard", "/backup-wizard", "bi-cloud-arrow-down", "Backup Wizard", "", false},
 			{"inodes", "/inodes-explorer", "bi-folder-x", "Inodes Explorer", "", false},
@@ -494,6 +496,7 @@ func plannerSections() []Section {
 			{"fix_permissions", "/fix-permissions", "ri-file-code-line", "Fix permissions", "", false},
 		}},
 		{Key: "backups", Title: "Backups", Icon: "ri-cloud-line", Items: []SectionItem{
+			{"backups_v2", "/backups-v2", "ri-folder-check-line", "Backups", "", false},
 			{"backups", "/backups", "ri-folder-check-line", "Backups", "", false},
 			{"backups", "/backups/list", "ri-arrow-go-back-line", "Restore", "", false},
 			{"backups", "/backups/settings", "ri-settings-3-line", "Configuration", "", false},
@@ -610,6 +613,7 @@ func plannerClassicSections() []Section {
 			{"ftp", "/ftp", "ri-folder-shared-line", "FTP accounts", "", false},
 			{"ftp", "/ftp/connections", "ri-folder-shared-line", "FTP connections", "", false},
 			{"disk_usage", "/disk-usage/", "ri-folder-add-line", "Disk usage", "", false},
+			{"backups_v2", "/backups-v2", "ri-folder-check-line", "Backups", "", false},
 			{"backups", "/backups", "ri-folder-check-line", "Backups", "", false},
 			{"backup_wizard", "/backup-wizard", "ri-download-cloud-2-line", "Backup wizard", "", false},
 			{"inodes", "/inodes-explorer", "ri-folder-forbid-line", "Inodes explorer", "", false},

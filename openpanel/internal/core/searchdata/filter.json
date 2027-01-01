@@ -205,6 +205,13 @@
     "synonyms": "filezilla sftp user"
   },
   {
+    "description": "Scheduled backups, to restore or download everything or only one file, database or mailbox.",
+    "link": "/backups-v2",
+    "module": "backups_v2",
+    "name": "Backups",
+    "synonyms": "restore backup download backup export copy undo"
+  },
+  {
     "description": "When backups run, what they include, how long they are kept and who hears about it.",
     "link": "/backups",
     "module": "backups",

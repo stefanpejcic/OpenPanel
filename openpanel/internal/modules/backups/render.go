@@ -227,6 +227,7 @@ type restoreDB struct {
 	Name     string `json:"name"`
 	Engine   string `json:"engine,omitempty"`
 	SizeText string `json:"size_text,omitempty"`
+	Bytes    int64  `json:"-"`
 }
 
 // docker-volume-backup names archives <user>-%Y-%m-%dT%H-%M-%S, in the container's UTC
@@ -279,7 +280,7 @@ func restoreItems(backups []BackupInfo, userHome string, domains map[string]bool
 		for _, db := range b.Databases {
 			row := restoreDB{Name: db, Engine: b.DatabaseEngines[db]}
 			if size, ok := b.DatabaseSizes[db]; ok {
-				row.SizeText = formatSize(size)
+				row.SizeText, row.Bytes = formatSize(size), size
 			}
 			item.Databases = append(item.Databases, row)
 		}

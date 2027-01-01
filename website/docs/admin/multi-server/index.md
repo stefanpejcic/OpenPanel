@@ -17,6 +17,7 @@ All of this is under **Dashboard > Multi-server** on the master.
 - [Work with all servers](all-servers): switch servers, see data from all of them and apply settings everywhere.
 - [Sync settings](sync-settings) from the master and choose how each slave follows it.
 - [Move accounts](move-accounts) between servers.
+- [Backups of all servers](account-backups): one list, shared settings, and recovering the accounts of a lost server.
 - [Manage servers](manage-servers): update, promote a slave to master, remove or leave.
 
 ## Requirements

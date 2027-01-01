@@ -237,6 +237,8 @@ tags:
   description: Requires the `activity` feature to be enabled on the account's plan.
 - name: Backups
   description: Requires the `backups` feature to be enabled on the account's plan.
+- name: Server Backups
+  description: Requires the `backups_v2` feature to be enabled on the account's plan.
 paths:
   /api/login:
     post:
@@ -15405,6 +15407,202 @@ paths:
           description: File download.
           content:
             application/gzip:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2:
+    get:
+      summary: "List all backups of the account, newest first: the ones the server makes and the older .tar.gz archives (old is true). status says if backups are on and what runs now."
+      operationId: get_backups_v2
+      tags:
+      - Server Backups
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/jobs:
+    get:
+      summary: "List the account's restore queue (queued and running, with live progress) and log (finished restores with status and message)."
+      operationId: get_backups_v2_jobs
+      tags:
+      - Server Backups
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/jobs/cancel:
+    post:
+      summary: "Stop a queued or running restore. Anything restored before that stays."
+      operationId: post_backups_v2_jobs_cancel
+      tags:
+      - Server Backups
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"id": {"type": "string", "description": "Job id from /api/backups-v2/jobs."}}, "required": ["id"]}
+            example: {"id": "0123456789abcdef"}
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/older/refresh:
+    post:
+      summary: "Look for older .tar.gz archives at their destination in the background."
+      operationId: post_backups_v2_older_refresh
+      tags:
+      - Server Backups
+      responses:
+        '202':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/{id}:
+    get:
+      summary: "Show what is in one backup: databases, mailboxes, DNS zones and VirtualHosts. Their key is what a restore or download takes as an item. id comes from /api/backups-v2."
+      operationId: get_backups_v2_id
+      tags:
+      - Server Backups
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id of the backup from /api/backups-v2.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/{id}/files:
+    get:
+      summary: "List one folder of the website files in a backup. Add ?path=example.com for a folder, without it you get the top one."
+      operationId: get_backups_v2_id_files
+      tags:
+      - Server Backups
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id of the backup from /api/backups-v2.
+        schema:
+          type: string
+      - name: path
+        in: query
+        required: false
+        description: Folder of the website files.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/{id}/restore:
+    post:
+      summary: "Add a restore to the queue and answer right away with the job ids, poll /api/backups-v2/jobs for the result. With mode overwrite files added since the backup stay, with exact they are deleted, after a new backup of the current files is made."
+      operationId: post_backups_v2_id_restore
+      tags:
+      - Server Backups
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id of the backup from /api/backups-v2.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"kind": {"type": "string", "enum": ["files", "database", "mailbox", "dns", "vhost", "crons", "all"], "description": "What to restore. all takes no items and restores everything your plan has."}, "items": {"type": "array", "items": {"type": "string"}, "description": "Keys from the backup: paths of files and folders (/ is all of them), mysql:name or postgres:name, user@example.com, or domains. Not used for crons and all."}, "mode": {"type": "string", "enum": ["overwrite", "exact"], "default": "overwrite", "description": "Only for files. exact also deletes files that aren't in the backup."}}, "required": ["kind"]}
+            example: {"kind": "files", "items": ["example.com/wp-content"], "mode": "overwrite"}
+      responses:
+        '202':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/backups-v2/{id}/download:
+    post:
+      summary: "Download one item of a backup. Folders and mailboxes come as .tar.gz, the rest as plain files. kind all is only for older archives."
+      operationId: post_backups_v2_id_download
+      tags:
+      - Server Backups
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id of the backup from /api/backups-v2.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"kind": {"type": "string", "enum": ["files", "database", "mailbox", "dns", "vhost", "crons", "all"], "description": "What to download."}, "item": {"type": "string", "description": "One key from the backup, like in items of a restore. Not used for crons and all."}}, "required": ["kind"]}
+            example: {"kind": "database", "item": "mysql:example_wp"}
+      responses:
+        '200':
+          description: File download.
+          content:
+            application/octet-stream:
               schema:
                 type: string
                 format: binary

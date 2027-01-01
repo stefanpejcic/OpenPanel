@@ -12,6 +12,7 @@ var toolDescs = map[string]string{
 	"/ftp":                                 "Lists your FTP accounts and the folder each one has access to.",
 	"/ftp/connections":                     "Current FTP sessions of all sub-accounts.",
 	"/disk-usage/":                         "Browse folders to see how much space each one uses. Click a folder to drill into it.",
+	"/backups-v2":                          "Scheduled backups, to restore or download everything or only one file, database or mailbox.",
 	"/backups":                             "When backups run, what they include, how long they are kept and who hears about it.",
 	"/backup-wizard":                       "Create and download backups of your account.",
 	"/inodes-explorer":                     "Browse folders to see how many inodes (files) each one contains.",

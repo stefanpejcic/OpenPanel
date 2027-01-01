@@ -145,8 +145,8 @@ export const integrations: IntegrationsType = {
             name: "Backups",
             icon: Backup,
             description:
-                "Users configure their own backup schedules, choose exactly what to back up, and restore from a wide range of supported destinations.",
-            url: "/docs/panel/backups/",
+                "Incremental, encrypted backups of every account to your own storage. Users open any backup and restore one file, a database or everything.",
+            url: "/features/backups/",
             status: "enterprise",
         },
         {

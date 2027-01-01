@@ -22,6 +22,8 @@ type restoreProgress struct {
 	stepFrom  time.Time
 	steps     []stepTiming
 	now       func() time.Time
+	// fixed is a percent somebody else counted, nil when it comes from the bytes
+	fixed *float64
 }
 
 // stepTiming is how long one step took, kept in the log so it shows where the time went
@@ -120,6 +122,18 @@ func (p *restoreProgress) closeStepLocked() {
 	p.steps = append(p.steps, stepTiming{Step: p.step, Detail: p.detail, Seconds: secs})
 }
 
+// report is for a restore that runs in another process, percent is -1 while it isn't known
+func (p *restoreProgress) report(step, detail string, percent int) {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.setStepLocked(step, detail)
+	f := float64(percent)
+	p.fixed = &f
+}
+
 func (p *restoreProgress) item() {
 	if p == nil {
 		return
@@ -192,6 +206,9 @@ func (p *restoreProgress) view() *progressView {
 		if elapsed := now.Sub(p.started).Seconds(); overall >= 0.02 && elapsed >= 3 {
 			v.ETA = elapsed * (1 - overall) / overall
 		}
+	}
+	if p.fixed != nil {
+		v.Percent = *p.fixed
 	}
 	return v
 }

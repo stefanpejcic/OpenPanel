@@ -544,7 +544,7 @@ func heroMalware(in *heroInput) *Hero {
 	}
 	return &Hero{Key: "malware", Tone: "bad", Art: "security", Title: title,
 		Text:  in.t.Get("Found on %(day)s and locked away, so it can't run. Check if a website needs a clean copy of those files.", "day", in.day(f.At)),
-		Links: in.links("malware_scan", "See the files", "/malware-scanner/quarantine", "backups", "Restore a backup", "/backups")}
+		Links: in.links("malware_scan", "See the files", "/malware-scanner/quarantine", "backups_v2", "Restore a backup", "/backups-v2", "backups", "Restore a backup", "/backups")}
 }
 
 func heroNoDomain(in *heroInput) *Hero {
@@ -674,7 +674,7 @@ func heroBackup(in *heroInput) *Hero {
 	return &Hero{Key: "backup", Tone: "warn", Art: "backups", Title: in.t.Get("No backup for %(days)s days", "days", strconv.Itoa(f.N)),
 		Text:  in.t.Get("What changed since then can't be brought back if something breaks."),
 		Line:  &HeroLine{From: in.t.Get("Last backup"), FromSub: in.day(f.At), To: in.t.Get("Today"), ToSub: in.day(in.now), Pct: 100},
-		Links: in.links("backups", "See the backups", "/backups")}
+		Links: in.links("backups_v2", "See the backups", "/backups-v2", "backups", "See the backups", "/backups")}
 }
 
 // heroNoBackup waits until there is something to lose, a new account gets its first steps

@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/autoinstaller"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/backupsv2"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backupwizard"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/botcontrol"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cache"
@@ -146,7 +147,11 @@ var configured = map[string]Registrar{
 		appinstall.RegisterGitDetect(mux, a)
 		appinstall.RegisterGitDetectAPI(mux, a)
 	},
-	"backups":  func(mux *http.ServeMux, a *appctx.App) { backups.Register(mux, a); backups.RegisterAPI(mux, a) },
+	"backups": func(mux *http.ServeMux, a *appctx.App) { backups.Register(mux, a); backups.RegisterAPI(mux, a) },
+	"backups_v2": func(mux *http.ServeMux, a *appctx.App) {
+		backupsv2.Register(mux, a)
+		backupsv2.RegisterAPI(mux, a)
+	},
 	"domains":  func(mux *http.ServeMux, a *appctx.App) { domains.Register(mux, a); domains.RegisterAPI(mux, a) },
 	"drupal":   func(mux *http.ServeMux, a *appctx.App) { drupal.Register(mux, a); drupal.RegisterAPI(mux, a) },
 	"flarum":   func(mux *http.ServeMux, a *appctx.App) { flarum.Register(mux, a); flarum.RegisterAPI(mux, a) },

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -216,7 +217,19 @@ func (a *App) LoadUserFeatures(ctx context.Context, username, userContext string
 	if err != nil {
 		return nil, err
 	}
-	return a.withoutDisabledModules(features), nil
+	return a.withOneBackups(ctx, username, a.withoutDisabledModules(features)), nil
+}
+
+// BackupKinds is set by the backups_v2 module, it says if an account sees its old backups and if it has the server's own ones
+var BackupKinds func(ctx context.Context, a *App, username string) (old, v2 bool)
+
+// withOneBackups drops backups_v2 while the server makes no backups of the account and has none, and the old backups once it does
+func (a *App) withOneBackups(ctx context.Context, username string, features []string) []string {
+	if BackupKinds == nil || !a.ModuleEnabled("backups_v2") || !slices.Contains(features, "backups_v2") {
+		return features
+	}
+	old, v2 := BackupKinds(ctx, a, username)
+	return slices.DeleteFunc(features, func(f string) bool { return f == "backups" && !old || f == "backups_v2" && !v2 })
 }
 
 func loadFeaturesFromFile(path string) ([]string, error) {
@@ -314,6 +327,10 @@ func (a *App) upsellAllowedModules(ctx context.Context, plan PlanDetails, allowe
 	}
 	var result []string
 	for _, m := range a.EnabledModules {
+		// the server's own backups are for the admin to turn on, a bigger plan doesn't do that
+		if m == "backups_v2" || m == "backups" && allowed["backups_v2"] {
+			continue
+		}
 		if !allowed[m] && upsellFeatureSet[m] {
 			result = append(result, m)
 		}

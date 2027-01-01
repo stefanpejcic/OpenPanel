@@ -107,9 +107,10 @@ export const CATEGORIES: Category[] = [
         lead: "Users manage their own files and backups, and accounts move over from cPanel in one step.",
         points: [
             "File manager without upload limits, FTP sub-users",
-            "Scheduled backups and self-service restores",
+            "Incremental, encrypted backups and self-service restores",
             "Import full cPanel account backups",
         ],
+        pages: [{ label: "Backups", to: "/features/backups/" }],
         screenshot: "/img/openpanel-screenshots/files/backups_list-everything.png",
         alt: "Backups list",
         items: ["File Manager", "FTP", "Backups", "Disk & Inodes Usage", "Web Terminal", "cPanel Migration"],

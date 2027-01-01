@@ -59,6 +59,8 @@ If a service the account needs isn't running on the new server after the copy, t
 
 When a move fails, or the old server restarts in the middle of it, the partial copy is removed and an account that was already suspended for the last copy is started again.
 
+[Account backups](/docs/admin/multi-server/account-backups/#moving-an-account) continue on the new server, older backups included.
+
 An account with a dedicated IP address gets the shared IP address of the new server, since the dedicated one belongs to the old server. Assign it another dedicated IP there if it needs one.
 
 The move uses [`opencli user-transfer`](/docs/opencli/user/#transfer-user), which you can also run yourself between any two servers.

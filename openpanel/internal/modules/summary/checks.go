@@ -17,6 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/backupsv2"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
@@ -669,6 +670,9 @@ var backupDateRE = regexp.MustCompile(`(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)`)
 
 // checkBackups looks at the newest backup, skipped when the admin manages backups for this account
 func (b *builder) checkBackups() {
+	if b.can("backups_v2") && b.checkServerBackups() {
+		return
+	}
 	if !b.can("backups") || backups.AdminManagedBackups(b.userContext) {
 		return
 	}
@@ -717,6 +721,29 @@ func (b *builder) checkBackups() {
 	}
 	b.fact(Fact{Kind: "backup_ok", At: newest})
 	b.good("Your account was backed up on " + newest.Format("2 January") + ".")
+}
+
+// lastServerBackup is swapped in tests
+var lastServerBackup = backupsv2.Last
+
+// checkServerBackups is checkBackups for the ones the server makes, false when it doesn't make them for this account
+func (b *builder) checkServerBackups() bool {
+	last, on := lastServerBackup(context.Background(), b.username)
+	if !on {
+		return false
+	}
+	// the first one is still to come, there is nothing for the user to do about it
+	if last.IsZero() {
+		return true
+	}
+	if age := int(b.to.Sub(last).Hours() / 24); age > 7 {
+		b.fact(Fact{Kind: "backup", N: age, At: last})
+		b.look(Item{Title: fmt.Sprintf("Your newest backup is %d days old", age), Detail: "Your hosting provider makes the backups, ask them why there isn't a newer one.", Action: "See the backups", Link: "/backups-v2"})
+		return true
+	}
+	b.fact(Fact{Kind: "backup_ok", At: last})
+	b.good("Your account was backed up on " + last.Format("2 January") + ".")
+	return true
 }
 
 // sizeBytes parses mailbox sizes like 512M, 1G or 1024K

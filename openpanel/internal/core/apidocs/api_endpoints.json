@@ -7632,5 +7632,140 @@
         }
       }
     ]
+  },
+  {
+    "group": "Server Backups",
+    "feature": "backups_v2",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/backups-v2",
+        "description": "List all backups of the account, newest first: the ones the server makes and the older .tar.gz archives (old is true). status says if backups are on and what runs now."
+      },
+      {
+        "method": "GET",
+        "path": "/api/backups-v2/jobs",
+        "description": "List the account's restore queue (queued and running, with live progress) and log (finished restores with status and message)."
+      },
+      {
+        "method": "POST",
+        "path": "/api/backups-v2/jobs/cancel",
+        "description": "Stop a queued or running restore. Anything restored before that stays.",
+        "body": {
+          "id": "0123456789abcdef"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Job id from /api/backups-v2/jobs."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/backups-v2/older/refresh",
+        "description": "Look for older .tar.gz archives at their destination in the background."
+      },
+      {
+        "method": "GET",
+        "path": "/api/backups-v2/<id>",
+        "description": "Show what is in one backup: databases, mailboxes, DNS zones and VirtualHosts. Their key is what a restore or download takes as an item. id comes from /api/backups-v2."
+      },
+      {
+        "method": "GET",
+        "path": "/api/backups-v2/<id>/files",
+        "description": "List one folder of the website files in a backup. Add ?path=example.com for a folder, without it you get the top one.",
+        "params": "path"
+      },
+      {
+        "method": "POST",
+        "path": "/api/backups-v2/<id>/restore",
+        "description": "Add a restore to the queue and answer right away with the job ids, poll /api/backups-v2/jobs for the result. With mode overwrite files added since the backup stay, with exact they are deleted, after a new backup of the current files is made.",
+        "body": {
+          "kind": "files",
+          "items": [
+            "example.com/wp-content"
+          ],
+          "mode": "overwrite"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "files",
+                "database",
+                "mailbox",
+                "dns",
+                "vhost",
+                "crons",
+                "all"
+              ],
+              "description": "What to restore. all takes no items and restores everything your plan has."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Keys from the backup: paths of files and folders (/ is all of them), mysql:name or postgres:name, user@example.com, or domains. Not used for crons and all."
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "overwrite",
+                "exact"
+              ],
+              "default": "overwrite",
+              "description": "Only for files. exact also deletes files that aren't in the backup."
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/backups-v2/<id>/download",
+        "description": "Download one item of a backup. Folders and mailboxes come as .tar.gz, the rest as plain files. kind all is only for older archives.",
+        "body": {
+          "kind": "database",
+          "item": "mysql:example_wp"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "files",
+                "database",
+                "mailbox",
+                "dns",
+                "vhost",
+                "crons",
+                "all"
+              ],
+              "description": "What to download."
+            },
+            "item": {
+              "type": "string",
+              "description": "One key from the backup, like in items of a restore. Not used for crons and all."
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      }
+    ]
   }
 ]

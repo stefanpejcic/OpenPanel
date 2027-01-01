@@ -702,6 +702,10 @@ Customize options:
 
 ## Backups
 
+:::warning Deprecated
+Use [Account Backups](#account-backups) instead. Accounts that have these backups keep them until you move them.
+:::
+
 The **`backups`** module allows users to configure their own backups: what to backup, destination, retention, schedule, etc.
 
 When enabled:
@@ -711,6 +715,20 @@ When enabled:
 When disabled:
 * Users do not have access to the *Backups > Overview*, *Configuration* and *Destination* pages.
 * [Administrators need to configure backups for the user](/docs/articles/backups/configuring-backups/#1-admin-configured).
+
+## Account Backups
+
+*Requires an Enterprise license. It's turned on when you add the license.*
+
+The **`backups_v2`** module lets users look inside, restore and download the [backups the server makes](/docs/admin/backups/accounts/) of their account. The destination, schedule and retention are set by the administrator or the reseller.
+
+When enabled:
+* Users whose account is backed up can access the [**Backups** page](/docs/panel/backups/server-backups/).
+
+When disabled:
+* Users can not access their backups, the server still makes them.
+
+If a plan has both `backups` and `backups_v2`, the user sees the old **Backups** page until you turn on the new backups for the account.
 
 ## Backup wizard
 

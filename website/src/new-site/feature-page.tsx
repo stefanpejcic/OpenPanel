@@ -66,6 +66,7 @@ const PANELS: Record<string, Panel> = {
     containers: { page: "Containers", menu: "containers", art: "containers" },
     email: { page: "Emails", menu: "email", art: "emails" },
     cache: { page: "Cache", menu: "cache", art: "cache" },
+    backups: { page: "Account backups", admin: true, menu: "backups", art: "backups" },
     tor: { page: "Domains", menu: "domains", art: "tor" },
 };
 

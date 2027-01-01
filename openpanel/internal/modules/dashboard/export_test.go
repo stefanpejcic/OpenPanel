@@ -89,7 +89,7 @@ var HeroCases = []HeroCase{
 }
 
 // HeroFeatures are all the features a button of the hero asks for
-var HeroFeatures = []string{"disk_usage", "inodes", "services", "docker", "domains", "domain_suspend", "ssl", "dns", "malware_scan", "backups", "wordpress", "filemanager", "email_track", "emails",
+var HeroFeatures = []string{"disk_usage", "inodes", "services", "docker", "domains", "domain_suspend", "ssl", "dns", "malware_scan", "backups", "backups_v2", "wordpress", "filemanager", "email_track", "emails",
 	"webmail", "usage", "crons", "php", "summary", "twofa", "error_logs", "domain_logs"}
 
 // heroIn is a healthy account with a website, a database and every feature

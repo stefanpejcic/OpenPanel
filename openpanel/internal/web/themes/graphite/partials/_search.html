@@ -23,7 +23,7 @@
                     {{if .UserAllowed.autoinstaller}}<a href="/auto-installer"><i class="ri-window-line" aria-hidden="true"></i>{{.T.Get "New website"}}</a>{{end}}
                     {{if .UserAllowed.mysql}}<a href="/mysql/new"><i class="ri-database-2-line" aria-hidden="true"></i>{{.T.Get "New database"}}</a>{{end}}
                     {{if .UserAllowed.filemanager}}<a href="/files"><i class="ri-folder-line" aria-hidden="true"></i>{{.T.Get "File manager"}}</a>{{end}}
-                    {{if .UserAllowed.backups}}<a href="/backups"><i class="ri-archive-line" aria-hidden="true"></i>{{.T.Get "Backups"}}</a>{{end}}
+                    {{if .UserAllowed.backups_v2}}<a href="/backups-v2"><i class="ri-archive-line" aria-hidden="true"></i>{{.T.Get "Backups"}}</a>{{else if .UserAllowed.backups}}<a href="/backups"><i class="ri-archive-line" aria-hidden="true"></i>{{.T.Get "Backups"}}</a>{{end}}
                     {{if .UserAllowed.account}}<a href="/account"><i class="ri-user-line" aria-hidden="true"></i>{{.T.Get "Account"}}</a>{{end}}
                 </div>
                 <ul class="op-pal-list" aria-labelledby="searchInput" id="filteredDropdown" x-show="dropdownItems.length">

@@ -1,0 +1,193 @@
+{{define "bk2_picks"}}
+<ul class="divide-y divide-gray-200 border-y border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
+    <template x-for="p in lists[tab]" :key="p.key">
+        <li class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 sm:px-6 lg:px-8 dark:hover:bg-gray-900/60">
+            <input type="checkbox" :id="'pick-' + p.key" :disabled="!!p.blocked" :checked="!!picked[p.key]" @change="picked[p.key] = $event.target.checked" :aria-label="p.name"/>
+            <label :for="'pick-' + p.key" class="min-w-0 flex-1">
+                <span class="block break-all text-gray-900 dark:text-gray-50" x-text="p.name"></span>
+                <span x-show="p.blocked || p.engine || p.messages" class="block text-xs text-gray-500 dark:text-gray-400" x-text="p.blocked || (p.engine ? { mysql: 'MySQL', postgres: 'PostgreSQL' }[p.engine] : {{toJSON (.T.Get "Emails")}} + ': ' + p.messages)"></span>
+            </label>
+            <span class="whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="size(p.bytes)"></span>
+            <button type="button" x-show="!(b.old && tab === 'dns')" @click="download(b.id, tab, p.key)" title="{{.T.Get "Download"}}" :aria-label="{{toJSON (.T.Get "Download")}} + ' ' + p.name" class="{{template "bk2_icon"}}"><i class="ri-download-line" aria-hidden="true"></i></button>
+        </li>
+    </template>
+</ul>
+{{end}}
+
+{{define "alpine_plugins"}}{{end}}
+
+{{define "content"}}
+<!-- START templates/files/backups_v2_view.html -->
+{{template "bk2_script" .}}
+
+<section aria-label="{{.T.Get "Backup"}}" x-data="backupView()" x-init="start(); open(tab)">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div class="min-w-0">
+            <a href="/backups-v2" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"><i class="ri-arrow-left-s-line" aria-hidden="true"></i>{{.T.Get "Backups"}}</a>
+            <h1 class="mt-1 text-lg font-semibold break-words text-gray-900 dark:text-gray-50" x-text="known(b.time) ? date(b.time) : b.id"></h1>
+            <p class="text-sm text-gray-500"><span x-text="size(b.bytes)"></span><span x-show="b.old"> · {{.T.Get "Older archive"}}</span></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {{if and .D.Old .D.Everything}}<button type="button" @click="download(b.id, 'all')" class="{{template "bk2_btn"}}"><i class="ri-download-line" aria-hidden="true"></i>{{.T.Get "Download"}}</button>{{end}}
+            {{if .D.Has}}<button type="button" @click="askRestore('all', [])" class="{{template "bk2_primary"}}"><i class="ri-history-line" aria-hidden="true"></i>{{.T.Get "Restore all"}}</button>{{end}}
+        </div>
+    </div>
+
+    {{if .D.Incomplete}}<p class="mx-4 mb-4 rounded-md bg-yellow-50 p-3 text-sm text-yellow-900 sm:mx-6 lg:mx-8 dark:bg-yellow-400/10 dark:text-yellow-500"><i class="ri-error-warning-line" aria-hidden="true"></i> {{.T.Get "Some of your data couldn't be read when this backup was made."}}</p>{{end}}
+
+    {{template "bk2_running" .}}
+
+    <div class="overflow-x-auto border-b border-gray-200 px-4 sm:px-6 lg:px-8 dark:border-gray-800">
+        <div class="flex gap-4" role="tablist">
+            <template x-for="t in b.has" :key="t">
+                <button type="button" role="tab" :aria-selected="tab === t" @click="open(t)" class="cursor-pointer border-b-2 pb-2 text-sm font-medium whitespace-nowrap" :class="tab === t ? 'border-blue-500 text-blue-500' : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'"><span x-text="tabs[t]"></span> <span x-show="lists[t]" class="tabular-nums" x-text="lists[t]?.length"></span></button>
+            </template>
+        </div>
+    </div>
+    <p x-show="!b.has.length" x-cloak class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "Nothing to restore"}}</p>
+
+    <!-- picked items -->
+    <div x-show="tab && tab !== 'crons'" class="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <button type="button" @click="askRestore(tab, keys())" :disabled="!keys().length" class="{{template "bk2_primary"}}">{{.T.Get "Restore selected"}}</button>
+        <span class="text-sm text-gray-500 tabular-nums"><span x-text="keys().length"></span> {{.T.Get "selected"}}</span>
+        <button type="button" x-show="tab !== 'files' && lists[tab]?.some(p => !p.blocked)" @click="pickAll()" class="ml-auto text-sm font-medium text-blue-500 hover:underline">{{.T.Get "Select all"}}</button>
+        <button type="button" x-show="tab === 'files'" @click="askRestore('files', ['/'])" class="ml-auto text-sm font-medium text-blue-500 hover:underline">{{.T.Get "Restore all files"}}</button>
+    </div>
+
+    <!-- website files -->
+    <div x-show="tab === 'files'" x-cloak>
+        <nav class="flex flex-wrap items-center gap-1 px-4 pb-3 text-sm sm:px-6 lg:px-8" aria-label="{{.T.Get "Folder"}}">
+            <button type="button" @click="load('')" class="font-medium text-gray-900 hover:underline dark:text-gray-50">{{.T.Get "Website files"}}</button>
+            <template x-for="(part, i) in path.split('/').filter(Boolean)" :key="i">
+                <span class="inline-flex items-center gap-1"><span class="text-gray-400">/</span><button type="button" @click="load(path.split('/').slice(0, i + 1).join('/'))" class="break-all text-gray-900 hover:underline dark:text-gray-50" x-text="part"></button></span>
+            </template>
+        </nav>
+        <p x-show="filesError" role="alert" class="mx-4 mb-4 rounded-md bg-red-50 p-3 text-sm text-red-900 sm:mx-6 lg:mx-8 dark:bg-red-950/70 dark:text-red-500" x-text="filesError"></p>
+        <ul :aria-busy="loading" class="divide-y divide-gray-200 border-y border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
+            <li x-show="loading" class="px-4 py-10 text-center text-gray-500">{{.T.Get "Loading..."}}</li>
+            <template x-for="e in loading ? [] : entries.slice(0, shown)" :key="(e.dir ? 'd' : 'f') + e.name">
+                <li class="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 sm:px-6 lg:px-8 dark:hover:bg-gray-900/60">
+                    <input type="checkbox" :checked="!!picked[child(e.name)]" @change="picked[child(e.name)] = $event.target.checked" :aria-label="e.name"/>
+                    <i :class="e.dir ? 'ri-folder-fill text-orange-500' : 'ri-file-line text-gray-400'" aria-hidden="true"></i>
+                    <button type="button" x-show="e.dir" @click="load(child(e.name))" class="min-w-0 flex-1 cursor-pointer truncate text-left text-gray-900 hover:underline dark:text-gray-50" x-text="e.name"></button>
+                    <span x-show="!e.dir" class="min-w-0 flex-1 truncate text-gray-900 dark:text-gray-50" x-text="e.name"></span>
+                    <span x-show="!e.dir" class="hidden whitespace-nowrap text-xs tabular-nums text-gray-500 sm:inline dark:text-gray-400" x-text="date(e.mtime)"></span>
+                    <span x-show="!e.dir" class="whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="size(e.bytes)"></span>
+                    <button type="button" @click="download(b.id, 'files', child(e.name))" title="{{.T.Get "Download"}}" :aria-label="{{toJSON (.T.Get "Download")}} + ' ' + e.name" class="{{template "bk2_icon"}}"><i class="ri-download-line" aria-hidden="true"></i></button>
+                </li>
+            </template>
+            <li x-show="!loading && !filesError && !entries.length" class="px-4 py-10 text-center text-gray-500">{{.T.Get "This folder is empty."}}</li>
+        </ul>
+        <div x-show="!loading && entries.length > shown" class="px-4 py-4 text-center">
+            <button type="button" @click="shown += 200" class="{{template "bk2_btn"}}">{{.T.Get "Show more"}}</button>
+        </div>
+    </div>
+
+    <!-- databases, mailboxes, dns zones and domains -->
+    <div x-show="lists[tab]" x-cloak>{{template "bk2_picks" .}}</div>
+
+    <div x-show="tab === 'crons'" x-cloak class="px-4 py-6 text-sm sm:px-6 lg:px-8">
+        <p class="text-gray-500">{{.T.Get "Your current cron jobs are replaced with the ones from the backup."}}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" @click="askRestore('crons', [])" class="{{template "bk2_primary"}}">{{.T.Get "Restore"}}</button>
+            <button type="button" x-show="!b.old" @click="download(b.id, 'crons')" class="{{template "bk2_btn"}}"><i class="ri-download-line" aria-hidden="true"></i>{{.T.Get "Download"}}</button>
+        </div>
+    </div>
+
+    <!-- restore dialog -->
+    <div x-show="ask" x-cloak role="dialog" aria-modal="true" aria-labelledby="bk2-ask" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @keydown.escape.window="if (!sure) ask = null" @click.self="ask = null">
+        <div class="max-h-full w-full max-w-xl overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-900 dark:bg-raised">
+            <div class="px-4 pt-4 pb-4 text-sm">
+                <h2 id="bk2-ask" class="text-base font-semibold text-gray-900 dark:text-gray-50" x-text="ask?.kind === 'all' ? {{toJSON (.T.Get "Restore all")}} : {{toJSON (.T.Get "Restore selected")}}"></h2>
+                <p class="mt-1 text-gray-500">{{.T.Get "From backup"}}: <span class="tabular-nums" x-text="date(b.time)"></span></p>
+                <ul x-show="ask?.items.length" class="mt-3 max-h-48 overflow-y-auto rounded-md border border-gray-200 px-3 py-2 text-gray-900 dark:border-gray-800 dark:text-gray-50">
+                    <template x-for="i in ask?.items || []" :key="i"><li class="break-all" x-text="label(i)"></li></template>
+                </ul>
+                <p class="mt-3 text-gray-900 dark:text-gray-50" x-text="effects[ask?.kind]"></p>
+                <fieldset x-show="ask?.kind === 'files' && !b.old" class="mt-3 space-y-2">
+                    <legend class="sr-only">{{.T.Get "Restore"}}</legend>
+                    <label class="flex cursor-pointer gap-3 rounded-md border p-3" :class="mode === 'overwrite' ? 'border-blue-500' : 'border-gray-200 dark:border-gray-800'">
+                        <input type="radio" name="restore-mode" value="overwrite" x-model="mode" class="mt-1"/>
+                        <span><span class="block font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Overwrite, newer files stay"}}</span><span class="block text-gray-500 dark:text-gray-400">{{.T.Get "Files from the backup replace the ones you have. Files added since then are kept."}}</span></span>
+                    </label>
+                    <label class="flex cursor-pointer gap-3 rounded-md border p-3" :class="mode === 'exact' ? 'border-red-500' : 'border-gray-200 dark:border-gray-800'">
+                        <input type="radio" name="restore-mode" value="exact" x-model="mode" class="mt-1"/>
+                        <span><span class="block font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Make it exactly as it was"}}</span><span class="block text-gray-500 dark:text-gray-400">{{.T.Get "Files added since the backup are deleted. Your current files are backed up first."}}</span></span>
+                    </label>
+                </fieldset>
+            </div>
+            <div class="flex flex-col-reverse gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:justify-end dark:border-gray-800">
+                <button type="button" @click="ask = null" class="{{template "bk2_btn"}}">{{.T.Get "Cancel"}}</button>
+                <button type="button" @click="restore()" :disabled="sending" class="{{template "bk2_primary"}}">{{.T.Get "Restore"}}</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function backupView() {
+    const b = {{.Backup}};
+    const asked = new URLSearchParams(location.search).get('tab');
+    return {
+        ...backupsBase({{.Jobs}}, {}),
+        b, tab: b.has.includes(asked) ? asked : b.has[0] || '', picked: {},
+        lists: { database: b.databases, mailbox: b.mailboxes, dns: b.dns, vhost: b.vhosts },
+        tabs: { files: {{.T.Get "Files"}}, database: {{.T.Get "Databases"}}, mailbox: {{.T.Get "Emails"}}, dns: {{.T.Get "DNS zones"}}, vhost: {{.T.Get "Domains"}}, crons: {{.T.Get "Cron jobs"}} },
+        effects: {
+            all: {{.T.Get "Files, emails, databases and settings go back to how they were. Newer files and emails stay, but changes in databases since then are lost."}},
+            files: b.old ? {{.T.Get "Files from the backup replace the ones you have. Files added since then are kept."}} : '',
+            database: {{.T.Get "The databases go back to how they were. Anything added to them since then is lost."}},
+            mailbox: {{.T.Get "Emails from the backup come back. Newer emails stay."}},
+            dns: {{.T.Get "The DNS records go back to how they were. Later changes are lost."}},
+            vhost: {{.T.Get "The web server settings of these domains go back to how they were. Later changes are lost."}},
+            crons: {{.T.Get "Your current cron jobs are replaced with the ones from the backup."}}
+        },
+        path: '', entries: [], loading: false, filesError: '', shown: 200, loaded: false,
+        ask: null, mode: 'overwrite', sending: false, sure: false,
+        open(t) {
+            if (t !== this.tab) this.picked = {};
+            this.tab = t;
+            if (!t) return;
+            const url = new URL(location);
+            url.searchParams.set('tab', t);
+            history.replaceState(null, '', url);
+            if (t === 'files' && !this.loaded) this.load('');
+        },
+        async load(path) {
+            this.loading = true; this.filesError = ''; this.path = path; this.shown = 200; this.loaded = true;
+            let data = {};
+            try { data = await (await fetch('/backups-v2/' + encodeURIComponent(b.id) + '/files?path=' + encodeURIComponent(path), { headers: { Accept: 'application/json' } })).json(); } catch (e) {}
+            // a slower answer for a folder that was left already
+            if (this.path !== path) return;
+            this.loading = false;
+            if (!data.dirs) { this.entries = []; this.filesError = data.error || {{.T.Get "Something went wrong, please try again."}}; return; }
+            this.entries = data.dirs.map(d => ({ name: d.name, dir: true })).concat(data.files);
+        },
+        child(name) { return this.path ? this.path + '/' + name : name; },
+        keys() { return Object.keys(this.picked).filter(k => this.picked[k]); },
+        pickAll() { for (const p of this.lists[this.tab]) if (!p.blocked) this.picked[p.key] = true; },
+        label(i) { return this.itemsOf({ target: this.ask?.kind === 'database' ? 'database' : '', items: [i] }); },
+        askRestore(kind, items) { this.mode = 'overwrite'; this.ask = { kind, items }; },
+        async restore() {
+            const { kind, items } = this.ask, exact = kind === 'files' && this.mode === 'exact';
+            if (exact) {
+                this.sure = true;
+                const yes = await opConfirm({{.T.Get "Files added since the backup are deleted. Your current files are backed up first."}}, { title: {{.T.Get "Delete newer files?"}}, ok: {{.T.Get "Delete and restore"}}, danger: true });
+                this.sure = false;
+                if (!yes) return;
+            }
+            this.sending = true;
+            const fields = [['kind', kind], ['mode', exact ? 'exact' : 'overwrite'], ...items.map(i => ['items', i])];
+            const done = await this.post('/backups-v2/' + encodeURIComponent(b.id) + '/restore', fields);
+            this.sending = false;
+            if (!done) return;
+            this.ask = null; this.picked = {};
+            showToast({{.T.Get "Added to the queue."}}, 'success');
+            await this.refresh();
+            this.poll();
+        }
+    };
+}
+</script>
+<!-- END templates/files/backups_v2_view.html -->
+{{end}}

@@ -270,7 +270,7 @@ var sidebarAreas = []navArea{
 
 	{label: "Backups", icon: backupsIcon, menuID: "backups-menu", match: isBackupsPath,
 		tabs: func(g navGate, path string, ctx TabContext) []NavLink {
-			var tabs []NavLink
+			tabs := g.add(nil, "backups_v2", "/backups-v2", "Backups", strings.HasPrefix(path, "/backups-v2"), "")
 			// admin-managed accounts get redirected from /backups to the restore page, so no overview tab for them
 			if !ctx.BackupsAdminManaged {
 				tabs = g.add(tabs, "backups", "/backups", "Overview", path == "/backups", "")

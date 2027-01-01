@@ -248,11 +248,10 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 		return
 	}
 	config, userHome := readBackupEnv(userContext)
-	jsonFile := filepath.Join(userHome, "available_backups.json")
 	lockFile := filepath.Join(userHome, "reindex.lock")
 
 	if r.Method == http.MethodPost {
-		took, lockErr := takeReindexLock(lockFile)
+		took, lockErr := startReindex(userContext)
 		if lockErr != nil {
 			http.Error(w, "internal error", http.StatusInternalServerError)
 			return
@@ -261,8 +260,6 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 			web.WriteJSON(w, http.StatusConflict, map[string]string{"message": web.Tr(a, r, "Reindex already in progress.")})
 			return
 		}
-		handover.Go(func() { doReindex(userHome, config, backupNamePrefix(config, userContext), jsonFile, lockFile) })
-
 		if r.URL.Query().Get("output") == "json" {
 			web.WriteJSON(w, http.StatusAccepted, map[string]string{"message": web.Tr(a, r, "Reindex started.")})
 			return
@@ -300,6 +297,10 @@ type restoreRequest struct {
 	UserContext string     `json:"user_context"`
 	IP          string     `json:"ip"`
 	Form        url.Values `json:"form"`
+	// Snapshot is set for a restore from the server's own backups, Form is empty then
+	Snapshot *SnapshotRestore `json:"snapshot,omitempty"`
+	// Plain hides what a failed store said, it can name the destination
+	Plain bool `json:"plain,omitempty"`
 }
 
 // handleRestoreFromBackup restores everything, one database, all files, one section or single items per restore_target, streamed without downloading the whole archive

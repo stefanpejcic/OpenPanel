@@ -1,8 +1,12 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 # Backups
+
+:::warning Deprecated
+Backups you set up yourself are deprecated. They work until your hosting provider moves your account to [backups made by the server](/docs/panel/backups/server-backups/), and you can restore from your old archives after that too.
+:::
 
 In OpenPanel, backups are configurable directly **by the panel users**, unlike other panels where backups are managed by the admin.
 

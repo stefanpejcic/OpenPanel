@@ -76,7 +76,7 @@ var (
 	queuesMu sync.Mutex
 	queues   = map[string]*accountQueue{}
 	// swapped in tests
-	runRestore = performRestore
+	runRestore = runAnyRestore
 )
 
 func queueFor(userContext string) *accountQueue {
@@ -286,6 +286,9 @@ type jobView struct {
 	IP       string        `json:"ip,omitempty"`
 	Size     int64         `json:"size,omitempty"`
 	Progress *progressView `json:"progress,omitempty"`
+	Exact    bool          `json:"exact,omitempty"`
+	// Raw marks a message that can name the destination
+	Raw bool `json:"-"`
 }
 
 func viewOf(j *restoreJob) jobView {
@@ -298,6 +301,10 @@ func viewOf(j *restoreJob) jobView {
 		Database: j.Request.Form.Get("database"), Items: j.Request.Form["items"],
 		Status: j.Status, Message: j.Message, Queued: j.Queued, Started: j.Started, Finished: j.Finished,
 		By: j.Request.Username, IP: j.Request.IP, Size: j.Size, Progress: j.Progress,
+	}
+	v.Raw = j.Status == "failed" && j.Request.Snapshot == nil && !j.Request.Plain
+	if s := j.Request.Snapshot; s != nil {
+		v.Created, v.Target, v.Items, v.Exact = s.Time.UTC().Format(time.RFC3339), snapshotTargets[s.Kind], s.Items, s.Exact
 	}
 	if j.progress != nil {
 		v.Progress = j.progress.view()

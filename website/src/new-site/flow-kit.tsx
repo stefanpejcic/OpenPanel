@@ -80,7 +80,7 @@ const MENU = {
     containers: I.box,
     account: I.users,
 };
-const ADMIN_MENU = { dashboard: I.home, users: I.users, plans: I.copy, domains: I.globe, email: I.mail, services: I.server, security: I.shield, settings: I.gear };
+const ADMIN_MENU = { dashboard: I.home, users: I.users, plans: I.copy, domains: I.globe, email: I.mail, services: I.server, backups: I.archive, security: I.shield, settings: I.gear };
 
 // the page of the panel in the window: its name for the top bar, its icon in the menu and the drawing of its header
 export type Panel = { page: string; art?: string } & ({ admin?: false; menu: keyof typeof MENU } | { admin: true; menu: keyof typeof ADMIN_MENU });

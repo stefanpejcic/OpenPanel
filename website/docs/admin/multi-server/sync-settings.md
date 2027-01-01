@@ -13,10 +13,11 @@ Under **Sync settings** on the master, each server shows when it was last synced
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings.png#gh-light-mode-only)
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings_dark.png#gh-dark-mode-only)
 
-Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list and settings. Two groups are optional:
+Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list and settings. Three groups are optional:
 
 - **SMTP, captcha, AI, Cloudflare and Google PageSpeed** credentials (the PageSpeed key is the file `/etc/openpanel/openpanel/service/pagespeed.api`).
 - **Nameservers**.
+- **Account backup settings and their destination**, see [Backups of all servers](/docs/admin/multi-server/account-backups/#same-settings-on-every-server).
 
 License, ports, domains and SSL never sync.
 

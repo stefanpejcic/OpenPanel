@@ -1,0 +1,124 @@
+{{define "alpine_plugins"}}{{end}}
+
+{{define "content"}}
+<!-- START templates/files/backups_v2.html -->
+{{template "bk2_script" .}}
+
+<section aria-label="{{.T.Get "Backups"}}" x-data="backupsList()" x-init="start()" @hashchange.window="tab = location.hash === '#logs' ? 'logs' : 'backups'">
+    <div class="mb-4 flex flex-col gap-4 border-b border-gray-200 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 dark:border-gray-800">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Backups"}}</h1>
+            <p class="mt-1 max-w-3xl text-sm text-gray-500"><span x-show="status.enabled && !status.paused" x-cloak>{{.T.Get "The server backs up your account on its own."}}</span> {{.T.Get "Open a backup to look inside, restore or download."}}</p>
+        </div>
+        {{if .Older}}<button type="button" @click="findOlder()" :disabled="status.looking" class="{{template "bk2_btn"}}">
+            <i class="ri-refresh-line text-gray-500" :class="status.looking && 'animate-spin'" aria-hidden="true"></i> {{.T.Get "Find older backups"}}
+        </button>{{end}}
+    </div>
+
+    <p x-show="error" x-cloak role="alert" class="mx-4 mb-4 rounded-md bg-red-50 p-3 text-sm text-red-900 sm:mx-6 lg:mx-8 dark:bg-red-950/70 dark:text-red-500" x-text="error"></p>
+    <p x-show="status.known && (status.paused || !status.enabled)" x-cloak class="mx-4 mb-4 rounded-md bg-gray-50 p-3 text-sm text-gray-900 sm:mx-6 lg:mx-8 dark:bg-gray-900/60 dark:text-gray-50">{{.T.Get "New backups are turned off for your account. You can still restore the ones below."}}</p>
+
+    {{template "bk2_running" .}}
+
+    <div class="overflow-x-auto border-b border-gray-200 px-4 sm:px-6 lg:px-8 dark:border-gray-800">
+        <div class="flex gap-4" role="tablist">
+            <button type="button" role="tab" :aria-selected="tab === 'backups'" @click="show('backups')" class="cursor-pointer border-b-2 pb-2 text-sm font-medium whitespace-nowrap" :class="tab === 'backups' ? 'border-blue-500 text-blue-500' : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'">{{.T.Get "Backups"}} <span class="tabular-nums" x-text="rows.length"></span></button>
+            <button type="button" role="tab" :aria-selected="tab === 'logs'" @click="show('logs')" class="cursor-pointer border-b-2 pb-2 text-sm font-medium whitespace-nowrap" :class="tab === 'logs' ? 'border-blue-500 text-blue-500' : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'">{{.T.Get "Restore logs"}} <span class="tabular-nums" x-text="jobs.logs.length"></span></button>
+        </div>
+    </div>
+
+    <div x-show="tab === 'backups'" role="tabpanel">
+    <div x-show="rows.length" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-6 lg:px-8">
+        <label class="flex items-center gap-2 text-sm text-gray-500">{{.T.Get "Date"}}
+            <input type="date" name="backup-date" data-no-live-validate x-model="day" @change="shown = 30" class="{{template "bk2_input"}}"/>
+        </label>
+        <select x-show="rows.some(b => b.old) && rows.some(b => !b.old)" x-model="age" @change="shown = 30" aria-label="{{.T.Get "Type"}}" class="{{template "bk2_input"}}">
+            <option value="">{{.T.Get "All"}}</option>
+            <option value="new">{{.T.Get "New backups"}}</option>
+            <option value="old">{{.T.Get "Older archive"}}</option>
+        </select>
+        <button type="button" x-show="day || age" x-cloak @click="day = ''; age = ''" class="text-sm font-medium text-blue-500 hover:underline">{{.T.Get "Clear"}}</button>
+    </div>
+
+    <ul class="divide-y divide-gray-200 border-y border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
+        <template x-for="b in matching().slice(0, shown)" :key="b.id">
+            <li class="relative flex items-center gap-3 px-4 py-3 hover:bg-gray-50 sm:px-6 lg:px-8 dark:hover:bg-gray-900/60">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <a :href="'/backups-v2/' + encodeURIComponent(b.id)" class="font-medium tabular-nums text-gray-900 dark:text-gray-50"><span class="absolute inset-0" aria-hidden="true"></span><span x-text="known(b.time) ? date(b.time) : b.id"></span></a>
+                        <span x-show="b.old" class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-900 ring-1 ring-inset ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{.T.Get "Older archive"}}</span>
+                        <span x-show="b.incomplete" title="{{.T.Get "Some of your data couldn't be read when this backup was made."}}" class="relative inline-flex items-center gap-1 rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-900 ring-1 ring-inset ring-yellow-600/30 dark:bg-yellow-400/10 dark:text-yellow-500 dark:ring-yellow-400/20"><i class="ri-error-warning-line" aria-hidden="true"></i>{{.T.Get "Incomplete"}}</span>
+                    </div>
+                    <p class="mt-1 text-gray-500 dark:text-gray-400" x-text="inside(b)"></p>
+                </div>
+                <span class="whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400" x-text="size(b.bytes)"></span>
+                <i class="ri-arrow-right-s-line text-gray-400" aria-hidden="true"></i>
+            </li>
+        </template>
+        <li x-show="!matching().length" class="px-4 py-10 text-center text-gray-500">
+            <span x-show="rows.length">{{.T.Get "Nothing matches."}}</span>
+            <span x-show="!rows.length && !error"><span x-show="status.enabled && !status.paused">{{.T.Get "No backups found. Once the first backup runs, it shows up here."}}</span><span x-show="!status.enabled || status.paused">{{.T.Get "No backups yet"}}</span></span>
+        </li>
+    </ul>
+    <div x-show="matching().length > shown" x-cloak class="px-4 py-4 text-center">
+        <button type="button" @click="shown += 30" class="{{template "bk2_btn"}}">{{.T.Get "Show more"}}</button>
+    </div>
+
+    </div>
+
+    <div x-show="tab === 'logs'" x-cloak role="tabpanel" class="pb-8">
+        <p x-show="!jobs.logs.length" class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "No restores yet."}}</p>
+        <ul x-show="jobs.logs.length" class="divide-y divide-gray-200 border-b border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
+            <template x-for="j in jobs.logs.slice(0, allLogs ? 200 : 20)" :key="j.id">
+                <li class="flex gap-3 px-4 py-3 sm:px-6 lg:px-8">
+                    <i class="mt-1" :class="{ done: 'ri-checkbox-circle-fill text-emerald-600 dark:text-emerald-500', cancelled: 'ri-forbid-line text-gray-400' }[j.status] || 'ri-close-circle-fill text-red-600 dark:text-red-500'" aria-hidden="true"></i>
+                    <div class="min-w-0 flex-1">
+                        {{template "bk2_what" .}}
+                        <p x-show="!['Restored', {{toJSON (.T.Get "Restored")}}].includes(j.message.replace(/\.$/, ''))" class="text-gray-500 dark:text-gray-400" x-text="j.message"></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Restored"}}: <span class="tabular-nums" x-text="date(j.finished)"></span> · {{.T.Get "From backup"}}: <span class="tabular-nums" x-text="date(j.created)"></span></p>
+                    </div>
+                </li>
+            </template>
+        </ul>
+        <div x-show="jobs.logs.length > 20 && !allLogs" class="px-4 py-4 text-center">
+            <button type="button" @click="allLogs = true" class="{{template "bk2_btn"}}">{{.T.Get "Show more"}}</button>
+        </div>
+    </div>
+</section>
+
+<script>
+function backupsList() {
+    const list = {{.List}};
+    return {
+        ...backupsBase({{.Jobs}}, list.status),
+        rows: list.backups, error: list.error || '', day: '', age: '', shown: 30, allLogs: false, tab: location.hash === '#logs' ? 'logs' : 'backups',
+        names: { files: {{.T.Get "Website files"}}, vhost: {{.T.Get "Domains"}}, dns: {{.T.Get "DNS zones"}}, crons: {{.T.Get "Cron jobs"}}, database: {{.T.Get "Databases"}}, mailbox: {{.T.Get "Emails"}} },
+        // in the address, so a reload stays on it
+        show(tab) { this.tab = tab; history.replaceState(null, '', tab === 'logs' ? '#logs' : location.pathname); },
+        inside(b) {
+            return b.has.map(k => this.names[k] + (k === 'database' && b.databases ? ' (' + b.databases + ')' : k === 'mailbox' && b.mailboxes ? ' (' + b.mailboxes + ')' : '')).join(', ') || {{.T.Get "Nothing to restore"}};
+        },
+        matching() {
+            return this.rows.filter(b => (!this.age || (this.age === 'old') === b.old) && (!this.day || this.localDay(b.time) === this.day));
+        },
+        localDay(t) {
+            const d = new Date(t);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        },
+        // a backup just finished or older ones were found
+        async changed() {
+            try {
+                const data = await (await fetch('/backups-v2/list', { headers: { Accept: 'application/json' } })).json();
+                if (data.backups) { this.rows = data.backups; this.error = data.error || ''; }
+            } catch (e) {}
+        },
+        async findOlder() {
+            if (!await this.post('/backups-v2/older/refresh', [])) return;
+            this.status.looking = true;
+            this.poll();
+        }
+    };
+}
+</script>
+<!-- END templates/files/backups_v2.html -->
+{{end}}

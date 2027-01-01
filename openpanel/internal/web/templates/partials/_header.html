@@ -130,7 +130,7 @@
                                         },
                                         {
                                             label: "{{.T.Get "Backups"}}",
-                                            href: "/backups",
+                                            href: "{{if .UserAllowed.backups_v2}}/backups-v2{{else}}/backups{{end}}",
                                             show: currentPath.startsWith('/backup')
                                         },
                                         {

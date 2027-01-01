@@ -1,10 +1,14 @@
 ---
-sidebar_position: 1
+sidebar_position: 3
 ---
 
-# User backups
+# User backups (old)
 
-*OpenAdmin > Backups > Users* controls how hosting users' own account backups (websites, databases, etc., via each user's `docker-volume-backup` service) run. It's only available to Administrators and Users, not Resellers. It has three views, listed below **Users** in the menu: **Settings**, **Configuration**, and **Runs**.
+:::warning Deprecated
+These backups are deprecated, use [Account backups](/docs/admin/backups/accounts/) instead. The new ones upload only what changed and are set up in OpenAdmin. The old backups keep working, and every account stays on them until you move it.
+:::
+
+*OpenAdmin > Backups > User backups (old)* controls how hosting users' own account backups (websites, databases, etc., via each user's `docker-volume-backup` service) run. It's only available to Administrators and Users, not Resellers. It has three views, listed below **User backups (old)** in the menu: **Settings**, **Configuration**, and **Runs**.
 
 There are two mutually exclusive modes, controlled entirely by the schedule of the `opencli docker-backup` [System Cron Job](/docs/admin/advanced/crons/):
 

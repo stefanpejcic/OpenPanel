@@ -213,6 +213,12 @@ const SITE_PAGES = [
             "Varnish page cache per domain, Redis, Valkey or Memcached per account and OPcache for every PHP version. Configured for you, sized from the plan, measured per site.",
     },
     {
+        permalink: "/features/backups/",
+        title: "Hosting Panel with Incremental Encrypted Backups | OpenPanel",
+        description:
+            "Incremental backups of every hosting account to S3, SFTP, B2, Azure, Google Cloud, WebDAV or Dropbox. Encrypted, with restores of one file, database or mailbox.",
+    },
+    {
         permalink: "/features/tor/",
         title: "Tor Hosting Panel: .onion Domains Built In | OpenPanel",
         description:
@@ -396,6 +402,7 @@ const PAGE_OG = {
     "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },
     "/features/containers/": { label: "Docker containers", heading: "Run any Docker image, right next to your websites" },
     "/features/cache/": { label: "Caching", heading: "Three cache layers, one switch each" },
+    "/features/backups/": { label: "Backups", heading: "Back up every day, upload only what changed" },
     "/features/tor/": { label: "Tor & .onion sites", heading: "Your website on Tor, just add .onion" },
     "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
     "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },

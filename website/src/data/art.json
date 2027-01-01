@@ -37,6 +37,7 @@
         "/features/ai": "assistant",
         "/features/api": "api",
         "/features/apps": "apps",
+        "/features/backups": "backups",
         "/features/billing": "billing",
         "/features/cache": "cache",
         "/features/cli": "terminal",

@@ -1496,6 +1496,7 @@ const FEATURE_PAGES: { label: string; to: string }[][] = [
         ...menuOf("Product").items.map(({ label, to }) => ({ label, to })),
         { label: "AI & MCP server", to: "/features/ai/" },
         { label: "Billing", to: "/features/billing/" },
+        { label: "Backups", to: "/features/backups/" },
         { label: "Tor .onion Addresses", to: "/features/tor/" },
     ],
     (menuOf("Solutions").side?.find((x) => x.to === "/features/billing/")?.links ?? []).map(({ label, to }) => ({ label, to })),
