@@ -17,7 +17,7 @@ func cloneSetTitle(c *cmsapp.Clone) {
 	localConfigFile := filepath.Join(c.DstPath, "conf", "local.php")
 	if content, readErr := tenantfs.ReadFile(localConfigFile); readErr == nil {
 		// "$$" is a literal "$", without it ReplaceAllString treats "$conf" as a submatch ref and drops it
-		newContent := cloneDokuwikiTitleRE.ReplaceAllString(string(content), "$$conf['title'] = '"+cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir)+"';")
+		newContent := cloneDokuwikiTitleRE.ReplaceAllLiteralString(string(content), "$conf['title'] = '"+cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir)+"';")
 		_ = tenantfs.WriteFile(localConfigFile, []byte(newContent), 0o644)
 	}
 }

@@ -22,11 +22,11 @@ var (
 
 func cloneConfig(c *cmsapp.Clone) map[string]any {
 	return c.RewriteConfig("config/config.php", func(s string) string {
-		s = cloneNCDataDirRE.ReplaceAllString(s, "'datadirectory' => '"+cmsapp.EscapePHPSingleQuoted(strings.TrimSuffix(c.Docroot, "/")+"/data")+"',")
-		s = cloneNCOverwriteRE.ReplaceAllString(s, "'overwrite.cli.url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
-		s = cloneNCDBNameRE.ReplaceAllString(s, "'dbname' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
-		s = cloneNCDBUserRE.ReplaceAllString(s, "'dbuser' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
-		s = cloneNCDBPasswdRE.ReplaceAllString(s, "'dbpassword' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
+		s = cloneNCDataDirRE.ReplaceAllLiteralString(s, "'datadirectory' => '"+cmsapp.EscapePHPSingleQuoted(strings.TrimSuffix(c.Docroot, "/")+"/data")+"',")
+		s = cloneNCOverwriteRE.ReplaceAllLiteralString(s, "'overwrite.cli.url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
+		s = cloneNCDBNameRE.ReplaceAllLiteralString(s, "'dbname' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
+		s = cloneNCDBUserRE.ReplaceAllLiteralString(s, "'dbuser' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
+		s = cloneNCDBPasswdRE.ReplaceAllLiteralString(s, "'dbpassword' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
 		return cloneNCTrustedDomainRE.ReplaceAllString(s, "${1}'"+cmsapp.EscapePHPSingleQuoted(c.DstDomain)+"'${2}")
 	}, "Failed to set dbname in config.php")
 }

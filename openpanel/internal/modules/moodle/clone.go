@@ -150,11 +150,11 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	strContent := string(content)
-	strContent = cloneMoodleDBNameRE.ReplaceAllString(strContent, `CFG->dbname   = '`+dstDB+`'`)
-	strContent = cloneMoodleDBUserRE.ReplaceAllString(strContent, `CFG->dbuser   = '`+dstDBUser+`'`)
-	strContent = cloneMoodleDBPasswordRE.ReplaceAllString(strContent, `CFG->dbpass   = '`+escapedPassword+`'`)
-	strContent = cloneMoodleWwwrootRE.ReplaceAllString(strContent, `CFG->wwwroot   = '`+siteurl.Of(dstDomainWithSubdir)+`'`)
-	strContent = cloneMoodleDatarootRE.ReplaceAllString(strContent, `CFG->dataroot  = '`+dstDatarootContainerPath+`'`)
+	strContent = cloneMoodleDBNameRE.ReplaceAllLiteralString(strContent, `CFG->dbname   = '`+dstDB+`'`)
+	strContent = cloneMoodleDBUserRE.ReplaceAllLiteralString(strContent, `CFG->dbuser   = '`+dstDBUser+`'`)
+	strContent = cloneMoodleDBPasswordRE.ReplaceAllLiteralString(strContent, `CFG->dbpass   = '`+escapedPassword+`'`)
+	strContent = cloneMoodleWwwrootRE.ReplaceAllLiteralString(strContent, `CFG->wwwroot   = '`+siteurl.Of(dstDomainWithSubdir)+`'`)
+	strContent = cloneMoodleDatarootRE.ReplaceAllLiteralString(strContent, `CFG->dataroot  = '`+dstDatarootContainerPath+`'`)
 	if writeErr := tenantfs.WriteFile(configFile, []byte(strContent), 0o644); writeErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"status": "error", "details": writeErr.Error()})
 		return

@@ -22,9 +22,9 @@ func cloneConfig(c *cmsapp.Clone) map[string]any {
 	_ = tenantfs.Chmod(filepath.Join(c.DstPath, "config", "config.ini.php"), 0o644)
 	escapedPassword := strings.ReplaceAll(c.DstDBUserPassword, `"`, `\"`)
 	return c.RewriteConfig("config/config.ini.php", func(s string) string {
-		s = cloneMatomoDBNameRE.ReplaceAllString(s, `dbname = "`+c.DstDB+`"`)
-		s = cloneMatomoDBUserRE.ReplaceAllString(s, `username = "`+c.DstDBUser+`"`)
-		s = cloneMatomoDBPasswordRE.ReplaceAllString(s, `password = "`+escapedPassword+`"`)
+		s = cloneMatomoDBNameRE.ReplaceAllLiteralString(s, `dbname = "`+c.DstDB+`"`)
+		s = cloneMatomoDBUserRE.ReplaceAllLiteralString(s, `username = "`+c.DstDBUser+`"`)
+		s = cloneMatomoDBPasswordRE.ReplaceAllLiteralString(s, `password = "`+escapedPassword+`"`)
 		if cloneMatomoTrustedHostsRE.MatchString(s) {
 			if !strings.Contains(s, `trusted_hosts[] = "`+c.DstDomain+`"`) {
 				lastMatch := cloneMatomoTrustedHostsRE.FindAllStringIndex(s, -1)

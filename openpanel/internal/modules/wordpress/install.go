@@ -651,8 +651,12 @@ func writeSaltsLocally(wpConfigPath string) {
 	if err != nil {
 		return
 	}
-	updated := saltsBlockRE.ReplaceAllString(string(content), "/**#@+\n"+newSalts+"\n/**#@-*/")
-	_ = tenantfs.WriteFile(wpConfigPath, []byte(updated), 0o644)
+	_ = tenantfs.WriteFile(wpConfigPath, []byte(withSalts(string(content), newSalts)), 0o644)
+}
+
+// withSalts puts the keys in literally, a $ in one is not a regexp group, and closes the comment above them, an open one hides the keys from PHP
+func withSalts(config, salts string) string {
+	return saltsBlockRE.ReplaceAllLiteralString(config, "/**#@+*/\n"+salts+"\n/**#@-*/")
 }
 
 // waitForWPAvailable polls until WP-CLI reports the install is usable inside the container (30s timeout, 5s interval).

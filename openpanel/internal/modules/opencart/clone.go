@@ -40,16 +40,16 @@ func cloneConfig(c *cmsapp.Clone) map[string]any {
 		}
 		strContent := string(content)
 		if isAdmin {
-			strContent = cloneOCHTTPServerRE.ReplaceAllString(strContent, "define('HTTP_SERVER', '"+cmsapp.EscapePHPSingleQuoted(newHTTPServer+"admin/")+"');")
-			strContent = cloneOCHTTPCatalogRE.ReplaceAllString(strContent, "define('HTTP_CATALOG', '"+cmsapp.EscapePHPSingleQuoted(newHTTPCatalog)+"');")
+			strContent = cloneOCHTTPServerRE.ReplaceAllLiteralString(strContent, "define('HTTP_SERVER', '"+cmsapp.EscapePHPSingleQuoted(newHTTPServer+"admin/")+"');")
+			strContent = cloneOCHTTPCatalogRE.ReplaceAllLiteralString(strContent, "define('HTTP_CATALOG', '"+cmsapp.EscapePHPSingleQuoted(newHTTPCatalog)+"');")
 		} else {
-			strContent = cloneOCHTTPServerRE.ReplaceAllString(strContent, "define('HTTP_SERVER', '"+cmsapp.EscapePHPSingleQuoted(newHTTPServer)+"');")
+			strContent = cloneOCHTTPServerRE.ReplaceAllLiteralString(strContent, "define('HTTP_SERVER', '"+cmsapp.EscapePHPSingleQuoted(newHTTPServer)+"');")
 		}
-		strContent = cloneOCDirOpenCartRE.ReplaceAllString(strContent, "define('DIR_OPENCART', '"+cmsapp.EscapePHPSingleQuoted(newDirOpenCart)+"');")
-		strContent = cloneOCDBHostnameRE.ReplaceAllString(strContent, "define('DB_HOSTNAME', '"+mysql.AppDBHost(c.UserContext, c.MySQLVersion)+"');")
-		strContent = cloneOCDBUsernameRE.ReplaceAllString(strContent, "define('DB_USERNAME', '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"');")
-		strContent = cloneOCDBPasswordRE.ReplaceAllString(strContent, "define('DB_PASSWORD', '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"');")
-		strContent = cloneOCDBDatabaseRE.ReplaceAllString(strContent, "define('DB_DATABASE', '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"');")
+		strContent = cloneOCDirOpenCartRE.ReplaceAllLiteralString(strContent, "define('DIR_OPENCART', '"+cmsapp.EscapePHPSingleQuoted(newDirOpenCart)+"');")
+		strContent = cloneOCDBHostnameRE.ReplaceAllLiteralString(strContent, "define('DB_HOSTNAME', '"+mysql.AppDBHost(c.UserContext, c.MySQLVersion)+"');")
+		strContent = cloneOCDBUsernameRE.ReplaceAllLiteralString(strContent, "define('DB_USERNAME', '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"');")
+		strContent = cloneOCDBPasswordRE.ReplaceAllLiteralString(strContent, "define('DB_PASSWORD', '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"');")
+		strContent = cloneOCDBDatabaseRE.ReplaceAllLiteralString(strContent, "define('DB_DATABASE', '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"');")
 		return tenantfs.WriteFile(fp, []byte(strContent), 0o644)
 	}
 

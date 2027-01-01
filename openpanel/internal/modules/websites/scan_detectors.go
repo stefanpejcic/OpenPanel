@@ -346,7 +346,7 @@ func scanDrupal(ctx context.Context, a *appctx.App, files scanFiles, userID int,
 			host = hostMatch[1]
 		}
 		if host != dbHost && (host == "" || host == "localhost" || host == "127.0.0.1") {
-			newContent := scanDrupalDBHostRE.ReplaceAllString(fullText, "'host' => '"+dbHost+"'")
+			newContent := scanDrupalDBHostRE.ReplaceAllLiteralString(fullText, "'host' => '"+dbHost+"'")
 			if newContent != fullText {
 				if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
 					outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in sites/default/settings.php)")

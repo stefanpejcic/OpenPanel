@@ -188,9 +188,9 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 	strContent := string(content)
-	strContent = cloneDBNameRE.ReplaceAllString(strContent, "define('DB_NAME', '"+cmsapp.EscapePHPSingleQuoted(dstDB)+"');")
-	strContent = cloneDBUserRE.ReplaceAllString(strContent, "define('DB_USER', '"+cmsapp.EscapePHPSingleQuoted(dstDBUser)+"');")
-	strContent = cloneDBPasswordRE.ReplaceAllString(strContent, "define('DB_PASSWORD', '"+cmsapp.EscapePHPSingleQuoted(dstDBUserPassword)+"');")
+	strContent = cloneDBNameRE.ReplaceAllLiteralString(strContent, "define('DB_NAME', '"+cmsapp.EscapePHPSingleQuoted(dstDB)+"');")
+	strContent = cloneDBUserRE.ReplaceAllLiteralString(strContent, "define('DB_USER', '"+cmsapp.EscapePHPSingleQuoted(dstDBUser)+"');")
+	strContent = cloneDBPasswordRE.ReplaceAllLiteralString(strContent, "define('DB_PASSWORD', '"+cmsapp.EscapePHPSingleQuoted(dstDBUserPassword)+"');")
 	if writeErr := tenantfs.WriteFile(wpConfigFile, []byte(strContent), 0o644); writeErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"status": "error", "details": writeErr.Error()})
 		return

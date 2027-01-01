@@ -19,8 +19,8 @@ var (
 func cloneConfig(c *cmsapp.Clone) map[string]any {
 	_ = tenantfs.Chmod(filepath.Join(c.DstPath, "sites", "default", "settings.php"), 0o644)
 	return c.RewriteConfig("sites/default/settings.php", func(s string) string {
-		s = cloneDrupalDatabaseRE.ReplaceAllString(s, "'database' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
-		s = cloneDrupalUsernameRE.ReplaceAllString(s, "'username' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
-		return cloneDrupalPasswordRE.ReplaceAllString(s, "'password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
+		s = cloneDrupalDatabaseRE.ReplaceAllLiteralString(s, "'database' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
+		s = cloneDrupalUsernameRE.ReplaceAllLiteralString(s, "'username' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
+		return cloneDrupalPasswordRE.ReplaceAllLiteralString(s, "'password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
 	}, "Failed to set 'database' in settings.php")
 }

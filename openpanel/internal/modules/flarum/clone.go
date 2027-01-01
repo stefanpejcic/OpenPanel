@@ -21,9 +21,9 @@ var (
 func cloneConfig(c *cmsapp.Clone) map[string]any {
 	_ = tenantfs.Chmod(filepath.Join(c.DstPath, "config.php"), 0o644)
 	return c.RewriteConfig("config.php", func(s string) string {
-		s = cloneFlarumDatabaseRE.ReplaceAllString(s, "'database' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
-		s = cloneFlarumUsernameRE.ReplaceAllString(s, "'username' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
-		s = cloneFlarumPasswordRE.ReplaceAllString(s, "'password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
-		return cloneFlarumURLRE.ReplaceAllString(s, "'url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
+		s = cloneFlarumDatabaseRE.ReplaceAllLiteralString(s, "'database' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
+		s = cloneFlarumUsernameRE.ReplaceAllLiteralString(s, "'username' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
+		s = cloneFlarumPasswordRE.ReplaceAllLiteralString(s, "'password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
+		return cloneFlarumURLRE.ReplaceAllLiteralString(s, "'url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
 	}, "Failed to set 'database' in config.php")
 }

@@ -27,9 +27,9 @@ func cloneClearCache(c *cmsapp.Clone) {
 
 func cloneConfig(c *cmsapp.Clone) map[string]any {
 	return c.RewriteConfig("app/config/parameters.php", func(s string) string {
-		s = clonePrestaDBNameRE.ReplaceAllString(s, "'database_name' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
-		s = clonePrestaDBUserRE.ReplaceAllString(s, "'database_user' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
-		return clonePrestaDBPasswdRE.ReplaceAllString(s, "'database_password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
+		s = clonePrestaDBNameRE.ReplaceAllLiteralString(s, "'database_name' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
+		s = clonePrestaDBUserRE.ReplaceAllLiteralString(s, "'database_user' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
+		return clonePrestaDBPasswdRE.ReplaceAllLiteralString(s, "'database_password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
 	}, "Failed to set database_name in parameters.php")
 }
 
