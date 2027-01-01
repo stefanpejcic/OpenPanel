@@ -38,6 +38,20 @@
                             <input type="hidden" id="domain_name" name="domain_name" value="{{.DomainName}}" required>
                             <button type="submit" class="w-full sm:w-auto relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">{{.T.Get "Switch to Let's Encrypt and generate"}}</button>
                         </form>
+            {{else if .Pending}}
+                        <div class="min-w-0">
+                            <p class="inline-flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 rounded-full bg-yellow-500" aria-hidden="true"></span>{{.T.Get "Not issued yet"}}</p>
+                            <div id="ssl-reason" role="status" class="mt-1 text-sm/6 text-gray-500" x-data="{ msg: '', here: true }" x-init="fetch('/domains/ssl/reason?domain_name=' + encodeURIComponent({{toJSON .DomainName}})).then(r => r.ok ? r.json() : null).then(d => { if (d) { msg = d.message; here = d.points_here } else { msg = {{toJSON (.T.Get "The reason couldn't be loaded.")}} } }).catch(() => { msg = {{toJSON (.T.Get "The reason couldn't be loaded.")}} })">
+                                <span x-text="msg || {{toJSON (.T.Get "Checking where the domain points…")}}"></span>
+                                {{if .UserAllowed.dns}}<a x-show="!here" x-cloak href="/domains/edit-dns-zone/{{.DomainName}}" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Edit DNS zone"}}</a>{{end}}
+                            </div>
+                        </div>
+                        <form method="post" class="shrink-0">
+                            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+                            <input type="hidden" name="action" value="generate">
+                            <input type="hidden" name="domain_name" value="{{.DomainName}}" required>
+                            <button type="submit" class="w-full sm:w-auto relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600"><i class="ri-refresh-line text-base leading-none" aria-hidden="true"></i>{{.T.Get "Generate now"}}</button>
+                        </form>
             {{else}}
                         <p class="inline-flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 rounded-full bg-red-500" aria-hidden="true"></span>{{.T.Get "Unknown"}}</p>
                         <form method="post">
@@ -85,6 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 {{else}}{{if .Keys}}
                     <p class="text-sm text-gray-500">{{.T.Get "The certificate could not be read, look at it under Files."}}</p>
                 {{else}}
+                            {{if .Pending}}<p class="text-sm text-gray-500">{{.T.Get "The certificate shows here once it's issued."}}</p>{{else}}
                                 <p class="inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-500"><i class="ri-close-circle-line text-base leading-none" aria-hidden="true"></i>{{.T.Get "No certificate"}}</p>
                                 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -92,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
         reportHealthIssues('domains-ssl', [{"id": "ssl-missing:{{.DomainName}}", "severity": "error", "message": {{toJSON (printf "No SSL certificate is configured for %s." .DomainName)}}}], 168);
     }
 });
-</script>
+</script>{{end}}
                 {{end}}{{end}}
                 </div>
         </section>
@@ -199,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <dd class="mt-0.5 text-xs {{if $s.Expired}}text-red-600 dark:text-red-500{{else}}text-gray-500{{end}}">{{if $s.FirstExpired}}<a href="/domains/ssl?domain_name={{$s.FirstExpired}}" class="punycode font-mono hover:underline hover:underline-offset-4">{{$s.FirstExpired}}</a>{{else}}{{.T.Get "None"}}{{end}}</dd>
         </div>
         <div>
-            <dt class="text-sm text-gray-500">{{.T.Get "Pending"}}</dt>
+            <dt class="text-sm text-gray-500">{{.T.Get "Not issued yet"}}</dt>
             <dd class="mt-1 text-lg font-semibold text-gray-900 tabular-nums dark:text-gray-50">{{$s.Pending}}</dd>
             <dd class="mt-0.5 text-xs text-gray-500">{{if $s.FirstPending}}<a href="/domains/ssl?domain_name={{$s.FirstPending}}" class="punycode font-mono hover:underline hover:underline-offset-4">{{$s.FirstPending}}</a>{{else}}{{.T.Get "None"}}{{end}}</dd>
         </div>

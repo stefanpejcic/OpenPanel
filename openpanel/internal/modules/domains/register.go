@@ -48,5 +48,6 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 
 	mux.Handle("/domains/ssl", requireLogin("ssl", func(w http.ResponseWriter, r *http.Request) { handleDomainCustomSSL(a, w, r) }))
 	mux.Handle("POST /domains/ssl/check", requireLogin("ssl", func(w http.ResponseWriter, r *http.Request) { handleCustomSSLCheck(a, w, r) }))
+	mux.Handle("GET /domains/ssl/reason", requireLogin("ssl", func(w http.ResponseWriter, r *http.Request) { handleSSLReason(a, w, r) }))
 	mux.Handle("GET /domains/dns/tlsa-hash/{domain}", requireLogin("ssl", func(w http.ResponseWriter, r *http.Request) { handleGetTLSAHash(a, w, r) }))
 }
