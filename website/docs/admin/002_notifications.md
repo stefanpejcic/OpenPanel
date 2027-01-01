@@ -15,6 +15,10 @@ On the left is a short list of all notifications, on the right the one you picke
 
 - **The main fact:** for example *88% SWAP, alert at 80%*, the IP address that signed in or the number of waiting emails.
 - **What happened** and what to do about it.
+- **Done by:** who made the change, where (OpenAdmin, API, OpenPanel or a terminal) and from which IP address. For notifications without it, click **Who did this?** to look it up in the activity logs.
+- **What to do next:** what the problem means and a few steps, with links and commands to copy.
+- **How it is now:** for services, disk, memory, load, DNS and a needed restart, the open notification checks the current state. On a phone, tap **Check how it is now**.
+- **A service that doesn't start** also has the error, what the exit code means and how many times Sentinel tried to start it. When it works again, the title says so.
 - **Who it is about:** accounts, domains, files or partitions, with links to their pages.
 - **Buttons** to the page where you fix it, for example **Swap settings** or **Mail queue**. Commands to run and the log are behind **Show commands** or **Show log**.
 - **Turn off alert** and **Change threshold** open the exact field in [Settings > Notifications](/docs/admin/settings/notifications). When there is no such link, the menu with three dots has **Turn off these alerts**.
