@@ -578,3 +578,10 @@ PAGES
     rm -f "$tmp"
 }
 new_pages
+
+# the setup of OpenAdmin opens after a login only on new servers, this one is already in use even when it has no domain or address for alerts yet
+SETUP_SKIP="${SETUP_SKIP:-/etc/openpanel/openadmin/config/quick_start.dismissed}"
+skip_setup() {
+    [ -e "$SETUP_SKIP" ] || { mkdir -p "$(dirname "$SETUP_SKIP")" && : > "$SETUP_SKIP"; }
+}
+skip_setup

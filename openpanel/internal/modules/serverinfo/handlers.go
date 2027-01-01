@@ -57,7 +57,8 @@ func handleUsageHistory(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userContext, _ := data["context"].(string)
-	if web.Theme(r) == web.ThemeModern {
+	// a theme without its own copy of the page shows the built-in one, which needs the other data
+	if web.PageHas(r, "user/history_usage.html", ".Samples") {
 		renderModernUsageHistory(a, w, r, userContext)
 		return
 	}
