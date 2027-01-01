@@ -35,7 +35,8 @@ type certDetails struct {
 func splitCertFiles(text string) (files []certFile, leaf *x509.Certificate) {
 	var chain []string
 	var cert, key string
-	rest := []byte(text)
+	// a custom certificate saved without a new line at the end is glued to the key
+	rest := []byte(strings.ReplaceAll(text, "----------BEGIN ", "-----\n-----BEGIN "))
 	for {
 		var b *pem.Block
 		if b, rest = pem.Decode(rest); b == nil {

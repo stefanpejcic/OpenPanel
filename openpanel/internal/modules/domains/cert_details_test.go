@@ -47,6 +47,9 @@ func TestCertDetails(t *testing.T) {
 			t.Errorf("%s: %+v", want, describeCert(leaf, now, same))
 		}
 	}
+	if files, leaf := splitCertFiles(strings.TrimSpace(good) + "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"); len(files) != 2 || leaf == nil {
+		t.Errorf("glued to the key: %+v", files)
+	}
 	if files, leaf := splitCertFiles("no pem here"); len(files) != 1 || leaf != nil || describeCert(leaf, now, same) != nil {
 		t.Error("text without a certificate must stay whole")
 	}
