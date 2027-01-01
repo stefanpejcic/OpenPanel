@@ -179,7 +179,7 @@
         {{end}}
         </td>
         <td x-show="columns.actions" class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-right">
-            {{if eq .PID "1"}}<span class="text-sm text-gray-500" title="{{$.T.Get "Restart or stop the container instead."}}">{{$.T.Get "Main process"}}</span>{{else}}<button type="button" onclick="sendPID('{{.PID}}', '{{.Container}}', this);" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-red-600 transition outline outline-0 outline-offset-2 outline-blue-500 hover:bg-red-50 focus-visible:outline-2 dark:text-red-500 dark:hover:bg-red-400/10">{{$.T.Get "Terminate"}}</button>{{end}}
+            {{if eq .PID "1"}}<span class="text-sm text-gray-500" title="{{$.T.Get "Restart or stop the container instead."}}">{{$.T.Get "Main process"}}</span>{{if index $userAllowed "services"}} <a href="/services/{{.Container}}" class="ml-2 text-sm text-blue-500 hover:underline hover:underline-offset-4" aria-label="{{$.T.Get "Restart"}} {{.Container}}">{{$.T.Get "Restart"}}</a>{{else if index $userAllowed "docker"}} <a href="/containers" class="ml-2 text-sm text-blue-500 hover:underline hover:underline-offset-4" aria-label="{{$.T.Get "Restart"}} {{.Container}}">{{$.T.Get "Restart"}}</a>{{end}}{{else}}<button type="button" onclick="sendPID('{{.PID}}', '{{.Container}}', this);" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-red-600 transition outline outline-0 outline-offset-2 outline-blue-500 hover:bg-red-50 focus-visible:outline-2 dark:text-red-500 dark:hover:bg-red-400/10">{{$.T.Get "Terminate"}}</button>{{end}}
         </td>
             </tr>
         {{end}}
@@ -199,6 +199,9 @@ const i18n = {
     terminatedSuffix: "{{.T.Get "terminated"}}",
     killingPid: "{{.T.Get "Killing PID:"}}",
     failedSuffix: "{{.T.Get "failed"}}",
+    terminate: {{.T.Get "Terminate"}},
+    confirmTitle: {{.T.Get "Terminate this process?"}},
+    confirmTerminate: {{.T.Get "Process {pid} in the container {container} stops at once, and work it hasn't saved is lost."}},
 };
 
 function showFullCmd(pid) {
@@ -206,7 +209,9 @@ function showFullCmd(pid) {
     document.getElementById('full_cmd_' + pid).style.display = '';
 }
 
-function sendPID(pid, container, btn) {
+async function sendPID(pid, container, btn) {
+    const question = i18n.confirmTerminate.replace('{pid}', pid).replace('{container}', container);
+    if (!await opConfirm(question, { title: i18n.confirmTitle, ok: i18n.terminate, danger: true })) return;
     const row = btn.closest('tr');
     const requestData = { pid_to_kill: pid, container: container };
 
