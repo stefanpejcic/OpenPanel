@@ -144,6 +144,7 @@
         <p>{{.Hero.Text}}</p>
         {{with .Hero.Line}}<div class="tm"><div class="tm-bar"><i style="width:{{.Pct}}%"></i><b style="left:{{.Pct}}%"></b></div><div class="tm-l"><span><strong>{{.From}}</strong>{{.FromSub}}</span><span><strong>{{.To}}</strong>{{.ToSub}}</span></div></div>{{end}}
         {{if or .Hero.Links .Hero.Skip}}<div class="op-hero-do">{{range .Hero.Links}}<a href="{{.Href}}">{{.Text}}</a>{{end}}{{if .Hero.Skip}}<button type="button" data-skip="{{.Hero.Key}}">{{.T.Get "Not now"}}</button>{{end}}</div>{{end}}
+        {{if .Hero.MoreCount}}<details class="gr-more"><summary>{{if eq .Hero.MoreCount 1}}{{.T.Get "One more problem"}}{{else}}{{.T.Get "%(count)s more problems" "count" (printf "%d" .Hero.MoreCount)}}{{end}}</summary><ul>{{range .Hero.More}}<li>{{if .Href}}<a href="{{.Href}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</li>{{end}}{{with .Hero.MoreRest}}<li>{{$.T.Get "And %(count)s more" "count" (printf "%d" .)}}</li>{{end}}</ul></details>{{end}}
         {{if and .Quick (eq .Hero.Key "fine")}}<div class="op-hero-do">{{template "quick_forms" .}}</div>{{end}}
       </div>
       <div class="gr-find" x-show="view === 'tools'"{{if ne .View "tools"}} style="display: none"{{end}}>

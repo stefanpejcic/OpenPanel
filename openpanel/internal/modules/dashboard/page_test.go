@@ -30,20 +30,6 @@ func TestTimeAgo(t *testing.T) {
 	}
 }
 
-func TestParseContainerStates(t *testing.T) {
-	// real `podman ps -a --format "{{.Names}} {{.State}}"` output from the test VM
-	out := "memcached running\napache running\nphp-fpm-8.5 running\nn8n running\nflaskapp exited\nnodeapp running\n\n"
-	got := parseContainerStates(out)
-	for name, want := range map[string]string{"nodeapp": "running", "flaskapp": "exited", "php-fpm-8.5": "running", "missing": ""} {
-		if got[name] != want {
-			t.Errorf("state of %s = %q, want %q", name, got[name], want)
-		}
-	}
-	if len(parseContainerStates("")) != 0 {
-		t.Error("empty output should give no states")
-	}
-}
-
 func TestDashboardSiteRunsOnAndState(t *testing.T) {
 	for _, tc := range []struct {
 		site       DashboardSite

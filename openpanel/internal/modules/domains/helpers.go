@@ -87,6 +87,11 @@ func IsSuspended(ctx context.Context, a *appctx.App, domainURL string) bool {
 	return isRewriteCondEnabled(ctx, a, domainURL).Suspended == "Suspended"
 }
 
+// SuspendedBy is "admin" or "user" for a suspended domain, empty when the conf doesn't say
+func SuspendedBy(ctx context.Context, a *appctx.App, domainURL string) string {
+	return isRewriteCondEnabled(ctx, a, domainURL).SuspendedBy
+}
+
 // SiteStatus is a domain's suspension state plus its certificate, for the site manager headers
 func SiteStatus(ctx context.Context, a *appctx.App, domainURL string) (suspended bool, https string, cert SSLCertInfo) {
 	st := isRewriteCondEnabled(ctx, a, domainURL)

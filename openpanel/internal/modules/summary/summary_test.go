@@ -215,12 +215,15 @@ func TestParseCronRuns(t *testing.T) {
 }
 
 func TestContainerEvents(t *testing.T) {
-	oom, crashed := containerEvents("died php-fpm-8.2 0\noom mariadb \ndied mariadb 137\ndied nodeapp 1\ndied nodeapp 1\ndied apache 143\n")
+	oom, crashed, last := containerEvents("died php-fpm-8.2 0\noom mariadb \ndied mariadb 137\ndied nodeapp 1 1798722253\ndied nodeapp 1 1798722100\ndied apache 143\n")
 	if oom["mariadb"] != 1 || len(oom) != 1 {
 		t.Errorf("oom = %v", oom)
 	}
 	if crashed["nodeapp"] != 2 || len(crashed) != 1 {
 		t.Errorf("crashed = %v", crashed)
+	}
+	if last["nodeapp"].Unix() != 1798722253 {
+		t.Errorf("last crash = %v", last["nodeapp"])
 	}
 }
 

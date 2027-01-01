@@ -20,6 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // vars so tests can point them at a temp dir
@@ -274,26 +275,51 @@ func hitFiles(hits []phpsnuffleupagus.Hit) string {
 	return strings.Join(names[:3], ", ") + fmt.Sprintf(" and %d more", len(names)-3)
 }
 
-// certNotAfter reads the expiry of the domain's Let's Encrypt or custom certificate
-func certNotAfter(domain string) (time.Time, bool) {
-	for _, p := range []string{
-		sslDir + "acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt",
-		sslDir + "custom/" + domain + "/fullchain.pem",
-	} {
-		raw, err := tenantfs.ReadFile(p)
-		if err != nil {
-			continue
-		}
-		block, _ := pem.Decode(raw)
-		if block == nil {
-			continue
-		}
-		if cert, err := x509.ParseCertificate(block.Bytes); err == nil {
-			return cert.NotAfter, true
-		}
+func readNotAfter(path string) (time.Time, bool) {
+	raw, err := tenantfs.ReadFile(path)
+	if err != nil {
+		return time.Time{}, false
 	}
-	return time.Time{}, false
+	block, _ := pem.Decode(raw)
+	if block == nil {
+		return time.Time{}, false
+	}
+	cert, err := x509.ParseCertificate(block.Bytes)
+	if err != nil {
+		return time.Time{}, false
+	}
+	return cert.NotAfter, true
 }
+
+// certNotAfter is the expiry of the certificate the domain uses, custom is true for one the user added.
+// An old Let's Encrypt file stays behind when a domain gets a custom certificate, so one in trouble is checked against the domain's conf
+func certNotAfter(domain string) (at time.Time, custom, ok bool) {
+	auto, hasAuto := readNotAfter(sslDir + "acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt")
+	if hasAuto && time.Until(auto) >= certSoon {
+		return auto, false, true
+	}
+	own, hasOwn := readNotAfter(sslDir + "custom/" + domain + "/fullchain.pem")
+	if !hasOwn {
+		return auto, false, hasAuto
+	}
+	if !hasAuto {
+		return own, true, true
+	}
+	conf, err := tenantfs.ReadFile(web.CaddyDomainsDir + "/" + domain + ".conf")
+	if err != nil {
+		// can't tell which one is used, the later one doesn't raise a false alarm
+		custom = own.After(auto)
+	} else {
+		custom = !strings.Contains(string(conf), "on_demand")
+	}
+	if custom {
+		return own, true, true
+	}
+	return auto, false, true
+}
+
+// certSoon is when a certificate that isn't renewed yet becomes a problem
+const certSoon = 14 * 24 * time.Hour
 
 // sslAbandoned says a certificate expired so long ago that the domain isn't used here any more, moved away or expired itself
 func sslAbandoned(notAfter, now time.Time) bool { return now.Sub(notAfter) > 30*24*time.Hour }
@@ -302,7 +328,7 @@ func sslAbandoned(notAfter, now time.Time) bool { return now.Sub(notAfter) > 30*
 func (b *builder) checkSSL() {
 	checked, problems, abandoned := 0, 0, 0
 	for _, d := range b.domains {
-		notAfter, ok := certNotAfter(d.DomainURL)
+		notAfter, custom, ok := certNotAfter(d.DomainURL)
 		if !ok {
 			continue
 		}
@@ -316,8 +342,13 @@ func (b *builder) checkSSL() {
 			continue
 		}
 		problems++
-		b.fact(Fact{Kind: "ssl", Name: d.DomainURL, N: days, At: notAfter})
+		f := Fact{Kind: "ssl", Name: d.DomainURL, N: days, At: notAfter}
 		it := Item{Detail: "Certificates renew by themselves, so something is blocking the renewal. Usually the domain no longer points to this server."}
+		if custom {
+			f.Text = "custom"
+			it.Detail = "You added this certificate yourself, so it doesn't renew by itself."
+		}
+		b.fact(f)
 		if days < 0 {
 			it.Title = "The security certificate for " + d.DomainURL + " has expired"
 			it.Detail = "Visitors see a 'not secure' warning instead of your website. " + it.Detail
@@ -420,9 +451,9 @@ func (b *builder) checkCrons(ctx context.Context) {
 	}
 }
 
-// containerEvents counts out-of-memory kills and crashes, 0, 137 and 143 are normal stops
-func containerEvents(out string) (oom, crashed map[string]int) {
-	oom, crashed = map[string]int{}, map[string]int{}
+// containerEvents counts out-of-memory kills and crashes, 0, 137 and 143 are normal stops. last is when each one crashed last
+func containerEvents(out string) (oom, crashed map[string]int, last map[string]time.Time) {
+	oom, crashed, last = map[string]int{}, map[string]int{}, map[string]time.Time{}
 	for _, line := range strings.Split(out, "\n") {
 		f := strings.Fields(line)
 		if len(f) < 2 {
@@ -434,10 +465,15 @@ func containerEvents(out string) (oom, crashed map[string]int) {
 		case "died":
 			if len(f) >= 3 && f[2] != "0" && f[2] != "137" && f[2] != "143" {
 				crashed[f[1]]++
+				if len(f) >= 4 {
+					if sec, err := strconv.ParseInt(f[3], 10, 64); err == nil && time.Unix(sec, 0).After(last[f[1]]) {
+						last[f[1]] = time.Unix(sec, 0)
+					}
+				}
 			}
 		}
 	}
-	return oom, crashed
+	return oom, crashed, last
 }
 
 // checkServices reports services that ran out of memory or crashed, they were restarted automatically
@@ -450,8 +486,8 @@ func (b *builder) checkServices(ctx context.Context) {
 		// events streams forever without an end, so stop it at now
 		args = append(args, "--until", time.Now().Format(time.RFC3339))
 	}
-	out := b.podman(ctx, append(args, "--filter", "event=died", "--filter", "event=oom", "--format", "{{.Status}} {{.Name}} {{.ContainerExitCode}}")...)
-	oom, crashed := containerEvents(out)
+	out := b.podman(ctx, append(args, "--filter", "event=died", "--filter", "event=oom", "--format", "{{.Status}} {{.Name}} {{.ContainerExitCode}} {{.Time}}")...)
+	oom, crashed, last := containerEvents(out)
 	own := b.ownServices()
 	for _, m := range []map[string]int{oom, crashed} {
 		for name := range m {
@@ -481,6 +517,7 @@ func (b *builder) checkServices(ctx context.Context) {
 		}
 		// a handful of restarts can be a hiccup, dozens means it can't stay up
 		if crashed[name] >= 10 {
+			b.fact(Fact{Kind: "crash", Name: name, N: crashed[name], At: last[name]})
 			it.Detail = "Restarting this often usually means it can't start properly."
 			if name == "cron" {
 				it.Detail += " Your scheduled tasks may not be running."
@@ -635,7 +672,11 @@ func (b *builder) checkBackups() {
 	if !b.can("backups") || backups.AdminManagedBackups(b.userContext) {
 		return
 	}
-	raw, err := tenantfs.ReadFile(homeDir + b.userContext + "/available_backups.json")
+	if backups.NoTarget(b.userContext) {
+		b.fact(Fact{Kind: "no_backup"})
+	}
+	index := homeDir + b.userContext + "/available_backups.json"
+	raw, err := tenantfs.ReadFile(index)
 	if err != nil {
 		return
 	}
@@ -667,7 +708,10 @@ func (b *builder) checkBackups() {
 	}
 	age := int(b.to.Sub(newest).Hours() / 24)
 	if age > 7 {
-		b.fact(Fact{Kind: "backup", N: age, At: newest})
+		// backups the account makes itself don't update the list, so an old list says nothing about now
+		if info, err := tenantfs.Stat(index); err == nil && time.Since(info.ModTime()) < 24*time.Hour {
+			b.fact(Fact{Kind: "backup", N: age, At: newest})
+		}
 		b.look(Item{Title: fmt.Sprintf("Your newest backup is %d days old", age), Detail: "Anything you changed since then isn't backed up.", Action: "Check your backups", Link: "/backups"})
 		return
 	}

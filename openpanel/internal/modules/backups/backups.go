@@ -373,9 +373,23 @@ func handleBackupTarget(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // ActiveBackupTarget is the one destination with uncommented keys in backup.env, or "" when none or several are
 func ActiveBackupTarget(userContext string) string {
+	if matched, err := backupTargets(userContext); err == nil && len(matched) == 1 {
+		return matched[0]
+	}
+	return ""
+}
+
+// NoTarget is true when the account surely has no backup destination, false when backup.env can't be read
+func NoTarget(userContext string) bool {
+	matched, err := backupTargets(userContext)
+	return err == nil && len(matched) == 0
+}
+
+// backupTargets are the destinations with at least one field set in backup.env
+func backupTargets(userContext string) ([]string, error) {
 	content, err := readEnvFile(userContext)
 	if err != nil {
-		return ""
+		return nil, err
 	}
 	uncommentedKeys := map[string]bool{}
 	for _, line := range strings.Split(string(content), "\n") {
@@ -396,10 +410,7 @@ func ActiveBackupTarget(userContext string) string {
 			}
 		}
 	}
-	if len(matched) == 1 {
-		return matched[0]
-	}
-	return ""
+	return matched, nil
 }
 
 // clearedSections are the destinations whose fields were all saved empty, their lines get commented out so the account is back to no destination, like a new one

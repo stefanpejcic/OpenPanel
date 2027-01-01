@@ -24,11 +24,24 @@ When your hosting provider offers an upgrade plan, the dashboard also has an [**
 
 ### What needs your attention
 
-The dark header says the most important thing about your account in one sentence, with a button to the page where you can fix it. For example, the disk is almost full, a website or the database is stopped, a certificate couldn't renew, malware was found, a scheduled task keeps failing or there is no recent backup.
+The dark header says the most important thing about your account in one sentence, with a button to the page where you can fix it. When there is more than one problem, the most urgent one is in the sentence. **2 more problems** under it opens the list of the others, each with a link.
 
-- On a new account it shows the next step: add a domain, then install a website.
+The order is:
+
+1. **Websites or email don't work now**: the disk or the files limit is full, the web server, a database, PHP or an app is stopped, a service keeps stopping, a website is suspended, a certificate expired, the hourly email limit is reached or a mailbox is full.
+2. **They soon won't**: the disk or the files limit is at 95% or more.
+3. **Security and data**: malware was found, visitors saw errors on a website yesterday, a certificate expires in 3 days or less, WordPress has known security holes, there is no recent backup or no backup is set up.
+4. **Can wait**: the disk, the files limit or a mailbox is filling up, a certificate expires in two weeks, a service ran out of memory, a scheduled task keeps failing.
+
+When there are no problems:
+
+- A new account shows the next step: add a domain, then install a website.
+- Suggestions, like turning on 2FA or moving to a newer PHP version, come next.
 - When nothing needs your attention it says **Everything is running**.
-- Suggestions, like turning on 2FA or moving to a newer PHP version, have **Not now**, which hides that one for a month in this browser.
+
+Suggestions and **Your account has no backup set up** have **Not now**, which hides that one for a month in this browser.
+
+A stopped service is a problem only when something needs it. A database server without databases or a PHP version that no website uses isn't mentioned. If the server doesn't answer, the header says that the state of your services isn't known.
 
 Only what your plan includes is mentioned.
 

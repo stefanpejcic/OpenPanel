@@ -73,3 +73,18 @@ func TestReadEnvFileFollowsOnlyTheAdminLink(t *testing.T) {
 		})
 	}
 }
+
+func TestNoTarget(t *testing.T) {
+	envFixture(t)
+	if NoTarget("acct") {
+		t.Error("backup.env can't be read, so it isn't known")
+	}
+	for content, want := range map[string]bool{"# AWS_S3_BUCKET_NAME=\nBACKUP_SOURCES=/backup\n": true, "AWS_S3_BUCKET_NAME=b\n": false, "AWS_S3_BUCKET_NAME=b\nSSH_HOST_NAME=h\n": false} {
+		if err := os.WriteFile(envFilePath("acct"), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := NoTarget("acct"); got != want {
+			t.Errorf("%q: %v", content, got)
+		}
+	}
+}

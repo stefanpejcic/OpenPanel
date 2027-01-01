@@ -27,3 +27,13 @@
 @media(max-width:1023px){.gr-plan-row #tour-add-buttons{padding:0 1.5rem 1.25rem}}
 /* the buttons stand at the right edge here, so their card opens to the left */
 @media(min-width:1440px){.gr-plan-row #dq #dq-card{left:auto;right:0}}
+/* what else is wrong, opens under the buttons */
+.gr-more{margin-top:1.25rem;max-width:30rem;font-size:.9375rem;color:#b3b3b3}
+.gr-more summary{display:inline-flex;align-items:center;gap:.5rem;min-height:2rem;color:#fafafa;font-weight:500;cursor:pointer;list-style:none}
+.gr-more summary::-webkit-details-marker{display:none}
+.gr-more summary::after{content:"";width:.4rem;height:.4rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.1rem) rotate(45deg);transition:transform .2s}
+.gr-more[open] summary::after{transform:translateY(.1rem) rotate(225deg)}
+.gr-more summary:focus-visible{outline:2px solid #fafafa;outline-offset:4px;border-radius:4px}
+.gr-more ul{margin:.25rem 0 0;padding:0;list-style:none}
+.gr-more li{padding:.375rem 0;overflow-wrap:anywhere}
+.gr-more a{color:inherit;text-decoration:underline;text-decoration-color:#6e6e6e;text-underline-offset:4px}.gr-more a:hover{color:#fafafa}
