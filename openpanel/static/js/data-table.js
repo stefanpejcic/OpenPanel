@@ -14,16 +14,13 @@ function createTableController({ storageKey, storage = 'local', columns = {}, tr
             this.loadColumns();
 
             if (trackCount) {
-                // $nextTick is too early, x-show hides the rows only after it
-                this.$watch('searchQuery', () => {
-                    setTimeout(() => this.updateCount());
-                });
-                // pages can mix in their own filters object, rows hidden by it shouldn't count
-                if (this.filters) {
-                    this.$watch('filters', () => {
-                        setTimeout(() => this.updateCount());
-                    });
-                }
+                // the rows themselves say when they are shown, hidden or removed: right after a search x-show may not have hidden them yet
+                let later;
+                this.$nextTick(() => new MutationObserver(list => {
+                    if (!list.some(m => m.type === 'childList' || m.target.matches('tr.user-row'))) return;
+                    clearTimeout(later);
+                    later = setTimeout(() => this.updateCount());
+                }).observe(this.rowsBody(), { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }));
             }
 
             this.$watch('columns', () => {
@@ -31,10 +28,13 @@ function createTableController({ storageKey, storage = 'local', columns = {}, tr
             }, { deep: true });
         },
 
-        updateCount() {
+        rowsBody() {
             // the bulk wrapper is its own x-data, so a tbody inside it isn't in our $refs
-            const tbody = this.$refs.tbody || this.$root.querySelector('[x-ref="tbody"]');
-            this.count = [...tbody.querySelectorAll('tr.user-row')]
+            return this.$refs.tbody || this.$root.querySelector('[x-ref="tbody"]');
+        },
+
+        updateCount() {
+            this.count = [...this.rowsBody().querySelectorAll('tr.user-row')]
                 .filter(row => row.offsetParent !== null).length;
         },
 
