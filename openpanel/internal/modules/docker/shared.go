@@ -72,7 +72,7 @@ func waitUntilReady(ctx context.Context, userContext, serviceName string, timeou
 			return
 		}
 		if st.State == "running" && st.Health == "starting" {
-			// the templates check every 120s, the first check right after start fails, so run it now instead of waiting 2 minutes
+			// the templates check every 5 minutes, the first check right after start fails, so run it now instead of waiting for the next one
 			runHealthcheck(ctx, userContext, serviceName)
 		}
 		select {

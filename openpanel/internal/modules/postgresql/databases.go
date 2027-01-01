@@ -60,8 +60,8 @@ func handleDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if execErr != nil {
 			web.Flash(a, w, r, "error", web.Tr(a, r, "Error fetching databases: %(error)s", "error", execErr.Error()))
 		} else {
-			// it answered, so it's up even if the healthcheck still says starting
-			if status.Health == "starting" {
+			// it answered, so it's up, the healthcheck runs every 5 minutes and can still say starting or unhealthy
+			if status.Health != "healthy" {
 				status.Health = "healthy"
 			}
 			assignedSQL := `

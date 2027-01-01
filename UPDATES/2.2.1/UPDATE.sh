@@ -65,6 +65,80 @@ PY
 }
 calm_idle_caches
 
+# every health check starts a podman process, on a server with 45 accounts that took a quarter of a CPU core when idle; new accounts check every 5 minutes
+# a service that stops answering shows Unhealthy after 2 failed checks, existing accounts keep their compose file; only the shipped values are changed
+# JIT takes memory and gives nothing to a usual website, new accounts have it off since November 2026, this turns it off in php.ini of the older ones
+# only the two shipped lines together, other values were set by the user; PHP reads it on its next start, a reload now would cut off requests in progress
+fewer_checks_no_jit() {
+    python3 - "$ACCOUNTS_ROOT" "${COMPOSE_TEMPLATES:-/etc/openpanel/docker/compose/2.0}" "${PHP_INI_DIR:-/etc/openpanel/php/ini}" <<'PY' || echo "Health checks of new accounts and JIT in php.ini files could not be changed"
+import glob, os, re, stat, sys
+
+root, templates, ini_dir = sys.argv[1:4]
+
+
+def rewrite(name, change, dir_fd=None):
+    try:
+        # accounts own their files, a link in their place is not followed
+        fd = os.open(name, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    except OSError:
+        return False
+    with os.fdopen(fd, "r+b") as f:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > 1 << 20:
+            return False
+        old = f.read()
+        new = change(old)
+        if new == old:
+            return False
+        # in place, php.ini is mounted into running containers as a single file
+        f.seek(0)
+        f.write(new)
+        f.truncate()
+        return True
+
+
+def health(text):
+    for service in (b"mysql", b"mariadb", b"postgres", b"redis", b"valkey", b"elasticsearch", b"opensearch", b"memcached", b"mongodb"):
+        m = re.search(rb"(?ms)^  " + service + rb":\n.*?(?=^  [\w-]+:|^\S|\Z)", text)
+        if not m or not re.search(rb"(?m)^      interval: (60|120)s$", m[0]):
+            continue
+        block = re.sub(rb"(?m)^(      interval: )(?:60|120)s$", rb"\g<1>300s", m[0])
+        block = re.sub(rb"(?m)^(      retries: )(?:3|5|10)$", rb"\g<1>2", block)
+        text = text[:m.start()] + block + text[m.end():]
+    return text
+
+
+SIZE = re.compile(rb"(?m)^(opcache\.jit_buffer_size *= *)100M(?=\s*$)")
+MODE = re.compile(rb"(?m)^(opcache\.jit *= *)tracing(?=\s*$)")
+
+
+def no_jit(text):
+    if not SIZE.search(text) or not MODE.search(text):
+        return text
+    text = text.replace(b"; JIT (tracing) enabled for CPU-heavy workloads; requires opcache.enable=1",
+                        b"; JIT off: no gain for typical CMS sites, and ionCube disables it anyway. Enable with opcache.jit=tracing + opcache.jit_buffer_size=64M")
+    return MODE.sub(rb"\g<1>disable", SIZE.sub(rb"\g<1>0", text))
+
+
+if rewrite(templates + "/docker-compose.yml", health):
+    print("Databases and caches of new accounts are checked every 5 minutes instead of every 1 or 2")
+for path in glob.glob(ini_dir + "/8.*.ini"):
+    rewrite(path, no_jit)
+accounts = 0
+for path in sorted(glob.glob(root + "/home/*/php.ini")):
+    try:
+        folder = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError:
+        continue
+    changed = [n for n in os.listdir(folder) if re.fullmatch(r"8\.\d+\.ini", n) and rewrite(n, no_jit, folder)]
+    os.close(folder)
+    accounts += bool(changed)
+if accounts:
+    print(f"PHP JIT turned off for {accounts} accounts, it applies after the next restart of their PHP")
+PY
+}
+fewer_checks_no_jit
+
 # cron jobs of accounts are started by one opencli command every minute, a cron container and docker-proxy per account took about 50 MB each
 # an account that can't be moved keeps its cron container and its jobs run like before; copies of the old files are in core/users/<account>/cron-before-migrate
 CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"

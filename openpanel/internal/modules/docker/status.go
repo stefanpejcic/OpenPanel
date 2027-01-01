@@ -332,7 +332,7 @@ func ForceRemoveContainer(ctx context.Context, userContext, containerName string
 }
 
 // hurryHealth runs a just-started container's healthcheck every few seconds until it passes, for at most 2 minutes:
-// the templates check every 120s, so the services page said Starting for 2 minutes after every start
+// the templates check every 5 minutes, so the services page would say Starting for 5 minutes after every start
 func hurryHealth(userContext, containerName string) {
 	ctx, cancel := context.WithTimeout(context.Background(), bootGrace)
 	defer cancel()
