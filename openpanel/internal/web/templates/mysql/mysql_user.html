@@ -31,6 +31,7 @@
           {label:{{toJSON (.T.Get "Username")}}, key:'user', val:{{toJSON .Created.Name}}},
           {label:{{toJSON (.T.Get "Password")}}, key:'pass', val:{{toJSON .CreatedPassword}}},
           {label:{{toJSON (.T.Get "Server")}},   key:'host', val:{{toJSON .Engine.Host}}},
+          {label:{{toJSON (.T.Get "Other apps")}}, key:'otherhost', val:{{toJSON .Engine.OtherHost}}},
           {label:{{toJSON (.T.Get "Port")}},     key:'port', val:{{toJSON .Engine.Port}}, nocopy: true}
         ].filter(r => r.val)" :key="row.key">
           <div class="flex items-center gap-2 py-1.5 pr-1.5 pl-4">
@@ -135,6 +136,7 @@
                 <div><dt class="text-gray-500">{{.T.Get "Port"}}</dt><dd class="mt-0.5 font-mono text-gray-900 tabular-nums dark:text-gray-50">{{.Engine.Port}}</dd></div>
                 <div class="min-w-0"><dt class="text-gray-500">{{.T.Get "User"}}</dt><dd class="mt-0.5 truncate font-mono text-gray-900 dark:text-gray-50" x-text="full(user) || '–'">–</dd></div>
             </dl>
+            {{with .Engine.OtherHost}}<p class="text-xs text-gray-500" id="otherHost">{{$.T.Get "PHP sites connect to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{$.Engine.Host}}</span>, {{$.T.Get "Node.js, Python and other apps to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{.}}</span>.</p>{{end}}
             <p class="text-xs text-gray-500">{{.T.Get "From another server, turn on"}} <a href="/mysql/remote-mysql" class="text-blue-500 hover:underline">{{.T.Get "Remote access"}}</a>{{with .RemotePort}} {{$.T.Get "and use port"}} <span class="font-mono tabular-nums text-gray-900 dark:text-gray-50">{{.}}</span>{{end}}.</p>
         </div>
 

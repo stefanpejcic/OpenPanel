@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -138,7 +139,7 @@ func renderNewDatabasePage(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 	userContext, _ := injectedData["context"].(string)
 	data := NewDatabasePageData{
-		LayoutData: layout, Service: mysqlVersion, Engine: web.MySQLEngine, FormName: formName, Created: web.DBCreated{Name: created, Slug: "mysql", CanImport: layout.UserAllowed["mysql_import"]},
+		LayoutData: layout, Service: mysqlVersion, Engine: dbEngine(userContext, mysqlVersion), FormName: formName, Created: web.DBCreated{Name: created, Slug: "mysql", CanImport: layout.UserAllowed["mysql_import"]},
 		DBLimit: planDBLimit(r.Context(), a, injectedData), RemotePort: remoteMySQLPort(userContext),
 	}
 	if created == "" {
@@ -199,7 +200,7 @@ func renderCreateUserPage(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	}
 	userContext, _ := injectedData["context"].(string)
 	data := CreateUserPageData{
-		LayoutData: layout, Service: mysqlVersion, Engine: web.MySQLEngine, RemotePort: remoteMySQLPort(userContext),
+		LayoutData: layout, Service: mysqlVersion, Engine: dbEngine(userContext, mysqlVersion), RemotePort: remoteMySQLPort(userContext),
 		FormName: formName, Created: web.DBCreated{Name: created, Slug: "mysql"}, CreatedPassword: password,
 	}
 	if created == "" {
@@ -258,7 +259,7 @@ func renderWizardForm(a *appctx.App, w http.ResponseWriter, r *http.Request, mys
 	}
 	userContext, _ := injectedData["context"].(string)
 	data := WizardPageData{
-		LayoutData: layout, Service: mysqlVersion, Engine: web.MySQLEngine, Names: loadNames(r.Context(), userContext),
+		LayoutData: layout, Service: mysqlVersion, Engine: dbEngine(userContext, mysqlVersion), Names: loadNames(r.Context(), userContext),
 		FormDatabaseName: formDatabaseName, FormDBUser: formDBUser,
 		DBUsage: getDatabaseCount(r.Context(), a, layout.CurrentUsername, userContext),
 		DBLimit: planDBLimit(r.Context(), a, injectedData), RemotePort: remoteMySQLPort(userContext),
@@ -269,13 +270,14 @@ func renderWizardForm(a *appctx.App, w http.ResponseWriter, r *http.Request, mys
 }
 
 func renderWizardSuccess(a *appctx.App, w http.ResponseWriter, r *http.Request, mysqlVersion, createdDB, createdUser, createdPassword, createdHost, createdPrivileges string) {
-	layout, _, err := web.BuildLayoutData(a, w, r, "Database wizard")
+	layout, injectedData, err := web.BuildLayoutData(a, w, r, "Database wizard")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	userContext, _ := injectedData["context"].(string)
 	data := WizardPageData{
-		LayoutData: layout, Service: mysqlVersion, Engine: web.MySQLEngine, Success: true,
+		LayoutData: layout, Service: mysqlVersion, Engine: dbEngine(userContext, mysqlVersion), Success: true,
 		CreatedDB: createdDB, CreatedUser: createdUser, CreatedPassword: createdPassword,
 		CreatedHost: createdHost, CreatedPrivileges: createdPrivileges,
 	}
@@ -411,10 +413,13 @@ type RemoteMySQLPageData struct {
 	RemoteMySQLDisplay string
 	MySQLPort          int
 	UserAccess         []RemoteUserAccess
+	Engine             web.DBEngine
+	YourIP             string   // the browser's address, offered as the allowed host
+	AnyHostUsers       []string // users that can log in from everywhere
 }
 
 func renderRemoteMySQLPage(a *appctx.App, w http.ResponseWriter, r *http.Request, mysqlVersion, serverIP, containerPort, remoteMySQLDisplay string, mysqlPort int, userAccess []RemoteUserAccess) {
-	layout, _, err := web.BuildLayoutData(a, w, r, "Remote MySQL")
+	layout, injectedData, err := web.BuildLayoutData(a, w, r, "Remote MySQL")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -423,6 +428,14 @@ func renderRemoteMySQLPage(a *appctx.App, w http.ResponseWriter, r *http.Request
 	data := RemoteMySQLPageData{
 		LayoutData: layout, Service: mysqlVersion, ServerIP: serverIP, ContainerPort: containerPort,
 		RemoteMySQLDisplay: remoteMySQLDisplay, MySQLPort: mysqlPort, UserAccess: userAccess,
+		YourIP: reqip.ClientIP(r),
+	}
+	userContext, _ := injectedData["context"].(string)
+	data.Engine = dbEngine(userContext, mysqlVersion)
+	for _, u := range userAccess {
+		if slices.Contains(u.Hosts, "%") {
+			data.AnyHostUsers = append(data.AnyHostUsers, u.Username)
+		}
 	}
 	if err := remoteMySQLPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("MYSQL - remote mysql template render error: %v", err)

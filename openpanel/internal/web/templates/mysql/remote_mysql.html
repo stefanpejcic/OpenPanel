@@ -34,7 +34,7 @@
             {{else if eq .RemoteMySQLDisplay "OFF"}}
                         <div class="flex gap-0.5" aria-hidden="true"><div class="h-3.5 w-1 rounded-sm bg-red-500"></div><div class="h-3.5 w-1 rounded-sm bg-red-500"></div><div class="h-3.5 w-1 rounded-sm bg-red-500"></div></div>
                         <p class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Disabled"}}</p>
-                        <form method="post">
+                        <form method="post" data-confirm="{{.T.Get "This opens the database port to the whole internet, so anyone can try usernames and passwords on it. Use strong passwords and allow only the addresses you need."}}">
                             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
                             <input type="hidden" name="action" value="enable">
                             <button type="submit" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">{{.T.Get "Click to enable"}}</button>
@@ -42,13 +42,22 @@
             {{else}}
                         <div class="flex gap-0.5" aria-hidden="true"><div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div><div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div><div class="h-3.5 w-1 rounded-sm bg-yellow-500"></div></div>
                         <p class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Unknown"}}</p>
-                        <form method="post">
+                        <form method="post" data-confirm="{{.T.Get "This opens the database port to the whole internet, so anyone can try usernames and passwords on it. Use strong passwords and allow only the addresses you need."}}">
                             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
                             <input type="hidden" name="action" value="enable">
                             <button type="submit" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60">{{.T.Get "Click to restart"}}</button>
                         </form>
             {{end}}
                     </dd>
+                    {{if eq .RemoteMySQLDisplay "ON"}}
+                    <dd class="mt-4 flex gap-3 rounded-md bg-yellow-50 p-4 text-sm text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500" id="remote-warning">
+                        <i class="ri-error-warning-line text-base leading-5" aria-hidden="true"></i>
+                        <div class="min-w-0">
+                            <p>{{.T.Get "The database port is open to the whole internet."}}{{with .AnyHostUsers}} {{$.T.Get "These users can log in from any address:"}} <span class="font-mono text-xs break-all">{{range $i, $u := .}}{{if $i}}, {{end}}{{$u}}{{end}}</span>{{end}}</p>
+                            <p class="mt-1">{{.T.Get "Safest is a separate user for the remote program, allowed only from its own IP address. Your sites use the other users, so don't narrow those."}}</p>
+                        </div>
+                    </dd>
+                    {{end}}
                 </dl>
             </div>
         </section>
@@ -77,10 +86,21 @@
                     <p class="mt-1 text-sm/6 text-gray-500">{{.T.Get "Use these to connect from a site or app on this server."}}</p>
                 </div>
                 <dl class="divide-y divide-gray-200 rounded-md border border-gray-200 sm:max-w-md md:col-span-2 dark:divide-gray-800 dark:border-gray-800">
+{{if .Engine.OtherHost}}
+                    <div class="flex items-center justify-between gap-4 px-4 py-3">
+                        <dt class="text-sm text-gray-500">{{.T.Get "Host for PHP sites"}}</dt>
+                        <dd id="local_server_php" class="truncate font-mono text-sm font-medium text-gray-900 tabular-nums select-all dark:text-gray-50">{{.Engine.Host}}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 px-4 py-3">
+                        <dt class="text-sm text-gray-500">{{.T.Get "Host for other apps"}}</dt>
+                        <dd id="local_server" class="truncate font-mono text-sm font-medium text-gray-900 tabular-nums select-all dark:text-gray-50">{{.Engine.OtherHost}}</dd>
+                    </div>
+{{else}}
                     <div class="flex items-center justify-between gap-4 px-4 py-3">
                         <dt class="text-sm text-gray-500">{{.T.Get "Host"}}</dt>
                         <dd id="local_server" class="truncate font-mono text-sm font-medium text-gray-900 tabular-nums select-all dark:text-gray-50">{{.Service}}</dd>
                     </div>
+{{end}}
                     <div class="flex items-center justify-between gap-4 px-4 py-3">
                         <dt class="text-sm text-gray-500">{{.T.Get "Port"}}</dt>
                         <dd id="local_port" class="truncate font-mono text-sm font-medium text-gray-900 tabular-nums select-all dark:text-gray-50">{{.MySQLPort}}</dd>
@@ -116,7 +136,8 @@
                             </div>
                             <div>
                                 <label for="access_db_host" class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Allowed host"}}</label>
-                                <input type="text" name="db_host" id="access_db_host" required placeholder="%, localhost, 192.168.1.10..." class="mt-2 block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+                                <input type="text" name="db_host" id="access_db_host" required placeholder="203.0.113.10" aria-describedby="access_db_host_help" class="mt-2 block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+                                <p id="access_db_host_help" class="mt-2 text-xs text-gray-500">{{.T.Get "% means any address."}}{{with .YourIP}} {{$.T.Get "You are on"}} <button type="button" class="font-mono text-blue-500 hover:underline" @click="document.getElementById('access_db_host').value = {{toJSON .}}" title="{{$.T.Get "Use this address"}}">{{.}}</button>{{end}}</p>
                             </div>
                             <div>
                                 <label for="access_password" class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Password"}}</label>

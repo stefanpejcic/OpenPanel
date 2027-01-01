@@ -48,6 +48,7 @@
                 <div class="min-w-0"><dt class="text-gray-500">{{.T.Get "Database"}}</dt><dd class="mt-0.5 truncate font-mono text-gray-900 dark:text-gray-50" x-text="full(name) || '–'">–</dd></div>
             </dl>
             {{if eq .Engine.Slug "mysql"}}
+            {{with .Engine.OtherHost}}<p class="text-xs text-gray-500" id="otherHost">{{$.T.Get "PHP sites connect to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{$.Engine.Host}}</span>, {{$.T.Get "Node.js, Python and other apps to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{.}}</span>.</p>{{end}}
             <p class="text-xs text-gray-500">{{.T.Get "From another server, turn on"}} <a href="/mysql/remote-mysql" class="text-blue-500 hover:underline">{{.T.Get "Remote access"}}</a>{{with .RemotePort}} {{$.T.Get "and use port"}} <span class="font-mono tabular-nums text-gray-900 dark:text-gray-50">{{.}}</span>{{end}}.</p>
             {{else}}
             <p class="text-xs text-gray-500">{{.T.Get "Inside your account, connect to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{.Engine.Host}}</span>, {{.T.Get "not localhost."}}</p>

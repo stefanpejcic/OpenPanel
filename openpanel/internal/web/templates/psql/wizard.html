@@ -6,7 +6,7 @@
 <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
     <header>
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Database wizard"}}</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-500 max-w-3xl">{{.T.Get "Create a new PostgreSQL database, set up a user with a secure password, and assign it to the database with all necessary privileges."}}</p>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-500 max-w-3xl">{{.T.Get "A PostgreSQL database holds the data of your app or site. This makes one, with its own user and password, in one step."}}</p>
     </header>
 </div>
 
@@ -122,7 +122,11 @@
         <li class="p-4 sm:p-6">
             <div class="flex items-center gap-3">{{template "psql_wiz_step" (dict "N" "3" "OK" "ready()")}}<span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Assign user to database"}}</span></div>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-500">{{.T.Get "The user gets all privileges on this database only."}}</p>
-            <pre x-text="grant()" class="overflow-x-auto rounded-md bg-gray-50 p-4 font-mono text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-50 mt-3"></pre>
+            <p class="mt-2 text-sm text-gray-500">{{.T.Get "The user gets full access to this database and to no other."}}</p>
+            <details class="mt-2 text-sm">
+                <summary class="cursor-pointer font-medium text-blue-500">{{.T.Get "Show SQL"}}</summary>
+                <pre x-text="grant()" class="overflow-x-auto rounded-md bg-gray-50 p-4 font-mono text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-50 mt-3"></pre>
+            </details>
         </li>
     </ol>
 

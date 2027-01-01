@@ -6,7 +6,7 @@
 <header class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
     <div>
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Database wizard"}}</h1>
-        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Create a new MySQL database, set up a user with a secure password, and assign it to the database with all necessary privileges."}}</p>
+        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "A database holds the content of your site. This makes one, with its own user and password, in one step."}}</p>
     </div>
 </header>
 
@@ -72,7 +72,8 @@
         {label:{{toJSON (.T.Get "Database")}}, key:'db',   val:{{toJSON .CreatedDB}}},
         {label:{{toJSON (.T.Get "Username")}}, key:'user', val:{{toJSON .CreatedUser}}},
         {label:{{toJSON (.T.Get "Password")}}, key:'pass', val:{{toJSON .CreatedPassword}}},
-        {label:{{toJSON (.T.Get "Server")}},   key:'host', val:'localhost'},
+        {label:{{toJSON (.T.Get "Server")}},   key:'host', val:{{toJSON .Engine.Host}}},
+        {label:{{toJSON (.T.Get "Other apps")}}, key:'otherhost', val:{{toJSON .Engine.OtherHost}}},
         {label:{{toJSON (.T.Get "Port")}}, key:'priv', val:'3306', nocopy: true}
       ]" :key="row.key">
         <div class="flex items-center gap-2 py-1.5 pr-1.5 pl-4">
@@ -93,13 +94,13 @@
       id: 'wordpress',
       filename: 'wp-config-snippet.php',
       lang: 'wp-config.php',
-      code: `define( 'DB_NAME',     '${ {{toJSON .CreatedDB}} }' );\ndefine( 'DB_USER',     '${ {{toJSON .CreatedUser}} }' );\ndefine( 'DB_PASSWORD', '${ {{toJSON .CreatedPassword}} }' );\ndefine( 'DB_HOST',     'localhost' );\ndefine( 'DB_CHARSET',  'utf8mb4' );\ndefine( 'DB_COLLATE',  '' );`
+      code: `define( 'DB_NAME',     '${ {{toJSON .CreatedDB}} }' );\ndefine( 'DB_USER',     '${ {{toJSON .CreatedUser}} }' );\ndefine( 'DB_PASSWORD', '${ {{toJSON .CreatedPassword}} }' );\ndefine( 'DB_HOST',     '{{.Engine.Host}}' );\ndefine( 'DB_CHARSET',  'utf8mb4' );\ndefine( 'DB_COLLATE',  '' );`
     },
     {
       id: 'laravel',
       filename: '.env',
       lang: '.env',
-      code: `DB_CONNECTION=mysql\nDB_HOST=localhost\nDB_PORT=3306\nDB_DATABASE=${ {{toJSON .CreatedDB}} }\nDB_USERNAME=${ {{toJSON .CreatedUser}} }\nDB_PASSWORD=${ {{toJSON .CreatedPassword}} }`
+      code: `DB_CONNECTION=mysql\nDB_HOST={{.Engine.Host}}\nDB_PORT=3306\nDB_DATABASE=${ {{toJSON .CreatedDB}} }\nDB_USERNAME=${ {{toJSON .CreatedUser}} }\nDB_PASSWORD=${ {{toJSON .CreatedPassword}} }`
     },
     {
       id: 'django',
@@ -117,7 +118,7 @@
       id: 'phppdo',
       filename: 'db-connect.php',
       lang: 'PHP PDO',
-      code: `<?php\n\n$dsn  = 'mysql:host=localhost;dbname=${ {{toJSON .CreatedDB}} };charset=utf8mb4';\n$user = '${ {{toJSON .CreatedUser}} }';\n$pass = '${ {{toJSON .CreatedPassword}} }';\n$opts = [\n    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    PDO::ATTR_EMULATE_PREPARES   => false,\n];\n\ntry {\n    $pdo = new PDO($dsn, $user, $pass, $opts);\n} catch (\\PDOException $e) {\n    throw new \\PDOException($e->getMessage(), (int)$e->getCode());\n}`
+      code: `<?php\n\n$dsn  = 'mysql:host={{.Engine.Host}};dbname=${ {{toJSON .CreatedDB}} };charset=utf8mb4';\n$user = '${ {{toJSON .CreatedUser}} }';\n$pass = '${ {{toJSON .CreatedPassword}} }';\n$opts = [\n    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    PDO::ATTR_EMULATE_PREPARES   => false,\n];\n\ntry {\n    $pdo = new PDO($dsn, $user, $pass, $opts);\n} catch (\\PDOException $e) {\n    throw new \\PDOException($e->getMessage(), (int)$e->getCode());\n}`
     }
   ]" :key="cfg.id">
     <div x-show="tab === cfg.id">
@@ -258,12 +259,17 @@
           <span class="inline-flex size-6 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50" aria-hidden="true">3</span>
           <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Assign user to database"}}</span>
         </div>
-        <pre x-text="grantText" class="mt-3 overflow-x-auto rounded-md bg-gray-50 p-4 font-mono text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-50"></pre>
+        <p class="mt-2 text-sm text-gray-500">{{.T.Get "The user gets full access to this database and to no other."}}</p>
+        <details class="mt-2 text-sm">
+          <summary class="cursor-pointer font-medium text-blue-500">{{.T.Get "Show SQL"}}</summary>
+          <pre x-text="grantText" class="mt-3 overflow-x-auto rounded-md bg-gray-50 p-4 font-mono text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-50"></pre>
+        </details>
         <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
           <div><dt class="text-gray-500">{{.T.Get "Server"}}</dt><dd class="mt-0.5 font-mono text-gray-900 dark:text-gray-50">{{.Engine.Host}}</dd></div>
           <div><dt class="text-gray-500">{{.T.Get "Port"}}</dt><dd class="mt-0.5 font-mono text-gray-900 tabular-nums dark:text-gray-50">{{.Engine.Port}}</dd></div>
           {{with .RemotePort}}<div><dt class="text-gray-500">{{$.T.Get "Remote port"}}</dt><dd class="mt-0.5 font-mono text-gray-900 tabular-nums dark:text-gray-50">{{.}}</dd></div>{{end}}
         </dl>
+        {{with .Engine.OtherHost}}<p class="mt-3 text-xs text-gray-500" id="otherHost">{{$.T.Get "PHP sites connect to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{$.Engine.Host}}</span>, {{$.T.Get "Node.js, Python and other apps to"}} <span class="font-mono text-gray-900 dark:text-gray-50">{{.}}</span>.</p>{{end}}
         {{if .DBLimit}}<p class="mt-3 text-xs text-gray-500 tabular-nums">{{.T.Get "%(used)s of %(limit)s databases used" "used" (print .DBUsage) "limit" (print .DBLimit)}}{{with .HostingPlanName}} {{$.T.Get "on the %(plan)s plan" "plan" .}}{{end}}.</p>{{end}}
         <div class="mt-4 flex items-start gap-3 rounded-md bg-yellow-50 p-4 text-sm text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500" x-show="quotaFull()" x-cloak role="alert">
           <i class="ri-error-warning-line" aria-hidden="true"></i>

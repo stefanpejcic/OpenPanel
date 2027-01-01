@@ -48,6 +48,7 @@ type DBEngine struct {
 	Slug        string // url prefix, "mysql", "postgresql" or "mongodb"
 	Name        string
 	Host        string // what apps inside the account connect to
+	OtherHost   string // MySQL only: for apps in other containers, when PHP sites use localhost
 	Port        string
 	NewIntro    string
 	ConfigTitle string
@@ -57,19 +58,19 @@ type DBEngine struct {
 var (
 	MySQLEngine = DBEngine{
 		Slug: "mysql", Name: "MySQL", Host: "localhost", Port: "3306",
-		NewIntro:    "Create a new database to store and organize data, providing a foundational structure for applications to manage and retrieve information efficiently.",
+		NewIntro:    "A database holds the content of your site: texts, users, orders and settings.",
 		ConfigTitle: "MySQL configuration",
 		ConfigIntro: "View and modify the MySQL service configuration. Any changes will restart the service.",
 	}
 	PostgreSQLEngine = DBEngine{
 		Slug: "postgresql", Name: "PostgreSQL", Host: "postgres", Port: "5432",
-		NewIntro:    "Create a new PostgreSQL database to store and organize data, providing a foundational structure for applications to manage and retrieve information efficiently.",
+		NewIntro:    "A PostgreSQL database holds the data of your app or site.",
 		ConfigTitle: "PostgreSQL configuration",
 		ConfigIntro: "View and modify the PostgreSQL service configuration. Any changes will restart the service.",
 	}
 	MongoDBEngine = DBEngine{
 		Slug: "mongodb", Name: "MongoDB", Host: "mongodb", Port: "27017",
-		NewIntro: "Create a new MongoDB database to store and organize data, providing a foundational structure for applications to manage and retrieve information efficiently.",
+		NewIntro: "A MongoDB database holds the data of your app or site.",
 	}
 )
 

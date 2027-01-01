@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 	"gopkg.in/yaml.v3"
 )
 
@@ -25,6 +26,19 @@ func AppDBHost(userContext, mysqlVersion string) string {
 		return "localhost"
 	}
 	return mysqlVersion
+}
+
+// dbEngine is MySQLEngine with the hosts this account really uses
+func dbEngine(userContext, mysqlVersion string) web.DBEngine {
+	e := web.MySQLEngine
+	if mysqlVersion == "" {
+		return e
+	}
+	e.Host = AppDBHost(userContext, mysqlVersion)
+	if e.Host != mysqlVersion {
+		e.OtherHost = mysqlVersion
+	}
+	return e
 }
 
 // mysqlSocketReady checks all php-fpm/litespeed services mount the socket dir and all php.ini copies point PHP at it, users created before this was added have neither

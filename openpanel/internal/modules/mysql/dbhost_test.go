@@ -54,6 +54,17 @@ func TestAppDBHostLocalhostWhenEverythingMounted(t *testing.T) {
 	}
 }
 
+func TestDBEngineSaysWhereEachAppConnects(t *testing.T) {
+	orig := userHomeRoot
+	userHomeRoot = t.TempDir()
+	t.Cleanup(func() { userHomeRoot = orig })
+	// without the socket every app uses the service name
+	if e := dbEngine("demo", "mariadb"); e.Host != "mariadb" || e.OtherHost != "" {
+		t.Errorf("no socket: %q, others %q", e.Host, e.OtherHost)
+	}
+	userHomeRoot = orig
+}
+
 func TestAppDBHostFallsBackWhenOnePHPContainerLacksMount(t *testing.T) {
 	compose := composeWithMounts + `  php-fpm-7.4:
     volumes:
