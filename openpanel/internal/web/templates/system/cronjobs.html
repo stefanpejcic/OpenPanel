@@ -303,7 +303,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span x-show="!$store.cronRuns.loaded" class="text-gray-400 dark:text-gray-500">—</span>
                     <template x-if="$store.cronRuns.loaded">
                         <span class="inline-flex items-center gap-1.5" :title="$store.cronRuns.last[{{toJSON $item.Comment}}] ? $store.cronRuns.last[{{toJSON $item.Comment}}].at : ''">
-                            <template x-if="!$store.cronRuns.last[{{toJSON $item.Comment}}]"><span class="text-gray-400 dark:text-gray-500">{{$.T.Get "Not in the log"}}</span></template>
+                            <template x-if="!$store.cronRuns.last[{{toJSON $item.Comment}}]"><span x-data="{ why: false }" class="inline-block text-center">
+                                <button type="button" @click="why = !why" :aria-expanded="why.toString()" data-no-record class="inline-flex items-center gap-1 rounded-md text-gray-500 underline decoration-dotted underline-offset-4 outline outline-0 outline-offset-2 outline-blue-500 hover:text-gray-900 focus-visible:outline-2 dark:hover:text-gray-50">{{$.T.Get "No record"}}</button>
+                                <span x-show="why" x-cloak class="mt-1 block max-w-56 text-xs whitespace-normal text-gray-500">{{$.T.Get "The log has no run of this job. It wasn't due yet, or the run is older than the log."}}
+                                    <button type="button" @click="$el.closest('tr').querySelector('[data-run-now]')?.click()" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Run now"}}</button></span>
+                            </span></template>
                             <template x-if="$store.cronRuns.last[{{toJSON $item.Comment}}]">
                                 <span class="inline-flex items-center gap-1.5" :class="$store.cronRuns.last[{{toJSON $item.Comment}}].failed ? 'text-red-600 dark:text-red-500' : 'text-emerald-700 dark:text-emerald-500'">
                                     <span class="size-1.5 rounded-full" :class="$store.cronRuns.last[{{toJSON $item.Comment}}].failed ? 'bg-red-500' : 'bg-emerald-500'" aria-hidden="true"></span>
@@ -403,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     return {{toJSON ($.T.Get "Finished with exit code")}} + ' ' + this.runExitCode;
                 }
             }">
-                <button type="button" @click="openRun()" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2" title="{{$.T.Get "Run now"}}" aria-label="{{$.T.Get "Run now"}} {{$item.Comment}}"><i class="ri-play-line text-base" aria-hidden="true"></i></button>
+                <button type="button" data-run-now @click="openRun()" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2" title="{{$.T.Get "Run now"}}" aria-label="{{$.T.Get "Run now"}} {{$item.Comment}}"><i class="ri-play-line text-base" aria-hidden="true"></i></button>
 
                 <template x-teleport="body">
                     <div x-show="runOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @keydown.escape.window="closeRun()">
