@@ -472,10 +472,29 @@ def move(folder, template=False):
         return False
 
 
+# the panel wrote this file with 4 spaces once a user added a container, opencli found no services in it then (Tor, image updates, move of a domain)
+def two_spaces(folder):
+    try:
+        with opened(folder + "/docker-compose.yml") as c:
+            old = c.read()
+            text = old.decode()
+            if not re.search(r"^services:[ \t]*\n    [^ \n]", text, re.M):
+                return False
+            new = re.sub(r"^ +", lambda m: " " * (len(m.group()) // 2), text, flags=re.M)
+            if yaml.load(new, LOADER) != yaml.load(text, LOADER):
+                return False
+            save(c, folder + "/docker-compose.yml", old, new.encode())
+            return True
+    except Exception:
+        return False
+
+
 for d in ("/etc/openpanel/docker/compose/1.0", "/etc/openpanel/docker/compose/2.0"):
     move(d, True)
 homes = [h[len(ROOT):] for h in sorted(glob.glob(ROOT + "/home/*")) if os.path.isdir(h) and not os.path.islink(h)]
 n = sum(move(h) for h in homes)
+for h in homes:
+    two_spaces(h)
 if n:
     print("Databases of %d accounts keep their port closed while remote access is off. It applies the next time the database container is created again, nothing was restarted. Previous copies are in %s." % (n, BACKUP))
 PY

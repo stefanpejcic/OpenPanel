@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -48,8 +49,14 @@ func LoadCompose(userContext string) (map[string]any, error) {
 // SaveCompose writes data back to /home/<context>/docker-compose.yml. The write is atomic (temp file in the same directory + rename) so a concurrent LoadCompose never observes a truncated or partially-written file.
 func SaveCompose(userContext string, data map[string]any) error {
 	path := homePath(userContext, "docker-compose.yml")
-	out, err := yaml.Marshal(data)
-	if err != nil {
+	// 2 spaces like the template, opencli looks for the services there
+	var out bytes.Buffer
+	enc := yaml.NewEncoder(&out)
+	enc.SetIndent(2)
+	if err := enc.Encode(data); err != nil {
+		return err
+	}
+	if err := enc.Close(); err != nil {
 		return err
 	}
 
@@ -60,7 +67,7 @@ func SaveCompose(userContext string, data map[string]any) error {
 	tmpPath := tmp.Name()
 	defer tenantfs.Remove(tmpPath) // no-op once the rename below succeeds
 
-	if _, err := tmp.Write(out); err != nil {
+	if _, err := tmp.Write(out.Bytes()); err != nil {
 		tmp.Close()
 		return err
 	}
