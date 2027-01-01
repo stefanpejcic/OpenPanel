@@ -115,6 +115,7 @@ func TestHeroServices(t *testing.T) {
 		"web server turned off in the panel":          {[]func(*heroInput){gone("nginx")}, "web_down"},
 		"web server turned off, no domains":           {[]func(*heroInput){gone("nginx"), func(in *heroInput) { in.domains, in.sites = nil, nil }}, "no_domain"},
 		"web server turned off, plan without domains": {[]func(*heroInput){gone("nginx"), func(in *heroInput) { in.domains, in.sites = nil, nil; delete(in.page.UserAllowed, "domains") }}, "fine"},
+		"first domain added a minute ago":             {[]func(*heroInput){gone("nginx"), state("php-fpm-8.5", "created"), func(in *heroInput) { in.empty, in.starting = true, func() bool { return true } }}, "no_site"},
 		"old web server left behind":                  {[]func(*heroInput){state("apache", "exited")}, "fine"},
 		"database turned off, has databases":          {[]func(*heroInput){gone("mariadb")}, "db_down"},
 		"database stopped, no databases":              {[]func(*heroInput){state("mariadb", "exited"), noDB}, "fine"},

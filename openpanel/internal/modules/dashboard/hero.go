@@ -26,6 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/mysql"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/summary"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // Hero is the first thing the dashboard says: the worst problem, the next step of a new account, or that all is well
@@ -84,6 +85,8 @@ type heroInput struct {
 	// these read files and are only asked about a service or a site that isn't running
 	hasDatabases func(server string) bool
 	suspended    func(domain string) bool
+	// starting is true right after the first domain, its web server and PHP are downloaded and started then
+	starting func() bool
 	// suspendedBy is "admin" or "user" by domain, for the websites on the page
 	suspendedBy map[string]string
 }
@@ -352,7 +355,7 @@ func (in *heroInput) startLinks(name string) []HeroLink {
 // heroWebserverDown needs a domain, without one nothing uses the web server
 func heroWebserverDown(in *heroInput) *Hero {
 	name := in.webserver
-	if len(in.domains) == 0 || heroWebservers[name] == "" || !in.stopped(name, true) {
+	if len(in.domains) == 0 || heroWebservers[name] == "" || !in.stopped(name, true) || in.starting != nil && in.starting() {
 		return nil
 	}
 	return &Hero{Key: "web_down", Tone: "bad", Art: "websites", service: name, Title: in.t.Get("Your websites are down"),
@@ -404,6 +407,9 @@ func heroPHPDown(in *heroInput) []*Hero {
 		if in.stopped("php-fpm-"+v, sure && in.webserver != "") {
 			names = append(names, "php-fpm-"+v)
 		}
+	}
+	if len(names) > 0 && in.starting != nil && in.starting() {
+		return nil
 	}
 	slices.Sort(names)
 	return same(names, func(name string) *Hero {
@@ -787,6 +793,13 @@ func buildHero(a *appctx.App, r *http.Request, page DashboardPageData, d Dashboa
 		webserver: strings.ToLower(webserver.GetEnvFileValue(userContext, "WEB_SERVER")), database: strings.ToLower(webserver.GetEnvFileValue(userContext, "MYSQL_TYPE")),
 		suspended: func(domain string) bool { return domains.IsSuspended(ctx, a, domain) }, suspendedBy: map[string]string{}, phpEnded: php.SupportEnded}
 	in.hasDatabases = func(server string) bool { return hasDatabases(userContext, server, d.UserWebsites) }
+	in.starting = func() bool {
+		if len(d.Domains) != 1 {
+			return false
+		}
+		info, err := tenantfs.Stat(web.CaddyDomainsDir + "/" + d.Domains[0].DomainURL + ".conf")
+		return err == nil && time.Since(info.ModTime()) < 5*time.Minute
+	}
 	for _, s := range page.Websites {
 		if s.Suspended {
 			in.suspendedBy[s.Domain] = domains.SuspendedBy(ctx, a, s.Domain)
