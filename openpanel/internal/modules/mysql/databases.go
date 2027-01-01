@@ -2,7 +2,9 @@ package mysql
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"regexp"
 	"slices"
@@ -157,11 +159,22 @@ func startContainerInBackground(userContext, name string) {
 
 var mysqlEncodedCharRE = regexp.MustCompile(`@([0-9a-fA-F]{4})`)
 
+// HasDatabases looks in the datadir, so it works while the server is stopped. known is false when the datadir can't be read
+func HasDatabases(userContext string) (has, known bool) {
+	rows, err := readDatabaseDirs(userContext, false)
+	return len(rows) > 0, err == nil || errors.Is(err, fs.ErrNotExist)
+}
+
 // databasesFromDisk lists the database directories in the account's datadir, mysqld stores a name like my-db as my@002ddb
 func databasesFromDisk(userContext string, showAll bool) []DatabaseRow {
+	rows, _ := readDatabaseDirs(userContext, showAll)
+	return rows
+}
+
+func readDatabaseDirs(userContext string, showAll bool) ([]DatabaseRow, error) {
 	entries, err := tenantfs.ReadDir("/home/" + userContext + "/docker-data/volumes/" + userContext + "_mysql_data/_data")
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	var rows []DatabaseRow
 	for _, e := range entries {
@@ -180,7 +193,7 @@ func databasesFromDisk(userContext string, showAll bool) []DatabaseRow {
 		}
 		rows = append(rows, DatabaseRow{Database: name, IsSystem: isSystemMySQLDatabase(name)})
 	}
-	return rows
+	return rows, nil
 }
 
 // zeroUserDatabasesToast builds the "these databases have no users assigned" warning toast text, pluralized for 1/2/many databases, returns ("", "") when there's nothing to warn about

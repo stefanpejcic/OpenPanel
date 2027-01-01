@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -209,7 +210,7 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 		sites = sites[:6]
 	}
 	rows := make([]DashboardSite, 0, len(sites))
-	var states map[string]string
+	var states containerList
 	for _, s := range sites {
 		php := s.PHPVersion
 		row := DashboardSite{
@@ -219,15 +220,18 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 			Domain:    s.DomainURL, Traffic: traffic.ForSite(s.SiteName, s.DomainURL),
 		}
 		// apps in their own runtime container don't use the domain's PHP version
-		switch t := strings.ToLower(s.Type); {
-		case strings.Contains(t, "node"), strings.Contains(t, "python"), strings.Contains(t, "ruby"), strings.Contains(t, "java"), strings.Contains(t, "dotnet"), strings.Contains(t, "n8n"), strings.Contains(t, "docker"):
+		if ownContainer(s.Type) {
 			php = ""
 			if s.Container != "" {
 				row.Service, row.Port = strings.ToLower(s.Container), s.Ports
-				if states == nil {
+				if states.States == nil {
 					states = containerStates(ctx, a, userContext)
 				}
-				row.State = states[row.Service]
+				row.State = states.States[row.Service]
+				// stopping an app in the panel removes its container
+				if row.State == "" && states.OK {
+					row.State = "stopped"
+				}
 			}
 		}
 		row.PHP = php
@@ -236,39 +240,47 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 	return rows
 }
 
+// ownContainer is true for site types that run in their own container instead of the domain's PHP
+func ownContainer(siteType string) bool {
+	t := strings.ToLower(siteType)
+	return slices.ContainsFunc([]string{"node", "python", "ruby", "java", "dotnet", "n8n", "docker"}, func(s string) bool { return strings.Contains(t, s) })
+}
+
+// containerList is the account's containers, OK is false when podman didn't answer and nothing can be said about them
+type containerList struct {
+	OK     bool              `json:"ok"`
+	States map[string]string `json:"states"`
+}
+
 // containerStates is one podman ps for all of the account's containers, name to state, cached 30s
-func containerStates(ctx context.Context, a *appctx.App, userContext string) map[string]string {
+func containerStates(ctx context.Context, a *appctx.App, userContext string) containerList {
+	none := containerList{States: map[string]string{}}
 	if userContext == "" || a.Cache == nil {
-		return map[string]string{}
+		return none
 	}
-	states, _ := cache.Memoize(ctx, a.Cache, "dashboard_container_states:"+userContext, 30*time.Second, func() (map[string]string, error) {
-		pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	list, err := cache.Memoize(ctx, a.Cache, "dashboard_containers:"+userContext, 30*time.Second, func() (containerList, error) {
+		// a visitor who leaves the page must not get "no answer" cached
+		pctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 		cs, err := podmanmanager.ListContainers(pctx, userContext, true)
 		if err != nil {
-			return map[string]string{}, nil //nolint:nilerr // no state is shown as plain Active
+			return none, nil //nolint:nilerr // OK stays false
 		}
-		var b strings.Builder
+		out := containerList{OK: true, States: map[string]string{}}
 		for _, c := range cs {
-			b.WriteString(c.Name() + " " + c.State + "\n")
+			state := strings.ToLower(c.State)
+			out.States[strings.ToLower(c.Name())] = state
+			// the compose file can give a container another name than its service
+			if svc := strings.ToLower(c.Labels["com.docker.compose.service"]); svc != "" && out.States[svc] == "" {
+				out.States[svc] = state
+			}
 		}
-		return parseContainerStates(b.String()), nil
+		return out, nil
 	})
-	if states == nil {
-		states = map[string]string{}
+	if err != nil || list.States == nil {
+		return none
 	}
-	return states
-}
-
-// parseContainerStates reads "name state" lines from podman ps
-func parseContainerStates(out string) map[string]string {
-	states := map[string]string{}
-	for _, line := range strings.Split(out, "\n") {
-		if f := strings.Fields(line); len(f) >= 2 {
-			states[f[0]] = strings.ToLower(f[1])
-		}
-	}
-	return states
+	return list
 }
 
 // timeAgo turns a "2006-01-02 15:04:05" login time into "2 hours ago" using the base.html relative-date strings
