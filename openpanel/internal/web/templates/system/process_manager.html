@@ -153,7 +153,8 @@
         {{$userAllowed := .UserAllowed}}
         {{range .ProcessData}}
 <tr x-show="searchQuery === '' || {{toJSON .Container}}.toLowerCase().includes(searchQuery.toLowerCase()) || {{toJSON .PID}}.toLowerCase().includes(searchQuery.toLowerCase()) || {{toJSON .CMD}}.toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
-{{template "bulk_row_checkbox" (dict "T" $.T "Key" (printf "%s/%v" .Container .PID) "Label" (printf "%s %v" .Container .PID))}}
+{{$skip := ""}}{{if eq .PID "1"}}{{$skip = "kill"}}{{end}}
+{{template "bulk_row_checkbox" (dict "T" $.T "Key" (printf "%s/%v" .Container .PID) "Label" (printf "%s %v" .Container .PID) "Skip" $skip)}}
                 <td x-show="columns.container" class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 font-medium" data-sort-col="container">
                     <a href="/{{if index $userAllowed "services"}}services/{{.Container}}{{else if index $userAllowed "docker"}}containers{{else}}#{{end}}" class="text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50">{{.Container}}</a>
                 </td>
@@ -178,7 +179,7 @@
         {{end}}
         </td>
         <td x-show="columns.actions" class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-right">
-            <button type="button" onclick="sendPID('{{.PID}}', '{{.Container}}', this);" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-red-600 transition outline outline-0 outline-offset-2 outline-blue-500 hover:bg-red-50 focus-visible:outline-2 dark:text-red-500 dark:hover:bg-red-400/10">{{$.T.Get "Terminate"}}</button>
+            {{if eq .PID "1"}}<span class="text-sm text-gray-500" title="{{$.T.Get "Restart or stop the container instead."}}">{{$.T.Get "Main process"}}</span>{{else}}<button type="button" onclick="sendPID('{{.PID}}', '{{.Container}}', this);" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-red-600 transition outline outline-0 outline-offset-2 outline-blue-500 hover:bg-red-50 focus-visible:outline-2 dark:text-red-500 dark:hover:bg-red-400/10">{{$.T.Get "Terminate"}}</button>{{end}}
         </td>
             </tr>
         {{end}}

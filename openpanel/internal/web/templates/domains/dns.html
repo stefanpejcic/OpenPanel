@@ -44,7 +44,7 @@ function dnsTypeFilter() {
    </div>
    <div class="flex-1 space-y-3 py-4">
       <p class="text-sm text-gray-600 dark:text-gray-400">{{.T.Get "Are you sure you want to reset the DNS zone for this domain?"}}</p>
-      <div class="flex gap-3 rounded-md p-4 text-sm bg-yellow-50 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500"><i class="ri-error-warning-line text-lg leading-5 shrink-0" aria-hidden="true"></i><p>{{.T.Get "This acton is irreversible and will delete all existing DNS records, then restore the default zone records."}}</p></div>
+      <div class="flex gap-3 rounded-md p-4 text-sm bg-yellow-50 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500"><i class="ri-error-warning-line text-lg leading-5 shrink-0" aria-hidden="true"></i><p>{{.T.Get "This action is irreversible and will delete all existing DNS records, then restore the default zone records."}}</p></div>
    </div>
    <form action="/domains/restart-dns-zone/{{.Domain}}" method="post">
       <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>

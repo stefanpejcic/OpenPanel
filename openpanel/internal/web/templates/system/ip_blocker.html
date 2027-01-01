@@ -64,10 +64,12 @@ function ipBlocker() {
             // Regex for IPv4, IPv6, or CIDR
             const ipv4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
             const ipv4Cidr = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\/([0-9]|[1-2][0-9]|3[0-2])$/;
-            const ipv6 = /^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$/;
-            const ipv6Cidr = /^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\/([0-9]|[1-9][0-9]|1[0-1][0-9]|12[0-8])$/;
+            // the browser's own URL parser knows every short form of IPv6
+            const isIPv6 = a => { if (!/^[0-9a-fA-F:.]+$/.test(a) || !a.includes(':')) return false; try { new URL(`http://[${a}]/`); return true; } catch { return false; } };
+            const [addr, bits, ...rest] = ip.split('/');
+            const ipv6 = rest.length === 0 && isIPv6(addr) && (bits === undefined || (/^(0|[1-9]\d{0,2})$/.test(bits) && +bits <= 128));
 
-            return ipv4.test(ip) || ipv4Cidr.test(ip) || ipv6.test(ip) || ipv6Cidr.test(ip);
+            return ipv4.test(ip) || ipv4Cidr.test(ip) || ipv6;
         },
         filterInput() {
             this.errorMessage = '';

@@ -105,13 +105,13 @@
       id: 'django',
       filename: 'settings.py',
       lang: 'settings.py',
-      code: `DATABASES = {\n    'default': {\n        'ENGINE':   'django.db.backends.mysql',\n        'NAME':     '${ {{toJSON .CreatedDB}} }',\n        'USER':     '${ {{toJSON .CreatedUser}} }',\n        'PASSWORD': '${ {{toJSON .CreatedPassword}} }',\n        'HOST':     'localhost',\n        'PORT':     '3306',\n    }\n}`
+      code: `DATABASES = {\n    'default': {\n        'ENGINE':   'django.db.backends.mysql',\n        'NAME':     '${ {{toJSON .CreatedDB}} }',\n        'USER':     '${ {{toJSON .CreatedUser}} }',\n        'PASSWORD': '${ {{toJSON .CreatedPassword}} }',\n        'HOST':     '{{.Service}}',\n        'PORT':     '3306',\n    }\n}`
     },
     {
       id: 'nodejs',
       filename: 'db.js',
       lang: 'Node.js (MySQL2)',
-      code: `import mysql from 'mysql2/promise';\n\nconst pool = mysql.createPool({\n  host:     'localhost',\n  user:     '${ {{toJSON .CreatedUser}} }',\n  password: '${ {{toJSON .CreatedPassword}} }',\n  database: '${ {{toJSON .CreatedDB}} }',\n  waitForConnections: true,\n  connectionLimit:    10,\n});`
+      code: `import mysql from 'mysql2/promise';\n\nconst pool = mysql.createPool({\n  host:     '{{.Service}}',\n  user:     '${ {{toJSON .CreatedUser}} }',\n  password: '${ {{toJSON .CreatedPassword}} }',\n  database: '${ {{toJSON .CreatedDB}} }',\n  waitForConnections: true,\n  connectionLimit:    10,\n});`
     },
     {
       id: 'phppdo',

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -36,6 +37,23 @@ func apiProcessList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, map[string]any{"processes": processes, "count": len(processes)})
 }
 
+// containerOfPID finds the container of a PID. Every container has its own numbers, so the same PID can be in several of them and then the caller has to name one
+func containerOfPID(processes []Process, pid, want string) (container string, status int, msg string) {
+	var found []string
+	for _, p := range processes {
+		if p.PID == pid && (want == "" || p.Container == want) {
+			found = append(found, p.Container)
+		}
+	}
+	switch len(found) {
+	case 0:
+		return "", http.StatusForbidden, "PID not found or not allowed"
+	case 1:
+		return found[0], 0, ""
+	}
+	return "", http.StatusConflict, "PID " + pid + " runs in several containers, add ?container= with one of: " + strings.Join(found, ", ")
+}
+
 // apiProcessKill kills a process inside the container, the PID is the container's own
 func apiProcessKill(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -58,17 +76,13 @@ func apiProcessKill(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var container string
-	found := false
-	for _, p := range processes {
-		if p.PID == pidStr {
-			container = p.Container
-			found = true
-			break
-		}
+	container, status, msg := containerOfPID(processes, pidStr, r.URL.Query().Get("container"))
+	if msg != "" {
+		writeJSONError(w, status, msg)
+		return
 	}
-	if !found {
-		writeJSONError(w, http.StatusForbidden, "PID not found or not allowed")
+	if pidInt == mainPID {
+		writeJSONError(w, http.StatusConflict, mainProcessMsg(web.RequestTranslator(a, r), container))
 		return
 	}
 

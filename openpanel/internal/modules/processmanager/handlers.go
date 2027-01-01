@@ -10,6 +10,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -62,6 +63,11 @@ func handleProcessManager(a *appctx.App, w http.ResponseWriter, r *http.Request)
 			return
 		}
 
+		if pidInt == mainPID {
+			web.WriteJSON(w, http.StatusOK, map[string]any{"success": false, "error_message": mainProcessMsg(web.RequestTranslator(a, r), payload.Container)})
+			return
+		}
+
 		argv := podmanmanager.PodmanArgv(userContext, "exec", "--user", "root", payload.Container, "kill", "-9", strconv.Itoa(pidInt))
 		cmd := podmanmanager.Command(r.Context(), userContext, argv)
 		var stderr bytes.Buffer
@@ -84,6 +90,13 @@ func handleProcessManager(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 
 	renderProcessManagerPage(a, w, r, filterDisplayable(processes))
+}
+
+// mainPID is the process a container was started with. The kernel ignores a kill -9 of it from inside the container and kill still returns 0
+const mainPID = 1
+
+func mainProcessMsg(t i18n.Translator, container string) string {
+	return t.Get("This is the main process of %(container)s and can't be terminated. Restart or stop the container instead.", "container", container)
 }
 
 // filterDisplayable drops entrypoint/healthcheck noise rows before rendering the table

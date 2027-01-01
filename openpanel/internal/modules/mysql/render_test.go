@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -386,5 +387,18 @@ func TestRenderCreateUserCreated(t *testing.T) {
 	}
 	if strings.Contains(body, "generatePassword") {
 		t.Error("form script would throw without the form")
+	}
+}
+
+// those apps run in their own container, localhost there is the app itself
+func TestWizardCodeUsesTheServiceOutsidePHP(t *testing.T) {
+	src, err := os.ReadFile("../../web/templates/mysql/wizard.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"'HOST':     '{{.Service}}'", "host:     '{{.Service}}'"} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("the code of the wizard has no %s", want)
+		}
 	}
 }

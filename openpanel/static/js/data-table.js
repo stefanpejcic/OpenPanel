@@ -14,13 +14,14 @@ function createTableController({ storageKey, storage = 'local', columns = {}, tr
             this.loadColumns();
 
             if (trackCount) {
+                // $nextTick is too early, x-show hides the rows only after it
                 this.$watch('searchQuery', () => {
-                    this.$nextTick(() => this.updateCount());
+                    setTimeout(() => this.updateCount());
                 });
                 // pages can mix in their own filters object, rows hidden by it shouldn't count
                 if (this.filters) {
                     this.$watch('filters', () => {
-                        this.$nextTick(() => this.updateCount());
+                        setTimeout(() => this.updateCount());
                     });
                 }
             }
