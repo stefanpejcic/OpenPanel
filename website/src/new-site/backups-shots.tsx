@@ -118,7 +118,7 @@ const DEST: [string, string, string][] = [
     ["S3 compatible storage", "Bucket", "example-backups"],
     ["SFTP", "Server", "backup.example.com"],
     ["Backblaze B2", "Bucket", "example-backups"],
-    ["WebDAV", "Address", "https://dav.example.com"],
+    ["Azure Blob Storage", "Container", "example-backups"],
 ];
 
 export const BackupsDestination = () => {

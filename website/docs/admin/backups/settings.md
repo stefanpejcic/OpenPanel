@@ -8,7 +8,7 @@ sidebar_position: 2
 
 The administrator's settings are used for every account. A reseller can choose between **Use the administrator's settings** and **Use my own settings**, which are then used for the reseller's accounts.
 
-If the server had a destination in [User backups (old)](/docs/admin/backups/user/), its settings are copied here once, when the server is updated. They are turned off. Check them, then click **Turn on and save**.
+If the server had a destination in [User backups (old)](/docs/admin/backups/user/), its settings are copied here once, when the server is updated. They are turned off. Check them, then click **Turn on and save**. WebDAV and Dropbox are not copied, choose another destination.
 
 ![Backup settings with an S3 destination and the Test the connection button](/img/openadmin-screenshots/backups/accounts-settings.png#gh-light-mode-only)
 ![Backup settings with an S3 destination and the Test the connection button](/img/openadmin-screenshots/backups/accounts-settings_dark.png#gh-dark-mode-only)
@@ -19,11 +19,9 @@ If the server had a destination in [User backups (old)](/docs/admin/backups/user
 |---|---|
 | **S3** | Bucket, access key and secret key. For other storage than AWS, also the address of the server. |
 | **SFTP** | Server, user and folder. Logs in with an SSH key only. |
-| **WebDAV** | Address, user and password. |
 | **Azure Blob Storage** | Storage account, container and its key or connection string. |
 | **Backblaze B2** | Bucket, key ID and application key. |
 | **Google Cloud Storage** | Bucket and the JSON key of a service account. |
-| **Dropbox** | App key, app secret and refresh token. |
 | **Folder on this server** | Path. Only for administrators. Use it for a mounted disk or network storage: backups on the server's own disk are lost together with the server. |
 
 Click **Test the connection** before you save. Backups are encrypted before they leave the server.

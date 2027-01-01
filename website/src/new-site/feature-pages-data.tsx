@@ -895,7 +895,7 @@ const backups: FeaturePageData = {
     lead: "Incremental, encrypted backups of every account, with restores your users do themselves.",
     metaTitle: "Hosting Panel with Incremental Encrypted Backups | OpenPanel",
     metaDescription:
-        "Incremental backups of every hosting account to S3, SFTP, B2, Azure, Google Cloud, WebDAV or Dropbox. Encrypted, with restores of one file, database or mailbox.",
+        "Incremental backups of every hosting account to S3, SFTP, Backblaze B2, Azure or Google Cloud. Encrypted, with restores of one file, database or mailbox.",
     heroTitle: (
         <>
             Back up every day.
@@ -910,7 +910,7 @@ const backups: FeaturePageData = {
     heroVisual: <BackupsFlow />,
     heroBadges: ["Included in Enterprise", "Your own storage", "No agent or plugin to install"],
     stats: [
-        { value: "8", label: "Kinds of storage", note: "From S3 and SFTP to Dropbox" },
+        { value: "6", label: "Kinds of storage", note: "From S3 and SFTP to a network disk" },
         { value: "1 key", label: "For every account", note: "Encrypted before it leaves the server" },
         { value: "6", label: "Kinds of data in a backup", note: "Files, databases, emails, DNS and more" },
     ],
@@ -935,12 +935,12 @@ const backups: FeaturePageData = {
             title: "Your storage, your keys",
             text: "Send backups to storage you already pay for. Everything is encrypted on the server first, with a separate key for each account, so the storage provider can't read it.",
             points: [
-                "S3 compatible storage, SFTP, WebDAV, Azure Blob, Backblaze B2, Google Cloud, Dropbox or a mounted folder",
+                "S3 compatible storage, SFTP, Azure Blob, Backblaze B2, Google Cloud or a mounted folder",
                 "Test the connection before you save",
                 "Download the keys and keep a copy off the server",
             ],
             visual: <BackupsDestination />,
-            visualAlt: "Backup settings with the destination changing between S3, SFTP, Backblaze B2 and WebDAV, and a working connection test",
+            visualAlt: "Backup settings with the destination changing between S3, SFTP, Backblaze B2 and Azure, and a working connection test",
             docs: { label: "Backup settings", to: "/docs/admin/backups/settings/" },
             edition: "enterprise",
         },
@@ -994,7 +994,7 @@ const backups: FeaturePageData = {
         },
         {
             question: "Where can OpenPanel store backups?",
-            answer: "On S3 compatible storage, SFTP, WebDAV, Azure Blob Storage, Backblaze B2, Google Cloud Storage, Dropbox, or in a folder on the server such as a mounted network disk. SFTP logs in with an SSH key only.",
+            answer: "On S3 compatible storage, SFTP, Azure Blob Storage, Backblaze B2, Google Cloud Storage, or in a folder on the server such as a mounted network disk. SFTP logs in with an SSH key only.",
         },
         {
             question: "What is in the backup of an account?",

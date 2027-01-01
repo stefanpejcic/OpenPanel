@@ -69,8 +69,8 @@ import_old_backups() {
     local out
     if out=$("$OPENCLI" backups-config import --json 2>/dev/null); then
         # only said when a destination was taken over, there are no settings in the answer the second time
-        jq -e '(.settings.destination.type // "") != ""' <<< "$out" >/dev/null 2>&1 || return 0
-        echo "The settings of your backups were copied to OpenAdmin > Backups > Backup settings. They are off until you check them and turn them on, the current backups work as before."
+        jq -e '(.settings.destination.type // "") != ""' <<< "$out" >/dev/null 2>&1 &&
+            echo "The settings of your backups were copied to OpenAdmin > Backups > Backup settings. They are off until you check them and turn them on, the current backups work as before."
         jq -r '.notes[]?' <<< "$out" 2>/dev/null
     else
         echo "The settings of your backups could not be copied, the current backups work as before. Try again with: opencli backups-config import"

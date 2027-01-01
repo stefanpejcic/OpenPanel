@@ -216,7 +216,7 @@ const SITE_PAGES = [
         permalink: "/features/backups/",
         title: "Hosting Panel with Incremental Encrypted Backups | OpenPanel",
         description:
-            "Incremental backups of every hosting account to S3, SFTP, B2, Azure, Google Cloud, WebDAV or Dropbox. Encrypted, with restores of one file, database or mailbox.",
+            "Incremental backups of every hosting account to S3, SFTP, Backblaze B2, Azure or Google Cloud. Encrypted, with restores of one file, database or mailbox.",
     },
     {
         permalink: "/features/tor/",
