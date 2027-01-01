@@ -74,6 +74,10 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
     },
     {
         icon: <IdentityIcon />,
+        title: "Account switching: move between OpenPanel accounts with the same email from the account menu, without logging out",
+    },
+    {
+        icon: <IdentityIcon />,
         title: "Team members and roles: separate logins with limited access, for example only files and WordPress",
     },
     {
