@@ -1262,6 +1262,12 @@ configure_ssh() {
 
 setup_cron() {
     install -m 600 -o root -g root "${ETC_DIR}cron" /etc/cron.d/openpanel
+    # cron jobs of all accounts depend on it, so systemd starts it again if it ends for any reason except systemctl stop
+    local unit=cron
+    [[ "$PACKAGE_MANAGER" =~ ^(dnf|yum)$ ]] && unit=crond
+    mkdir -p "/etc/systemd/system/$unit.service.d"
+    printf '# cron jobs of all accounts depend on it\n[Unit]\nStartLimitIntervalSec=0\n\n[Service]\nRestart=always\nRestartSec=5\n' > "/etc/systemd/system/$unit.service.d/openpanel.conf"
+    run systemctl daemon-reload
     [[ "$PACKAGE_MANAGER" =~ ^(dnf|yum)$ ]] && { run restorecon -R /etc/cron.d; run systemctl restart crond; }
     alias_unit cron crond
     ok "Cron configured."

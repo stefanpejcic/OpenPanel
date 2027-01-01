@@ -27,6 +27,7 @@ type CronjobsPageData struct {
 	ScheduleIssues []ScheduleIssue
 	Summary        CronSummary
 	Timezones      []string
+	UserContext    string
 	Created        string // name of the job just added, its row is highlighted
 }
 
@@ -44,7 +45,7 @@ func (d CronjobsPageData) Row(j CronJob) CronRow {
 	if err != nil {
 		loc = time.UTC
 	}
-	runs, err := nextCronRuns(j.Schedule, time.Now(), 1, loc)
+	runs, err := nextJobRuns(d.UserContext, j, time.Now(), 1, loc)
 	if err != nil {
 		row.Invalid = true
 		return row
@@ -55,32 +56,32 @@ func (d CronjobsPageData) Row(j CronJob) CronRow {
 	return row
 }
 
-func renderCronjobsCodePage(a *appctx.App, w http.ResponseWriter, r *http.Request, crontabContent string) {
+func renderCronjobsCodePage(a *appctx.App, w http.ResponseWriter, r *http.Request, userContext, crontabContent string) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Cron file editor")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := CronjobsPageData{LayoutData: layout, View: "code", Service: "cron", CrontabContent: crontabContent}
+	data := CronjobsPageData{LayoutData: layout, View: "code", Service: serviceBar(userContext), CrontabContent: crontabContent}
 	if err := cronjobsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("CRONS - code view template render error: %v", err)
 	}
 }
 
 // renderCronjobsLogsPage renders the Logs tab, job preselects the job filter
-func renderCronjobsLogsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, cronJobs []CronJob, job string) {
+func renderCronjobsLogsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, userContext string, cronJobs []CronJob, job string) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Cron job logs")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := CronjobsPageData{LayoutData: layout, View: "logs", Service: "cron", CronJobs: cronJobs, LogJob: job}
+	data := CronjobsPageData{LayoutData: layout, View: "logs", Service: serviceBar(userContext), CronJobs: cronJobs, LogJob: job}
 	if err := cronjobsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("CRONS - logs view template render error: %v", err)
 	}
 }
 
-func renderCronjobsTablePage(a *appctx.App, w http.ResponseWriter, r *http.Request, services []string, cronJobs []CronJob, scheduleIssues []ScheduleIssue, loc *time.Location) {
+func renderCronjobsTablePage(a *appctx.App, w http.ResponseWriter, r *http.Request, userContext string, services []string, cronJobs []CronJob, scheduleIssues []ScheduleIssue, loc *time.Location) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Cron jobs")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -88,8 +89,8 @@ func renderCronjobsTablePage(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	}
 	layout.BulkActions = cronBulkActions(layout.T, services)
 	data := CronjobsPageData{
-		LayoutData: layout, View: "table", Service: "cron", Services: services, CronJobs: cronJobs,
-		ScheduleIssues: scheduleIssues, Summary: cronSummary(cronJobs, time.Now(), loc), Timezones: php.AvailableTimezones(),
+		LayoutData: layout, View: "table", UserContext: userContext, Service: serviceBar(userContext), Services: services, CronJobs: cronJobs,
+		ScheduleIssues: scheduleIssues, Summary: cronSummary(userContext, cronJobs, time.Now(), loc), Timezones: php.AvailableTimezones(),
 	}
 	if c := r.URL.Query().Get("created"); c != "" {
 		for _, j := range cronJobs {
@@ -116,13 +117,13 @@ type CronjobsNewPageData struct {
 	TimeZone     string
 }
 
-func renderCronjobsNewPage(a *appctx.App, w http.ResponseWriter, r *http.Request, containers []string, phpContainer, dbContainer string, names []string, tz string) {
+func renderCronjobsNewPage(a *appctx.App, w http.ResponseWriter, r *http.Request, userContext string, containers []string, phpContainer, dbContainer string, names []string, tz string) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "New cron job")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := CronjobsNewPageData{LayoutData: layout, Service: "cron", Containers: containers, PHPContainer: phpContainer, DBContainer: dbContainer, JobNames: names, TimeZone: tz}
+	data := CronjobsNewPageData{LayoutData: layout, Service: serviceBar(userContext), Containers: containers, PHPContainer: phpContainer, DBContainer: dbContainer, JobNames: names, TimeZone: tz}
 	if err := cronjobsNewPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("CRONS - new template render error: %v", err)
 	}

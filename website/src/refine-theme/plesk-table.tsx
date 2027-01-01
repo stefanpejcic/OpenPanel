@@ -823,7 +823,7 @@ const tableData = [
             {
                 description: "Format",
                 plesk: <TableText>Unix</TableText>,
-                openpanel: <TableText>GO</TableText>,
+                openpanel: <TableText>Unix</TableText>,
                 valueType: {
                     plesk: "text",
                     openpanel: "text",
@@ -832,7 +832,7 @@ const tableData = [
             {
                 description: "Min Schedule",
                 plesk: <TableText>Minute</TableText>,
-                openpanel: <TableText>Seconds</TableText>,
+                openpanel: <TableText>Minute</TableText>,
                 valueType: {
                     plesk: "text",
                     openpanel: "text",

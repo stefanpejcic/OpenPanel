@@ -30,15 +30,13 @@ func TestValidateCronSchedule(t *testing.T) {
 	if got := validateCronSchedule("0 0 1 * * *"); got != "" {
 		t.Errorf("6-field: got %q, want empty", got)
 	}
-	if got := validateCronSchedule("0 1 * * *"); got == "" {
-		t.Error("5-field: expected an error message")
-	} else if !strings.Contains(got, "5 fields") {
-		t.Errorf("5-field message = %q, want mention of 5 fields", got)
+	if got := validateCronSchedule("0 1 * * *"); got != "" {
+		t.Errorf("5-field: got %q, want empty", got)
 	}
 	if got := validateCronSchedule("garbage"); got == "" {
 		t.Error("garbage: expected an error message")
-	} else if !strings.Contains(got, "6 fields") {
-		t.Errorf("garbage message = %q, want mention of 6 fields", got)
+	} else if !strings.Contains(got, "5 fields") {
+		t.Errorf("garbage message = %q, want mention of 5 fields", got)
 	}
 }
 
@@ -73,10 +71,10 @@ command = rm -rf /tmp/cache/*
 	if len(jobs) != 2 {
 		t.Fatalf("got %d jobs, want 2: %+v", len(jobs), jobs)
 	}
-	if jobs[0].Comment != "backup-db" || jobs[0].Schedule != "0 0 1 * * *" || jobs[0].Container != "mysql" || jobs[0].Command != "/usr/local/bin/backup.sh --full" {
+	if jobs[0].Comment != "backup-db" || jobs[0].Schedule != "0 1 * * *" || jobs[0].Container != "mysql" || jobs[0].Command != "/usr/local/bin/backup.sh --full" {
 		t.Errorf("jobs[0] = %+v", jobs[0])
 	}
-	if jobs[1].Comment != "cleanup" || jobs[1].Schedule != "@every 30s" || jobs[1].Container != "nginx-proxy" || jobs[1].Command != "rm -rf /tmp/cache/*" {
+	if jobs[1].Comment != "cleanup" || jobs[1].Schedule != "@every 1m" || jobs[1].Container != "nginx-proxy" || jobs[1].Command != "rm -rf /tmp/cache/*" {
 		t.Errorf("jobs[1] = %+v", jobs[1])
 	}
 }

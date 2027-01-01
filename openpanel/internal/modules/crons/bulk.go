@@ -35,7 +35,7 @@ func cronBulkActions(t i18n.Translator, containers []string) []web.BulkAction {
 		{Key: "disable", Label: t.Get("Disable"), Confirm: t.Get("Disable the selected cron jobs? They stay in the list but don't run until enabled.")},
 		{Key: "run", Label: t.Get("Run now"), Confirm: t.Get("Run the selected cron jobs now, one after another?")},
 		{Key: "schedule", Label: t.Get("Change schedule"), Confirm: t.Get("New schedule for the selected cron jobs:"),
-			Input: &web.BulkInput{Type: "text", Placeholder: "0 */5 * * * *", Hint: t.Get("6 fields, seconds first")}},
+			Input: &web.BulkInput{Type: "text", Placeholder: "*/5 * * * *", Hint: t.Get("5 fields: minute hour day month weekday")}},
 		{Key: "container", Label: t.Get("Change container"), Confirm: t.Get("Run the selected cron jobs in:"), Input: &web.BulkInput{Type: "select", Options: options}},
 		{Key: "overlap_on", Label: t.Get("No overlap on"), Confirm: t.Get("Skip a run of the selected cron jobs while the previous one is still running?")},
 		{Key: "overlap_off", Label: t.Get("No overlap off"), Confirm: t.Get("Allow the selected cron jobs to run while the previous run is still going?")},

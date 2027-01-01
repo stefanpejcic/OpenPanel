@@ -25,15 +25,15 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// cronParser reads schedules the way ofelia (robfig/cron v3) does: seconds first, or an @descriptor
-var cronParser = cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)
+// cronParser reads 5 field schedules and @descriptors, opencli docker-crons follows the same rules
+var cronParser = cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)
 
 // nextCronRuns lists the next n run times of schedule after from
 func nextCronRuns(schedule string, from time.Time, n int, loc *time.Location) ([]time.Time, error) {
 	if msg := validateCronSchedule(schedule); msg != "" {
 		return nil, errString(msg)
 	}
-	sched, err := cronParser.Parse(strings.TrimSpace(schedule))
+	sched, err := cronParser.Parse(normalizeSchedule(schedule))
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ type CronSummary struct {
 	TimeZone string
 }
 
-func cronSummary(jobs []CronJob, now time.Time, loc *time.Location) CronSummary {
+func cronSummary(userContext string, jobs []CronJob, now time.Time, loc *time.Location) CronSummary {
 	sum := CronSummary{Total: len(jobs), TimeZone: loc.String()}
 	var soonest time.Time
 	for _, j := range jobs {
@@ -70,7 +70,7 @@ func cronSummary(jobs []CronJob, now time.Time, loc *time.Location) CronSummary 
 			continue
 		}
 		sum.Active++
-		runs, err := nextCronRuns(j.Schedule, now, 1, loc)
+		runs, err := nextJobRuns(userContext, j, now, 1, loc)
 		if err != nil || len(runs) == 0 {
 			continue
 		}
@@ -89,7 +89,7 @@ var cronWeekdays = []string{"Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thu
 
 // describeSchedule says a schedule in words for the jobs table, "" when there's no short way to say it
 func describeSchedule(t i18n.Translator, schedule string) string {
-	s := strings.TrimSpace(schedule)
+	s := normalizeSchedule(schedule)
 	switch s {
 	case "@yearly", "@annually":
 		return t.Get("Once a year")
@@ -106,10 +106,10 @@ func describeSchedule(t i18n.Translator, schedule string) string {
 		return t.Get("Every %(interval)s", "interval", strings.TrimSpace(rest))
 	}
 	f := strings.Fields(s)
-	if len(f) != 6 || f[4] != "*" {
+	if len(f) != 5 || f[3] != "*" {
 		return ""
 	}
-	sec, minute, hour, dom, dow := f[0], f[1], f[2], f[3], f[5]
+	minute, hour, dom, dow := f[0], f[1], f[2], f[4]
 	num := func(v string, max int) (int, bool) {
 		n, err := strconv.Atoi(v)
 		return n, err == nil && n >= 0 && n <= max
@@ -124,12 +124,6 @@ func describeSchedule(t i18n.Translator, schedule string) string {
 	}
 	everyDay := dom == "*" && dow == "*"
 	if everyDay {
-		if n := step(sec, 59); n != "" && minute == "*" && hour == "*" {
-			return t.Get("Every %(n)s seconds", "n", n)
-		}
-		if _, ok := num(sec, 59); !ok {
-			return ""
-		}
 		if minute == "*" && hour == "*" {
 			return t.Get("Every minute")
 		}
@@ -145,16 +139,12 @@ func describeSchedule(t i18n.Translator, schedule string) string {
 			}
 		}
 	}
-	sn, ok1 := num(sec, 59)
-	mn, ok2 := num(minute, 59)
-	hn, ok3 := num(hour, 23)
-	if !ok1 || !ok2 || !ok3 {
+	mn, ok1 := num(minute, 59)
+	hn, ok2 := num(hour, 23)
+	if !ok1 || !ok2 {
 		return ""
 	}
 	at := fmt.Sprintf("%02d:%02d", hn, mn)
-	if sn != 0 {
-		at += fmt.Sprintf(":%02d", sn)
-	}
 	if everyDay {
 		return t.Get("Every day at %(time)s", "time", at)
 	}
@@ -167,7 +157,7 @@ func describeSchedule(t i18n.Translator, schedule string) string {
 	return ""
 }
 
-// handleToggleCronjob turns one job on or off by commenting its block out, then restarts cron to pick it up
+// handleToggleCronjob turns one job on or off by commenting its block out
 func handleToggleCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -196,7 +186,7 @@ func handleToggleCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Cron job not found."), "/cronjobs")
 		return
 	}
-	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Error saving cron job. Please try again."), "/cronjobs")
 		return
 	}
@@ -247,7 +237,7 @@ func moveDomainCronJobs(ctx context.Context, userContext, domain, docroot, from,
 	if moved == 0 {
 		return
 	}
-	if err := tenantfs.WriteFile(path, []byte(newContent), 0o644); err != nil {
+	if err := saveCrons(userContext, newContent); err != nil {
 		log.Printf("CRONS - moving %s jobs from %s to %s: %v", domain, from, to, err)
 		return
 	}
@@ -294,7 +284,7 @@ func moveCronJobsToService(ctx context.Context, userContext, from, to string) {
 	if moved == 0 {
 		return
 	}
-	if err := tenantfs.WriteFile(path, []byte(newContent), 0o644); err != nil {
+	if err := saveCrons(userContext, newContent); err != nil {
 		log.Printf("CRONS - moving jobs from %s to %s: %v", from, to, err)
 		return
 	}

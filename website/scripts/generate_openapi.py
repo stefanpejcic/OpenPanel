@@ -246,12 +246,11 @@ OPERATION_EXTRAS = {
         "description": "Scans from the panel, the API and cron, newest first. The last 50 are kept.",
     },
     ("GET", "/api/crons/timezone"): {
-        "description": "The time zone the cron service runs schedules in, from its TZ, the server zone when "
-                       "/etc/localtime is mounted, or UTC.",
+        "description": "The time zone of the account's cron schedules, UTC by default.",
         "success_schema": {"type": "object", "properties": {"timezone": {"type": "string", "example": "Europe/Belgrade"}}},
     },
     ("PUT", "/api/crons/timezone"): {
-        "description": "Sets TZ on the cron service in docker-compose.yml and recreates the service when a job is enabled.",
+        "description": "Stored as CRON_TZ in the account's .env, applies from the next minute.",
     },
     ("POST", "/api/waf/{domain}"): {
         "body_enum": {"status": ["On", "Off", "DetectionOnly"]},

@@ -267,8 +267,8 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Registering cron job (admin/cli/cron.php, every minute)"})
 	cronComment := moodleCronComment(selectedDomain)
 	cronCommand := "php " + approotContainerPath + "/admin/cli/cron.php"
-	if cronErr := crons.AddJob(ctx, userContext, cronComment, "0 * * * * *", phpContainer, cronCommand, true); cronErr != nil {
-		emit(map[string]any{"status": "Warning: Moodle installed, but the cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '0 * * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
+	if cronErr := crons.AddJob(ctx, userContext, cronComment, "* * * * *", phpContainer, cronCommand, true); cronErr != nil {
+		emit(map[string]any{"status": "Warning: Moodle installed, but the cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '* * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
 	}
 
 	emit(map[string]any{"status": "Saving website information to Site Manager"})

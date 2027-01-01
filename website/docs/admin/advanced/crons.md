@@ -23,6 +23,8 @@ Changing schedules may cause some OpenPanel features to stop working correctly. 
 
 These cron jobs are essential for OpenPanel’s internal operations.
 
+One of them, `opencli docker-crons`, runs every minute and starts the [cron jobs of all accounts](/docs/panel/cronjobs/). If you disable it, no user cron job runs.
+
 If you want to add your own custom cron jobs, use the root user’s crontab.
 
 ## Bulk actions

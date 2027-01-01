@@ -20,7 +20,7 @@ The page shows recommendations based on the sites, plans and services already on
 - **Varnish Cache:** recommended for new users when there are WordPress sites on the server, since WordPress pages cache well behind it. It isn't recommended with LiteSpeed or OpenLiteSpeed, they cache pages themselves with LSCache.
 - **LiteSpeed:** LiteSpeed Enterprise needs a license key. Each new account starts on a 15-day trial and the user adds their serial number in OpenPanel. LiteSpeed gives one trial per server IP, once it has expired new accounts on that server need a serial number to start.
 - **Default PHP version:** the latest stable PHP version installed on the server.
-- **Autostart services:** recommended to leave off, since autostarted services use resources on every new account whether it uses them or not. By default services only start when needed, for example when the user creates a cronjob, a database or adds a domain.
+- **Autostart services:** recommended to leave off, since autostarted services use resources on every new account whether it uses them or not. By default services only start when needed, for example when the user creates a database or adds a domain.
 - **Service CPU/RAM limits:** for PHP-FPM, the webservers and MySQL/MariaDB, a limit below the smallest plan in use (by CPU and RAM) means that service can't use everything the plan allows, so the plan's values are recommended as the minimum. `0` means unlimited and never shows a recommendation.
 
 > [How to setup Apache, Nginx, OpenResty, OpenLiteSpeed, and Varnish as default webserver](/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/)

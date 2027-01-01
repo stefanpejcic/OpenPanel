@@ -164,7 +164,7 @@ Saved pages are listed under **Favorites** at the top of the sidebar:
 
 ## Services
 
-A service badge with the service name and its status is shown in the top bar, but only on pages that manage a container, such as MySQL, Redis or Cron Jobs. Other pages don't show it.
+A service badge with the service name and its status is shown in the top bar, but only on pages that manage a container, such as MySQL or Redis. Other pages don't show it.
 
 Hover over the service name to see live information about its container:
 

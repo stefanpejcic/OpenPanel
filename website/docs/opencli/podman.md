@@ -18,7 +18,7 @@ opencli podman <USERNAME> <ARGS...>
 # opencli podman stefan ps --format '{{.Names}}'
 php-fpm-8.6
 mariadb
-cron
+apache
 ```
 </details>
 
@@ -31,8 +31,8 @@ cd /home/<USERNAME> && opencli podman <USERNAME> compose <ARGS...>
   <summary>Example output</summary>
 
 ```bash
-# cd /home/stefan && opencli podman stefan compose restart cron
-cron
+# cd /home/stefan && opencli podman stefan compose restart apache
+apache
 ```
 </details>
 

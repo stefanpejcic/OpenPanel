@@ -151,7 +151,7 @@ export const SideBanner = ({ under }: { under?: boolean }) => {
 const MODAL = {
     tag: "Enterprise · Containers",
     title: "A container for every service.",
-    description: "Each user's web server, database, cache and cron run in separate isolated containers. One flat price per server, unlimited accounts.",
+    description: "Each user's web server, database and cache run in separate isolated containers. One flat price per server, unlimited accounts.",
     points: ["CPU, memory and PID limits per service", "One noisy service never takes down the rest"],
     image: "/img/banner/modal-user-services.jpg",
     href: "https://openpanel.com/demo?ref=banner-modal",

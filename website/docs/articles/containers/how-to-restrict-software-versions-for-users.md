@@ -21,7 +21,7 @@ REDIS_VERSION="8.6.2-alpine"
 
 When a user picks a new tag on the Software Versions page, OpenPanel writes it to that variable in the user's `/home/<USERNAME>/.env` file and recreates the service. MySQL and MariaDB share the `MYSQL_VERSION` variable.
 
-The PHP services and the internal `cron`, `backup` and `docker-proxy` services aren't listed on the page. Their images are managed by OpenPanel. To limit PHP versions, see [How to Remove Old PHP Versions](/docs/articles/user-experience/how-to-remove-old-php-versions/).
+The PHP services and the internal `backup` and `docker-proxy` services aren't listed on the page. Their images are managed by OpenPanel. To limit PHP versions, see [How to Remove Old PHP Versions](/docs/articles/user-experience/how-to-remove-old-php-versions/).
 
 ## Option 1: Disable the Software Versions page
 

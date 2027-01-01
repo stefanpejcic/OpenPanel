@@ -49,7 +49,7 @@ func TestRewriteCronJobToggleEditDelete(t *testing.T) {
 		j.Disabled = true
 		return true, true
 	})
-	if !found || !strings.HasPrefix(off, `#[job-exec "backup"]`+"\n#schedule = 0 0 3 * * *") {
+	if !found || !strings.HasPrefix(off, `#[job-exec "backup"]`+"\n#schedule = 0 3 * * *") {
 		t.Fatalf("disable didn't comment the block out:\n%s", off)
 	}
 	if hasCronJobs(strings.Split(off, "\n")) {
@@ -61,10 +61,10 @@ func TestRewriteCronJobToggleEditDelete(t *testing.T) {
 		if !sameCronJob(*j, "cleanup", "0 */5 * * * *", "apache", "rm -rf /tmp/cache") {
 			return false, true
 		}
-		*j = CronJob{Comment: "cleanup", Schedule: "0 0 * * * *", Container: "apache", Command: "true", Disabled: j.Disabled}
+		*j = CronJob{Comment: "cleanup", Schedule: "0 * * * *", Container: "apache", Command: "true", Disabled: j.Disabled}
 		return true, true
 	})
-	if got := ParseCronFile(edited); len(got) != 2 || !got[1].Disabled || got[1].Schedule != "0 0 * * * *" {
+	if got := ParseCronFile(edited); len(got) != 2 || !got[1].Disabled || got[1].Schedule != "0 * * * *" {
 		t.Fatalf("edit lost the disabled state: %+v", got)
 	}
 
@@ -76,14 +76,14 @@ func TestRewriteCronJobToggleEditDelete(t *testing.T) {
 
 func TestNextCronRuns(t *testing.T) {
 	from := time.Date(2026, 9, 26, 10, 0, 0, 0, time.UTC)
-	runs, err := nextCronRuns("0 30 3 * * *", from, 3, time.UTC)
+	runs, err := nextCronRuns("30 3 * * *", from, 3, time.UTC)
 	if err != nil || len(runs) != 3 || !runs[0].Equal(time.Date(2026, 9, 27, 3, 30, 0, 0, time.UTC)) {
 		t.Fatalf("runs=%v err=%v", runs, err)
 	}
-	if runs, _ := nextCronRuns("@every 90s", from, 1, time.UTC); !runs[0].Equal(from.Add(90 * time.Second)) {
+	if runs, _ := nextCronRuns("@every 90s", from, 1, time.UTC); !runs[0].Equal(from.Add(2 * time.Minute)) {
 		t.Fatalf("@every: %v", runs)
 	}
-	for _, bad := range []string{"", "0 3 * * *", "0 99 3 * * *", "@sometimes"} {
+	for _, bad := range []string{"", "3 * * *", "99 3 * * *", "@sometimes"} {
 		if _, err := nextCronRuns(bad, from, 1, time.UTC); err == nil {
 			t.Errorf("%q should be rejected", bad)
 		}
@@ -93,7 +93,7 @@ func TestNextCronRuns(t *testing.T) {
 func TestCronSummary(t *testing.T) {
 	now := time.Date(2026, 9, 26, 10, 0, 0, 0, time.UTC)
 	jobs := ParseCronFile(twoJobs)
-	sum := cronSummary(jobs, now, time.UTC)
+	sum := cronSummary("u", jobs, now, time.UTC)
 	if sum.Total != 2 || sum.Active != 1 || sum.NextJob != "backup" || sum.NextRun != "2026-09-27T03:00:00Z" {
 		t.Fatalf("unexpected summary: %+v", sum)
 	}
@@ -187,19 +187,20 @@ func TestSetComposeCronTZ(t *testing.T) {
 func TestDescribeSchedule(t *testing.T) {
 	tr := i18n.NewManager(t.TempDir(), nil).Translator("en")
 	cases := map[string]string{
-		"0 0 3 * * *":    "Every day at 03:00",
-		"0 */5 * * * *":  "Every 5 minutes",
-		"*/30 * * * * *": "Every 30 seconds",
-		"0 * * * * *":    "Every minute",
-		"0 15 * * * *":   "Every hour at minute 15",
-		"0 0 */6 * * *":  "Every 6 hours",
-		"0 30 2 * * 0":   "Sundays at 02:30",
-		"0 0 4 1 * *":    "Monthly on day 1 at 04:00",
-		"15 0 1 * * *":   "Every day at 01:00:15",
-		"@daily":         "Every day at 00:00",
-		"@every 10s":     "Every 10s",
-		"0 0 1 1 1 *":    "",
-		"garbage":        "",
+		"0 0 3 * * *":   "Every day at 03:00",
+		"0 */5 * * * *": "Every 5 minutes",
+		"30 2 * * 0":    "Sundays at 02:30",
+		"*/5 * * * *":   "Every 5 minutes",
+		"0 * * * * *":   "Every minute",
+		"0 15 * * * *":  "Every hour at minute 15",
+		"0 0 */6 * * *": "Every 6 hours",
+		"0 30 2 * * 0":  "Sundays at 02:30",
+		"0 0 4 1 * *":   "Monthly on day 1 at 04:00",
+		"15 0 1 * * *":  "Every day at 01:00",
+		"@daily":        "Every day at 00:00",
+		"@every 10s":    "Every 1m",
+		"0 0 1 1 1 *":   "",
+		"garbage":       "",
 	}
 	for in, want := range cases {
 		if got := describeSchedule(tr, in); got != want {

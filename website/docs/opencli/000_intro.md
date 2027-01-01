@@ -89,6 +89,11 @@ opencli docker-collect_stats
 Description: Collect resource usage information for user(s).
 Usage: opencli docker-collect_stats <username|--all>
 ------------------------
+opencli docker-crons
+Description: Runs the cron jobs of all accounts that are due this minute, started every minute from /etc/cron.d/openpanel.
+Usage: opencli docker-crons   |   opencli docker-crons migrate <username|--all>
+Docs: https://openpanel.com/docs/opencli/docker/
+------------------------
 opencli docker-hosts
 Description: Write the hosts file that users' new containers start with, so the panel and mail hostnames point at the server.
 Usage: opencli docker-hosts [--show | --apply [USERNAME] [--restart]]

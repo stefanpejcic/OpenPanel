@@ -48,6 +48,10 @@ func schedulePreview(t i18n.Translator, schedule string, now time.Time, loc *tim
 		return SchedulePreview{Error: t.Get("Invalid schedule: %(error)s", "error", err.Error())}
 	}
 	p := SchedulePreview{Text: describeSchedule(t, schedule)}
+	// its minutes depend on the name of the job, the table shows them after it's saved
+	if strings.HasPrefix(strings.TrimSpace(schedule), "@every") {
+		return p
+	}
 	for _, r := range runs {
 		p.Next = append(p.Next, r.Format(time.RFC3339))
 	}

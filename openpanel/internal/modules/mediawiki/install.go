@@ -241,8 +241,8 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Registering cron job (maintenance/runJobs.php, every minute)"})
 	cronComment := mediawikiCronComment(selectedDomain)
 	cronCommand := "php " + installPath + "/maintenance/runJobs.php --maxjobs=50"
-	if cronErr := crons.AddJob(ctx, userContext, cronComment, "0 * * * * *", phpContainer, cronCommand, true); cronErr != nil {
-		emit(map[string]any{"status": "Warning: MediaWiki installed, but the cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '0 * * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
+	if cronErr := crons.AddJob(ctx, userContext, cronComment, "* * * * *", phpContainer, cronCommand, true); cronErr != nil {
+		emit(map[string]any{"status": "Warning: MediaWiki installed, but the cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '* * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
 	}
 
 	// record exactly what this install created so a later uninstall can remove precisely that, not the whole docroot

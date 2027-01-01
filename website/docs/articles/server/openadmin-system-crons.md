@@ -11,6 +11,13 @@ Each job logs a line to `/var/log/openpanel/admin/cron.log` when it runs.
 If you need to customize or add system cron jobs, use the **root user's crontab**.
 
 
+## docker-crons
+Command `opencli docker-crons` runs the [cron jobs of all accounts](/docs/panel/cronjobs/) that are due that minute, inside each account's own containers. If you disable it or stop the system cron service, no user cron job runs. On update, OpenPanel sets systemd to start the system cron service again if it stops by itself.
+
+- **Default schedule:** every minute (`* * * * *`)
+- **Documentation:** [opencli docker-crons](/docs/opencli/docker/#cron-jobs)
+
+
 ## docker-collect_stats --all
 Command `opencli docker-collect_stats --all` collects the container stats for all users. This data is visible to end-users from the *Resource Usage* page, and to Administrators from the *Users > single user* page.
 

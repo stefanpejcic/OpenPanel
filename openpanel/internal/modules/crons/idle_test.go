@@ -13,6 +13,9 @@ func TestCronIsNotStartedWithoutJobs(t *testing.T) {
 	s, r, st, c, f := cronStatus, cronRunning, cronStartStop, cronCompose, readCronFile
 	t.Cleanup(func() { cronStatus, cronRunning, cronStartStop, cronCompose, readCronFile = s, r, st, c, f })
 
+	own := OwnService
+	t.Cleanup(func() { OwnService = own })
+	OwnService = func(string) bool { return true }
 	var did []string
 	file, state := "", "running"
 	readCronFile = func(string) ([]byte, error) { return []byte(file), nil }
@@ -55,6 +58,15 @@ func TestCronIsNotStartedWithoutJobs(t *testing.T) {
 	file, state = job, "not_found"
 	startCron("u")
 	check("first job", "activate")
+
+	// the server runs the jobs, there's no container to touch
+	OwnService = func(string) bool { return false }
+	file = ""
+	stopIdleCron(context.Background(), "u")
+	file = job
+	restartOrActivateCron(context.Background(), "u")
+	check("no cron container")
+	OwnService = func(string) bool { return true }
 
 	// the job is deleted while cron starts
 	file, state = "", "not_found"

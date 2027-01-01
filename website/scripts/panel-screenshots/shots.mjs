@@ -1646,14 +1646,14 @@ export const pages = {
         name: 'bulk',
         alt: 'Three containers selected with the bulk actions bar at the bottom offering Start, Stop, Restart, Edit CPU, Edit RAM, Edit PIDs and Delete',
         viewportHeight: 760,
-        prepare: all(bulkSelect(['backup', 'cron', 'elasticsearch'])),
+        prepare: all(bulkSelect(['backup', 'elasticsearch', 'memcached'])),
         crop: { from: '#containers-table thead', to: '#bulk-actions-bar' },
       },
       {
         name: 'bulk-cpu',
         alt: 'Bulk actions bar asking for the new CPU limit of the three selected containers, with Cancel and Confirm buttons',
         viewportHeight: 760,
-        prepare: all(bulkSelect(['backup', 'cron', 'elasticsearch']), click('[data-bulk-action="cpu"]'), fill({ '[data-bulk-input="cpu"]': '0.5' })),
+        prepare: all(bulkSelect(['backup', 'elasticsearch', 'memcached']), click('[data-bulk-action="cpu"]'), fill({ '[data-bulk-input="cpu"]': '0.5' })),
         crop: { from: '#bulk-actions-bar', to: '#bulk-actions-bar' },
       },
       {
@@ -1755,14 +1755,14 @@ export const pages = {
         url: '/cronjobs/logs',
         alt: 'Logs tab of the Cron Jobs page with the Job and Lines filters and Refresh button in the page header, and log entries of recent runs',
         prepare: async page => {
-          // fill the log view with clean ofelia lines (real ones on test servers are empty scheduler warnings)
+          // fill the log view with clean runs
           await page.evaluate(() => {
             const el = [...document.querySelectorAll('[x-data]')].find(e => /cronLogs/.test(e.getAttribute('x-data')));
             const d = window.Alpine.$data(el);
-            const cmd = 'wget -q -O - https://blog.example.com >/dev/null 2>&1';
+            const cmd = 'wget -q -O - https://blog.example.com';
             const run = (h, id, ms) => [
-              { log: `2026-09-24T${h}:04:05.114Z common.go:125 ▶ NOTICE [Job "ip-check" (${id})] Started - ${cmd}` },
-              { log: `2026-09-24T${h}:04:05.${ms}Z common.go:125 ▶ NOTICE [Job "ip-check" (${id})] Finished in "${ms - 114}.${String(ms * 7919).slice(-6)}ms", failed: false, skipped: false, error: none` },
+              { log: `2026-09-24T${h}:04:05.114Z docker-crons ▶ NOTICE [Job "ip-check" (${id})] Started - ${cmd}` },
+              { log: `2026-09-24T${h}:04:05.${ms}Z docker-crons ▶ NOTICE [Job "ip-check" (${id})] Finished in "${ms - 114}ms", failed: false, skipped: false, error: none` },
             ];
             d.logEntries = [...run('10', '6dcdc3147ab9', 482), ...run('11', 'eee5f6c6baee', 437), ...run('12', '32f1ca9e059e', 519)];
             d.logsError = '';

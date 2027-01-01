@@ -4,7 +4,7 @@ sidebar_position: 11
 
 # Containers
 
-Manage containers: open a shell into them, check for and apply image updates, prefetch autostart images, back them up, view log sizes, and collect resource usage stats.
+Manage containers: open a shell into them, check for and apply image updates, prefetch autostart images, back them up, run cron jobs, view log sizes, and collect resource usage stats.
 
 ### docker
 
@@ -314,6 +314,72 @@ Before backing up a user, a running `mysql`, `mariadb` or `postgres` container t
 
 If the backup fails for any user (also with `--account`), or the list of active users can't be read from the database, a critical **Backup failed** notification is added in OpenAdmin with the failed usernames and the log path. Set `docker_backup=no` in `/etc/openpanel/openadmin/config/notifications.ini` (or turn off *Backup failed* under OpenAdmin > Settings > Notifications) to disable it.
 
+### Cron jobs
+
+Runs the [cron jobs](/docs/panel/cronjobs/) of all accounts that are due this minute. `/etc/cron.d/openpanel` starts it every minute, you don't need to run it yourself.
+
+```bash
+opencli docker-crons
+```
+
+It prints nothing when the jobs were started. Only one start per minute counts:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli docker-crons
+The jobs of this minute were already started.
+```
+</details>
+
+Each job runs in the account's own container, so it counts against the limits of the plan. The command is split into arguments and run without a shell. At most 10 jobs of one account run at the same time, others wait up to 10 minutes. Jobs of suspended accounts don't run.
+
+The output is written to `/var/log/openpanel/user/cron/<context>.log`, rotated at 5 MB with one old file kept. Errors that stop all jobs of an account are written to `/var/log/openpanel/admin/cron.log`.
+
+#### Move accounts from their cron container
+
+Before 2.2.1 every account with cron jobs ran its own `cron` container. The update moves accounts in the background and logs to `/var/log/openpanel/admin/cron-move.log`. To move one account, or all of them:
+
+```bash
+opencli docker-crons migrate <USERNAME>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli docker-crons migrate stefan
+stefan: cron jobs moved to opencli docker-crons
+Memory saved: 52 MB, used until now by the cron and docker-proxy containers of moved accounts
+```
+</details>
+
+```bash
+opencli docker-crons migrate --all
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli docker-crons migrate --all
+stefan: cron jobs moved to opencli docker-crons
+demo: NOT moved, its jobs still run in its own cron container: job "backup" has 5 fields (0 3 * * *) and would run at other times than now, save it again in Cron Jobs first
+Moved 1 account(s), 1 could not be moved
+Memory saved: 52 MB, used until now by the cron and docker-proxy containers of moved accounts
+```
+</details>
+
+Everything is checked first: the schedules, the account's Podman socket and a test command in the containers the jobs use. A job that's running is given up to 10 minutes to finish. `docker-proxy` is stopped too, unless a backup needs it. An account that can't be moved keeps its `cron` container and its jobs run as before, fix the reason and run the command again. There is no command to move an account back, copies of the files as they were are in `/etc/openpanel/openpanel/core/users/<context>/cron-before-migrate/`.
+
+An account is not moved when:
+
+- `crons.ini` has something only the cron container supports, like `[global]`, `[job-local]` or `environment`,
+- a schedule is invalid, or has 5 fields (the cron container reads the first one as seconds),
+- the test command doesn't run,
+- the `cron` service can't be taken out of `docker-compose.yml`, for example because another service depends on it.
+
 ### logs
 
 View logs sizes for user and system containers.
@@ -389,7 +455,6 @@ Updated /etc/openpanel/docker/container_hosts, new containers will use it.
 stefan:
   updated php-fpm-8.3
   updated apache
-  cron already up to date
 ```
 </details>
 

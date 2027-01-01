@@ -2620,7 +2620,7 @@
         "path": "/api/crons",
         "description": "Create cron job (comment defaults to the container name).",
         "body": {
-          "schedule": "0 0 * * * *",
+          "schedule": "0 * * * *",
           "command": "/usr/bin/php script.php",
           "container": "php-fpm-8.1",
           "comment": "my job"
@@ -2630,7 +2630,7 @@
           "properties": {
             "schedule": {
               "type": "string",
-              "description": "Cron schedule with 6 fields, seconds first (seconds minutes hours day month weekday), or an @-descriptor such as @daily or @every 1h."
+              "description": "Cron schedule with 5 fields (minutes hours day month weekday), or an @-descriptor such as @daily or @every 1h. The older form with seconds first is accepted too, the seconds are dropped."
             },
             "command": {
               "type": "string",
@@ -2665,11 +2665,11 @@
         "path": "/api/crons",
         "description": "Edit cron job. All original_* fields must match the existing job exactly. Leaving out no_overlap turns it off.",
         "body": {
-          "original_schedule": "0 0 * * * *",
+          "original_schedule": "0 * * * *",
           "original_command": "...",
           "original_container": "php-fpm-8.1",
           "original_comment": "my job",
-          "schedule": "0 30 * * * *",
+          "schedule": "30 * * * *",
           "command": "...",
           "container": "php-fpm-8.1",
           "comment": "my job"
@@ -2695,7 +2695,7 @@
             },
             "schedule": {
               "type": "string",
-              "description": "New cron schedule with 6 fields, seconds first, or an @-descriptor such as @daily."
+              "description": "New cron schedule with 5 fields, or an @-descriptor such as @daily."
             },
             "command": {
               "type": "string",
@@ -2732,7 +2732,7 @@
         "path": "/api/crons",
         "description": "Delete cron job (all fields must match the existing job exactly).",
         "body": {
-          "schedule": "0 0 * * * *",
+          "schedule": "0 * * * *",
           "command": "...",
           "container": "php-fpm-8.1",
           "comment": "my job"
@@ -2773,9 +2773,9 @@
       {
         "method": "PUT",
         "path": "/api/crons/raw",
-        "description": "Save the raw cron file, one [job-exec \"name\"] section per job with a 6-field schedule.",
+        "description": "Save the raw cron file, one [job-exec \"name\"] section per job with a 5-field schedule.",
         "body": {
-          "content": "[job-exec \"my job\"]\nschedule = 0 0 * * * *\ncontainer = php-fpm-8.3\ncommand = /usr/bin/php script.php\n"
+          "content": "[job-exec \"my job\"]\nschedule = 0 * * * *\ncontainer = php-fpm-8.3\ncommand = /usr/bin/php script.php\n"
         },
         "body_schema": {
           "type": "object",
@@ -2793,12 +2793,12 @@
       {
         "method": "GET",
         "path": "/api/crons/timezone",
-        "description": "Get the time zone the cron service runs schedules in."
+        "description": "Get the time zone of the cron schedules."
       },
       {
         "method": "PUT",
         "path": "/api/crons/timezone",
-        "description": "Set the cron time zone and recreate the cron service.",
+        "description": "Set the time zone of the cron schedules.",
         "body": {
           "timezone": "Europe/Belgrade"
         },

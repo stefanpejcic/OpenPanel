@@ -36,25 +36,6 @@ msgstr ""
 msgid "Schedule is empty."
 msgstr ""
 
-#: modules/crons.py:44
-#, python-format
-msgid ""
-"Schedule \"%(schedule)s\" has only 5 fields, but this cron implementation"
-" requires 6 (seconds minutes hours day month weekday). Add one more field"
-" for seconds at the start."
-msgstr ""
-
-#: modules/crons.py:45
-#, python-format
-msgid ""
-"Schedule \"%(schedule)s\" is invalid - expected 6 fields (seconds minutes"
-" hours day month weekday) or an @every/@daily-style descriptor."
-msgstr ""
-
-#: modules/crons.py:60
-msgid "No cron container found"
-msgstr ""
-
 #: modules/crons.py:67
 msgid "Invalid log path"
 msgstr ""
@@ -69,10 +50,6 @@ msgstr ""
 
 #: modules/crons.py:99
 msgid "Docker command timed out after 10 seconds"
-msgstr ""
-
-#: modules/crons.py:102
-msgid "Failed to fetch container log"
 msgstr ""
 
 #: modules/crons.py:117
@@ -9199,13 +9176,6 @@ msgstr ""
 msgid "Importing tables into database"
 msgstr ""
 
-#: templates/manager/mautic_install.html:270
-msgid ""
-"Writes the mautic:segments:update, mautic:campaigns:update and "
-"mautic:campaigns:trigger Ofelia cron jobs and restarts the cron "
-"container."
-msgstr ""
-
 #: templates/manager/mautic_install.html:272
 msgid "Creating scheduled cron jobs"
 msgstr ""
@@ -12545,19 +12515,6 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: templates/system/cronjobs.html:63
-msgid ""
-"When the job should be executed. E.g. every 10 seconds or every night at "
-"1 AM."
-msgstr ""
-
-#: templates/system/cronjobs.html:64
-msgid ""
-"String, see scheduling format of the Go implementation of cron. E.g. "
-"@every 10s or 0 0 1 * * * (every night at 1 AM). Note: the format starts "
-"with seconds, instead of minutes."
-msgstr ""
-
 #: templates/system/cronjobs.html:65 templates/system/cronjobs.html:69
 #: templates/system/cronjobs.html:74 templates/system/cronjobs.html:79
 msgid "Default"
@@ -12696,10 +12653,6 @@ msgstr ""
 
 #: templates/system/cronjobs_new.html:63
 msgid "-- Common Settings --"
-msgstr ""
-
-#: templates/system/cronjobs_new.html:64
-msgid "Every 30 Seconds"
 msgstr ""
 
 #: templates/system/cronjobs_new.html:65
@@ -14170,10 +14123,6 @@ msgstr ""
 msgid "0 = unlimited"
 msgstr ""
 
-#: internal/modules/crons/bulk.go:35
-msgid "6 fields, seconds first"
-msgstr ""
-
 #: internal/web/bulk.go:366
 msgid "A value is required for this action."
 msgstr ""
@@ -14742,10 +14691,6 @@ msgstr ""
 
 #: internal/web/templates/system/cronjobs_new.html
 msgid "Custom schedule"
-msgstr ""
-
-#: internal/web/templates/system/cronjobs_new.html
-msgid "6 fields, seconds first: second minute hour day month weekday, or a descriptor like @every 2h."
 msgstr ""
 
 #: internal/web/templates/system/cronjobs_new.html
@@ -15974,6 +15919,7 @@ msgstr ""
 
 #: internal/modules/php/merge.go:550
 msgid "Different php.ini values: %(values)s"
+msgstr ""
 
 #: internal/modules/malwarescan/malwarescan.go
 msgid "Downloading the malware scanner, this is only needed once..."
@@ -15989,6 +15935,7 @@ msgstr ""
 
 #: internal/modules/malwarescan/malwarescan.go
 msgid "Loading malware signatures..."
+msgstr ""
 
 #: internal/web/templates/partials/_footer.html
 msgid "Support"
@@ -16928,4 +16875,41 @@ msgstr ""
 #: internal/modules/filemanager/api_crud.go
 #: internal/modules/filemanager/crud.go
 msgid "Folder name can't contain a slash."
+msgstr ""
+
+#: internal/web/templates/docker/change_images.html
+msgid ""
+"PHP versions are set per domain under PHP. backup and docker-proxy are kept "
+"up to date by OpenPanel."
+msgstr ""
+
+#: internal/modules/crons/bulk.go
+msgid "5 fields: minute hour day month weekday"
+msgstr ""
+
+#: internal/web/templates/system/cronjobs_new.html
+msgid ""
+"5 fields: minute hour day month weekday, or a descriptor like @every 2h."
+msgstr ""
+
+#: internal/web/templates/system/cronjobs_new.html
+msgid "The job is live right after you save it."
+msgstr ""
+
+#: internal/web/templates/system/cronjobs.html
+msgid "Edit every job at once in one file."
+msgstr ""
+
+#: internal/web/templates/system/cronjobs.html
+msgid ""
+"When it runs. Five fields like in crontab, or a shortcut like @daily or "
+"@every 10m."
+msgstr ""
+
+#: internal/modules/crons/handlers.go
+msgid "Failed to fetch the log"
+msgstr ""
+
+#: internal/modules/crons/timezone.go
+msgid "The time zone could not be saved."
 msgstr ""

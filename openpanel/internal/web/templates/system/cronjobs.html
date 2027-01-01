@@ -26,7 +26,7 @@
 
         {{else if eq .View "code"}}
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Cron file editor"}}</h1>
-        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Edit every job at once in the file the cron container reads."}}</p>
+        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Edit every job at once in one file."}}</p>
 
         {{else if eq .View "logs"}}
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Cron job logs"}}</h1>
@@ -99,7 +99,7 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 <script>
-// the stats row: next run from the server, last-run failures from ofelia's log lines
+// the stats row: next run from the server, last-run failures from the log lines
 function cronSummary(locale, timeZone, nextRun, jobs) {
     return {
         fmt: cronTimes(locale, timeZone),
@@ -551,13 +551,13 @@ div.CodeMirror-sizer {min-height: 500px!important;}
             <aside class="rounded-md border border-gray-200 p-4 text-sm dark:border-gray-800" aria-label="{{.T.Get "File format"}}">
                 <h2 class="font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "One block per job"}}</h2>
                 <pre class="mt-3 overflow-x-auto rounded-md bg-gray-50 p-3 font-mono text-xs leading-5 text-gray-900 dark:bg-gray-900 dark:text-gray-50">[job-exec "Nightly cleanup"]
-schedule = 0 0 1 * * *
+schedule = 0 1 * * *
 container = php-fpm-8.3
 command = php -v
 no-overlap</pre>
                 <p class="mt-2 text-xs text-gray-500">{{.T.Get "Leave an empty line between blocks."}}</p>
                 <dl class="mt-4 space-y-3">
-                    <div><dt class="font-mono text-xs text-blue-600 dark:text-blue-500">schedule</dt><dd class="mt-0.5 text-gray-600 dark:text-gray-400">{{.T.Get "When it runs. Six fields, seconds first, or a shortcut like @daily or @every 10m."}}</dd></div>
+                    <div><dt class="font-mono text-xs text-blue-600 dark:text-blue-500">schedule</dt><dd class="mt-0.5 text-gray-600 dark:text-gray-400">{{.T.Get "When it runs. Five fields like in crontab, or a shortcut like @daily or @every 10m."}}</dd></div>
                     <div><dt class="font-mono text-xs text-blue-600 dark:text-blue-500">container</dt><dd class="mt-0.5 text-gray-600 dark:text-gray-400">{{.T.Get "The container the command runs in."}}</dd></div>
                     <div><dt class="font-mono text-xs text-blue-600 dark:text-blue-500">command</dt><dd class="mt-0.5 text-gray-600 dark:text-gray-400">{{.T.Get "What to run inside that container."}}</dd></div>
                     <div><dt class="font-mono text-xs text-blue-600 dark:text-blue-500">no-overlap</dt><dd class="mt-0.5 text-gray-600 dark:text-gray-400">{{.T.Get "Optional. Skips a run while the previous one is still going."}}</dd></div>
@@ -688,7 +688,7 @@ function cronLogs(job) {
         extractMsg(entry) {
             return entry.log ?? entry.message ?? entry.msg ?? JSON.stringify(entry);
         },
-        // scheduler lines look like "<time> common.go:125 ▶ NOTICE <message>" with terminal colour codes in them
+        // scheduler lines look like "<time> docker-crons ▶ NOTICE <message>" with terminal colour codes in them
         parse(entry) {
             const raw = String(this.extractMsg(entry)).replace(/\x1b\[[0-9;]*m/g, '');
             const m = raw.match(/^(\d{4}-\d\d-\d\dT[\d:.]+Z?)\s+\S+\s+▶\s+([A-Z]+)\s+([\s\S]*)$/);

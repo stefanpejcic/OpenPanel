@@ -823,7 +823,7 @@ const tableData = [
             {
                 description: "Format",
                 cpanel: <TableText>Unix</TableText>,
-                openpanel: <TableText>GO</TableText>,
+                openpanel: <TableText>Unix</TableText>,
                 valueType: {
                     cpanel: "text",
                     openpanel: "text",
@@ -832,7 +832,7 @@ const tableData = [
             {
                 description: "Min Schedule",
                 cpanel: <TableText>Minute</TableText>,
-                openpanel: <TableText>Seconds</TableText>,
+                openpanel: <TableText>Minute</TableText>,
                 valueType: {
                     cpanel: "text",
                     openpanel: "text",

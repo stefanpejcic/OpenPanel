@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -123,7 +124,7 @@ func apiCronsRawGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	content := ""
 	if data, readErr := tenantfs.ReadFile(path); readErr == nil {
-		content = string(data)
+		content = normalizeCronFile(string(data))
 	}
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"content": content})
 }
@@ -135,8 +136,7 @@ func apiCronsRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	path, ok := apiCronPath(userContext)
-	if !ok {
+	if _, ok := apiCronPath(userContext); !ok {
 		writeAPICronsJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid cron file path"})
 		return
 	}
@@ -168,7 +168,7 @@ func apiCronsRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if writeErr := writeCronFile(path, content, true); writeErr != nil {
+	if writeErr := writeCronFile(userContext, content, true); writeErr != nil {
 		writeAPICronsJSON(w, http.StatusInternalServerError, map[string]string{"error": writeErr.Error()})
 		return
 	}
@@ -204,7 +204,7 @@ func apiCronsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		NoOverlap bool   `json:"no_overlap"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&body)
-	schedule := strings.TrimSpace(body.Schedule)
+	schedule := normalizeSchedule(body.Schedule)
 	command := strings.TrimSpace(body.Command)
 	container := strings.TrimSpace(body.Container)
 	comment := strings.TrimSpace(body.Comment)
@@ -256,7 +256,7 @@ func apiCronsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		cronJobBlock += "\nno-overlap"
 	}
 
-	if writeErr := writeCronFile(path, cronJobBlock, false); writeErr != nil {
+	if writeErr := writeCronFile(userContext, cronJobBlock, false); writeErr != nil {
 		writeAPICronsJSON(w, http.StatusInternalServerError, map[string]string{"error": writeErr.Error()})
 		return
 	}
@@ -340,7 +340,7 @@ func apiCronsEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if !sameCronJob(*j, originalComment, originalSchedule, originalContainer, originalCommand) {
 			return false, true
 		}
-		*j = CronJob{Comment: updatedComment, Schedule: schedule, Container: container, Command: command, NoOverlap: body.NoOverlap, Disabled: j.Disabled}
+		*j = CronJob{Comment: updatedComment, Schedule: normalizeSchedule(schedule), Container: container, Command: command, NoOverlap: body.NoOverlap, Disabled: j.Disabled}
 		return true, true
 	})
 	if !updated {
@@ -352,7 +352,7 @@ func apiCronsEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		writeAPICronsJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error saving cron job: " + writeErr.Error()})
 		return
 	}
@@ -406,7 +406,7 @@ func apiCronsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	newLines := strings.Split(newContent, "\n")
 
-	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		writeAPICronsJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error deleting cron job: " + writeErr.Error()})
 		return
 	}
@@ -445,7 +445,7 @@ func apiCronsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	body, status, missing := fetchCronLog(ctx, a, userContext, lines)
 	if status != http.StatusOK {
 		if missing {
-			writeAPICronsJSON(w, http.StatusNotFound, map[string]string{"error": "No cron log yet, the cron container isn't running or is created with the first cron job."})
+			writeAPICronsJSON(w, http.StatusNotFound, map[string]string{"error": "No cron log yet, it starts with the first run of a job."})
 			return
 		}
 		writeAPICronsJSON(w, status, map[string]string{"error": "Failed to fetch log: " + body})
@@ -473,8 +473,19 @@ func apiCronsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPICronsJSON(w, http.StatusOK, map[string]any{"entries": matched})
 }
 
-// fetchCronLog reads the cron container's log, missing is true when there's no running cron container to read it from
+// fetchCronLog reads the log of the runs, missing is true when nothing has run yet
 func fetchCronLog(ctx context.Context, a *appctx.App, userContext string, lines int) (body string, status int, missing bool) {
+	if !OwnService(userContext) {
+		body, err := readRunLog(userContext)
+		switch {
+		case err == nil:
+			// all of it, the caller filters by job first and then keeps the last lines
+			return strings.TrimRight(body, "\n"), http.StatusOK, false
+		case os.IsNotExist(err):
+			return "", http.StatusNotFound, true
+		}
+		return err.Error(), http.StatusInternalServerError, false
+	}
 	body, status = docker.FetchContainerLog(ctx, a, userContext, "cron", lines)
 	if status == http.StatusOK {
 		return body, status, false

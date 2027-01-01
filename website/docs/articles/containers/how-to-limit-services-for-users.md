@@ -40,7 +40,7 @@ The `docker` module lets users add their own services on the **Containers** page
 
 ## Services you shouldn't remove
 
-- `cron`, `backup` and `docker-proxy` are used by OpenPanel itself.
+- `backup` and `docker-proxy` are used by OpenPanel itself.
 - `mysql` and `mariadb`: to keep users on one database type, disable the [Switch MySQL Type (`change_db`)](/docs/admin/settings/modules/#change-db) module instead, and set the default type on the [User Defaults](/docs/admin/settings/defaults/) page.
 - Webservers and PHP versions can be removed, but they need extra steps. See [How to Disable Webservers for Users](/docs/articles/web-servers/how-to-disable-webservers-for-users/) and [How to Remove Old PHP Versions](/docs/articles/user-experience/how-to-remove-old-php-versions/).
 

@@ -27,12 +27,14 @@ The service shuts down and comes straight back up a moment later.
 
 1. Go to **OpenPanel → Cron jobs** and click **Create New**.
 2. **Container**: select the service you want to restart, e.g. `php-fpm-8.3`, `nginx`, `mysql` or your app's container.
-3. **Schedule**: choose when it should run, e.g. **Daily**, or a cron expression like `0 0 4 * * *` for every day at 04:00 (OpenPanel cron schedules have 6 fields - the first one is seconds).
+3. **Schedule**: choose when it should run, e.g. **Daily**, or a cron expression like `0 4 * * *` for every day at 04:00.
 4. **Command**:
 
 ```bash
-kill 1
+sh -c 'kill 1'
 ```
+
+Cron commands are not run in a shell, and `kill` is built into the shell, not every image has it as a program.
 
 5. Save.
 

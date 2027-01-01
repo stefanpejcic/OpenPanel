@@ -1,4 +1,4 @@
-// Package crons manages the per-user crons.ini file (dodo/go-cron "job-exec" blocks executed inside a container), its table and raw-file editor views, and the log viewer for the shared cron container.
+// Package crons manages the per-user crons.ini file ("job-exec" blocks executed inside a container), its table and raw-file editor views, and the log of the runs.
 package crons
 
 import (
@@ -42,7 +42,7 @@ func hasCronJobs(lines []string) bool {
 	return false
 }
 
-// validateCronSchedule wants 6 numeric fields (robfig/cron with seconds), @every and @daily pass as they are, "" means valid
+// validateCronSchedule wants 5 crontab fields, older ones with seconds first, @every and @daily pass too, "" means valid
 func validateCronSchedule(schedule string) string {
 	schedule = strings.TrimSpace(schedule)
 	if schedule == "" {
@@ -51,15 +51,10 @@ func validateCronSchedule(schedule string) string {
 	if strings.HasPrefix(schedule, "@") {
 		return ""
 	}
-	parts := strings.Fields(schedule)
-	switch len(parts) {
-	case 6:
+	if n := len(strings.Fields(schedule)); n == 5 || n == 6 {
 		return ""
-	case 5:
-		return `Schedule "` + schedule + `" has only 5 fields, but this cron implementation requires 6 (seconds minutes hours day month weekday). Add one more field for seconds at the start.`
-	default:
-		return `Schedule "` + schedule + `" is invalid - expected 6 fields (seconds minutes hours day month weekday) or an @every/@daily-style descriptor.`
 	}
+	return `Schedule "` + schedule + `" is invalid - expected 5 fields (minutes hours day month weekday) or an @every/@daily-style descriptor.`
 }
 
 // what a pasted crons.ini may not have, and the job types that aren't job-exec
@@ -205,7 +200,7 @@ func ParseCronFile(content string) []CronJob {
 			}
 			switch key {
 			case "schedule":
-				job.Schedule = val
+				job.Schedule = normalizeSchedule(val)
 			case "container":
 				job.Container = val
 			case "command":
@@ -269,7 +264,7 @@ func rewriteCronJob(content string, change func(j *CronJob) (matched, keep bool)
 
 // sameCronJob matches the original_* fields the edit and delete forms send
 func sameCronJob(j CronJob, comment, schedule, container, command string) bool {
-	return j.Comment == comment && j.Schedule == schedule && j.Container == container && j.Command == command
+	return j.Comment == comment && j.Schedule == normalizeSchedule(schedule) && j.Container == container && j.Command == command
 }
 
 // uniqueCronComment adds "-1", "-2"... when the comment is taken

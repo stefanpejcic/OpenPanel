@@ -470,7 +470,7 @@ The same rules apply when restoring or downloading single items, a request for a
 These tabs list whole backups. Select one and the bar at the bottom shows **Download** and **Restore**.
 
 - **Everything** – every backup, with a **Contents** column showing what is in it (website files, databases, emails, domains and cron jobs, with how many of each). Restores everything in it: website files, databases, emails, domains with their DNS zones and cron jobs.
-- **Website files** and **Cron jobs** – the backups that contain that part. Restores only that part of the selected backup; restoring cron jobs also restarts the cron container.
+- **Website files** and **Cron jobs** – the backups that contain that part. Restores only that part of the selected backup; restored cron jobs run from the next minute. Schedules with seconds from older backups are saved with 5 fields.
 
 ### Choosing single files
 

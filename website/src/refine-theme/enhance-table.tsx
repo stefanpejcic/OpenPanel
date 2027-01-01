@@ -812,7 +812,7 @@ const tableData = [
             {
                 description: "Format",
                 enhance: <TableText>Unix</TableText>,
-                openpanel: <TableText>GO</TableText>,
+                openpanel: <TableText>Unix</TableText>,
                 valueType: {
                     enhance: "text",
                     openpanel: "text",
@@ -821,7 +821,7 @@ const tableData = [
             {
                 description: "Min Schedule",
                 enhance: <TableText>Minute</TableText>,
-                openpanel: <TableText>Seconds</TableText>,
+                openpanel: <TableText>Minute</TableText>,
                 valueType: {
                     enhance: "text",
                     openpanel: "text",

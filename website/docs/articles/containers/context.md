@@ -166,7 +166,7 @@ For detailed instructions, see: [Configuring OpenPanel Backups](/docs/articles/b
 
 ## Crons
 
-OpenPanel uses [mcuadros/ofelia](https://github.com/mcuadros/ofelia) for cron jobs. Configuration is stored in `/home/{CONTEXT}/crons.ini`.
+Cron jobs are stored in `/home/{CONTEXT}/crons.ini`. [`opencli docker-crons`](/docs/opencli/docker/#cron-jobs) runs them every minute inside the account's containers, and writes their output to `/var/log/openpanel/user/cron/{CONTEXT}.log`.
 
 ---
 

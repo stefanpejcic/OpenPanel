@@ -812,7 +812,7 @@ const tableData = [
             {
                 description: "Format",
                 directadmin: <TableText>Unix</TableText>,
-                openpanel: <TableText>GO</TableText>,
+                openpanel: <TableText>Unix</TableText>,
                 valueType: {
                     directadmin: "text",
                     openpanel: "text",
@@ -821,7 +821,7 @@ const tableData = [
             {
                 description: "Min Schedule",
                 directadmin: <TableText>Minute</TableText>,
-                openpanel: <TableText>Seconds</TableText>,
+                openpanel: <TableText>Minute</TableText>,
                 valueType: {
                     directadmin: "text",
                     openpanel: "text",

@@ -30,7 +30,7 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	lines := 100
 	if v := r.URL.Query().Get("lines"); v != "" {
-		if n, parseErr := strconv.Atoi(v); parseErr == nil {
+		if n, parseErr := strconv.Atoi(v); parseErr == nil && n > 0 {
 			lines = n
 		}
 	}
@@ -43,12 +43,12 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	body, status, missing := fetchCronLog(ctx, a, userContext, lines)
 	if status != http.StatusOK {
-		// no running cron container just means nothing has run
+		// nothing has run yet
 		if missing {
 			web.WriteJSON(w, http.StatusOK, []map[string]string{})
 			return
 		}
-		web.WriteJSON(w, status, map[string]any{"error": web.Tr(a, r, "Failed to fetch container log")})
+		web.WriteJSON(w, status, map[string]any{"error": web.Tr(a, r, "Failed to fetch the log")})
 		return
 	}
 
@@ -111,13 +111,13 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 	case "code":
 		content := ""
 		if data, readErr := tenantfs.ReadFile(path); readErr == nil {
-			content = string(data)
+			content = normalizeCronFile(string(data))
 		}
 		if r.URL.Query().Get("output") == "json" {
 			web.WriteJSON(w, http.StatusOK, content)
 			return
 		}
-		renderCronjobsCodePage(a, w, r, content)
+		renderCronjobsCodePage(a, w, r, userContext, content)
 
 	case "table":
 		content := ""
@@ -144,14 +144,14 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 			}
 		}
 
-		renderCronjobsTablePage(a, w, r, serviceNames, cronJobs, scheduleIssues, cronTimeZone(userContext))
+		renderCronjobsTablePage(a, w, r, userContext, serviceNames, cronJobs, scheduleIssues, cronTimeZone(userContext))
 
 	case "logs":
 		content := ""
 		if data, readErr := tenantfs.ReadFile(path); readErr == nil {
 			content = string(data)
 		}
-		renderCronjobsLogsPage(a, w, r, ParseCronFile(content), r.URL.Query().Get("job"))
+		renderCronjobsLogsPage(a, w, r, userContext, ParseCronFile(content), r.URL.Query().Get("job"))
 
 	default:
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -192,27 +192,30 @@ func handleCronjobsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			names = append(names, j.Comment)
 		}
 	}
-	renderCronjobsNewPage(a, w, r, serviceNames, phpContainer, dbContainer, names, cronTimeZone(userContext).String())
+	renderCronjobsNewPage(a, w, r, userContext, serviceNames, phpContainer, dbContainer, names, cronTimeZone(userContext).String())
 }
 
-func writeCronFile(path, content string, truncate bool) error {
+func writeCronFile(userContext, content string, truncate bool) error {
 	flags := os.O_CREATE | os.O_WRONLY
 	if truncate {
 		flags |= os.O_TRUNC
 	} else {
 		flags |= os.O_APPEND
 	}
-	f, err := tenantfs.OpenFile(path, flags, 0o644)
+	f, err := tenantfs.OpenFile(cronFilePath(userContext), flags, 0o644)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	_, err = f.WriteString(strings.TrimSpace(content) + "\n\n")
+	_, err = f.WriteString(strings.TrimSpace(cronFileFor(userContext, content)) + "\n\n")
 	return err
 }
 
 // stopIdleCron removes the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
 func stopIdleCron(ctx context.Context, userContext string) {
+	if !OwnService(userContext) {
+		return
+	}
 	// down removes the container, so only a missing one is already idle, a just started or crash looping one isn't "running"
 	if cronStatus(ctx, userContext, "cron").State != "not_found" {
 		cronStartStop(ctx, userContext, "cron", "deactivate", "")
@@ -237,8 +240,11 @@ func cronFileHasJobs(userContext string) bool {
 	return hasCronJobs(strings.Split(string(content), "\n"))
 }
 
-// restartOrActivateCron applies crons.ini, without an enabled job cron is stopped instead
+// restartOrActivateCron applies crons.ini in the account's own cron container, without an enabled job it is stopped instead
 func restartOrActivateCron(ctx context.Context, userContext string) {
+	if !OwnService(userContext) {
+		return
+	}
 	if !cronFileHasJobs(userContext) {
 		stopIdleCron(ctx, userContext)
 		return
@@ -338,7 +344,7 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			cronJobBlock += "\nno-overlap"
 		}
 
-		if writeErr := writeCronFile(resolvedPath, cronJobBlock, false); writeErr != nil {
+		if writeErr := writeCronFile(userContext, cronJobBlock, false); writeErr != nil {
 			web.FlashRedirect(a, w, r, "error", "Error saving cron job. Please try again.", "/cronjobs/new")
 			return
 		}
@@ -367,7 +373,7 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if writeErr := writeCronFile(resolvedPath, crontabContent, true); writeErr != nil {
+	if writeErr := writeCronFile(userContext, crontabContent, true); writeErr != nil {
 		web.FlashRedirect(a, w, r, "error", "Error saving cron job. Please try again.", "/cronjobs/editor")
 		return
 	}
@@ -441,7 +447,7 @@ func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if !sameCronJob(*j, originalComment, originalSchedule, originalContainer, originalCommand) {
 			return false, true
 		}
-		*j = CronJob{Comment: updatedComment, Schedule: schedule, Container: container, Command: command, NoOverlap: r.Form.Get("no_overlap") != "", Disabled: j.Disabled}
+		*j = CronJob{Comment: updatedComment, Schedule: normalizeSchedule(schedule), Container: container, Command: command, NoOverlap: r.Form.Get("no_overlap") != "", Disabled: j.Disabled}
 		return true, true
 	})
 
@@ -454,7 +460,7 @@ func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if writeErr := tenantfs.WriteFile(resolvedPath, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		web.FlashRedirect(a, w, r, "error", "Error saving cron job. Please try again.", "/cronjobs")
 		return
 	}
@@ -496,7 +502,7 @@ func handleDeleteCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	})
 	newLines := strings.Split(newContent, "\n")
 
-	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		web.FlashRedirect(a, w, r, "error", "Error deleting cron job.", "/cronjobs")
 		return
 	}

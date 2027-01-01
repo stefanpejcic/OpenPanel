@@ -122,8 +122,8 @@ OOM kills are read from the kernel log with `journalctl -k`, at most once an hou
 
 Once an hour Sentinel starts any stopped containers for root and every non-suspended user. Some user containers only run when they're needed, and Sentinel starts or stops them to match:
 
-- `cron` and `docker-proxy` run while `crons.ini` has at least one enabled job (fully commented-out, disabled jobs don't count).
 - `backup` and `docker-proxy` run while `backup.env` has a remote backup destination set. `docker-proxy` is left running while a backup from `opencli docker-backup` is in progress.
+- Cron jobs need no container, they are run by [`opencli docker-crons`](/docs/opencli/docker/#cron-jobs). Only an account that could not be moved to it still has a `cron` service, which runs with `docker-proxy` while `crons.ini` has at least one enabled job.
 - `mysql` or `mariadb` (the one set in `MYSQL_TYPE` in the user's `.env`) runs while the user has at least one database. Databases are counted from folders in the user's MySQL data volume, so Sentinel never connects to the user's MySQL to check. If there are no databases and the account is older than 2 hours, it's stopped. It's started again when the user opens the Databases page. The type the account doesn't use is never started, since both share the same data volume.
 - For root, `openadmin_ftp` runs only while at least one FTP account exists (a line in any `/etc/openpanel/ftp/users/<user>/users.list`). Without FTP accounts it's stopped and not started again, `opencli ftp-add` starts it when the first account is added.
 - For root, `clamav` is left stopped while nothing is scanned, the next scan [starts it](/docs/opencli/clamav/). If it doesn't start then, you get the notification *ClamAV doesn't start*. Sentinel also stops a ClamAV that was started by hand once it's idle for 10 minutes.
@@ -144,7 +144,6 @@ If Podman doesn't return a user's container list, Sentinel stops nothing for tha
 # opencli sentinel
 ...
 root: stopping openadmin_ftp (no FTP accounts)
-stefan: stopping cron (not needed)
 stefan: stopping docker-proxy (not needed)
 stefan: stopping mariadb (not needed)
 john: starting required container mysql

@@ -21,7 +21,7 @@ Configuration:
 ├── litespeed/                - LiteSpeed Enterprise configuration template.
 ├── mysql/                    - Database schema and MySQL configuration.
 ├── nginx/                    - Nginx configuration and per-domain VirtualHost templates.
-├── ofelia/                   - Cron jobs template for user accounts.
+├── ofelia/                   - Template of crons.ini for new accounts.
 ├── openadmin/                - Settings for the admin panel.
 ├── openlitespeed/            - OpenLiteSpeed configuration template.
 ├── openpanel/                - Settings for the user panel.

@@ -241,13 +241,14 @@ chown root:openpanel <folder> && chmod 750 <folder>
 | `/etc/openpanel/postgres/keys.txt` | text | Allow-list of editable PostgreSQL config keys |
 | `/home/<user>/postgre_custom.conf` | conf | Per-user PostgreSQL config override |
 
-## Cron (Ofelia)
+## Cron
 
 | Path | Format | Purpose |
 |---|---|---|
 | `/etc/cron.d/openpanel` | crontab | System-wide cron jobs for OpenPanel (do not edit manually) |
 | `/etc/openpanel/ofelia/users.ini` | INI | Template cron config, copied to `/home/<user>/crons.ini` |
-| `/home/<user>/crons.ini` | INI | Per-user scheduled job definitions |
+| `/home/<user>/crons.ini` | INI | Per-user scheduled job definitions, run by [`opencli docker-crons`](/docs/opencli/docker/#cron-jobs) |
+| `/var/log/openpanel/user/cron/<user>.log` | text | Output of the user's cron jobs |
 
 ## Backups
 

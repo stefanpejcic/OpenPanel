@@ -168,7 +168,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	cronComment := ojsCronComment(dstDomainWithSubdir)
 	cronCommand := "php " + dstApprootContainerPath + "/lib/pkp/tools/scheduler.php run"
-	_ = crons.AddJob(ctx, userContext, cronComment, "0 * * * * *", phpContainer, cronCommand, true)
+	_ = crons.AddJob(ctx, userContext, cronComment, "* * * * *", phpContainer, cronCommand, true)
 
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	ojsVersion := web.FormOr(r, "ojs_version", "latest")

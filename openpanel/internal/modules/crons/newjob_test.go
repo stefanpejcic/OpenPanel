@@ -46,10 +46,16 @@ func TestSchedulePreview(t *testing.T) {
 	if p.Error != "" || len(p.Next) != 3 || p.Next[0] != "2026-10-31T02:30:00Z" || p.Text != "Every day at 02:30" {
 		t.Errorf("daily: %+v", p)
 	}
-	if p := schedulePreview(tr, "30 2 * * *", now, time.UTC); !strings.Contains(p.Error, "only 5 fields") || len(p.Next) != 0 {
+	if p := schedulePreview(tr, "30 2 * * *", now, time.UTC); p.Error != "" || len(p.Next) != 3 || p.Next[0] != "2026-10-31T02:30:00Z" {
 		t.Errorf("5 fields: %+v", p)
 	}
-	if p := schedulePreview(tr, "0 99 * * * *", now, time.UTC); !strings.HasPrefix(p.Error, "Invalid schedule:") {
+	if p := schedulePreview(tr, "2 * * *", now, time.UTC); !strings.Contains(p.Error, "expected 5 fields") {
+		t.Errorf("4 fields: %+v", p)
+	}
+	if p := schedulePreview(tr, "@every 5m", now, time.UTC); p.Error != "" || p.Text != "Every 5m" || len(p.Next) != 0 {
+		t.Errorf("every: %+v", p)
+	}
+	if p := schedulePreview(tr, "99 * * * *", now, time.UTC); !strings.HasPrefix(p.Error, "Invalid schedule:") {
 		t.Errorf("out of range: %+v", p)
 	}
 	loc, _ := time.LoadLocation("Europe/Belgrade")

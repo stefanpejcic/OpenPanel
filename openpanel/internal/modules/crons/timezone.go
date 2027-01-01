@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io/fs"
+	"log"
 	"net/http"
 	"path/filepath"
 	"regexp"
@@ -31,8 +32,16 @@ var (
 	zoneinfoDir       = "/usr/share/zoneinfo"
 )
 
-// cronTimeZone is the zone the user's cron container runs schedules in: its TZ, else the host's zone when /etc/localtime is mounted into it, else UTC like ofelia defaults to
+// cronTimeZone is the zone of the account's schedules, CRON_TZ in .env or UTC. An account with its own cron container has it there: its TZ, else the host's zone when /etc/localtime is mounted into it, else UTC like ofelia defaults to
 func cronTimeZone(userContext string) *time.Location {
+	if !OwnService(userContext) {
+		if tz, ok := docker.GetEnvValue(userContext, "CRON_TZ"); ok && tz != "" && tz != "Local" {
+			if loc, err := time.LoadLocation(tz); err == nil {
+				return loc
+			}
+		}
+		return time.UTC
+	}
 	raw, err := tenantfs.ReadFile(filepath.Join("/home", userContext, "docker-compose.yml"))
 	if err != nil {
 		return time.UTC
@@ -272,10 +281,17 @@ func writeCronTimeZone(userContext, tz string) error {
 	return tenantfs.WriteFile(path, []byte(updated), info.Mode().Perm())
 }
 
-// setCronTimeZone writes TZ for the user's cron service, then recreates it so the new zone applies, a stopped cron with no enabled jobs stays stopped
+// setCronTimeZone saves the zone, docker-crons reads it every minute, an account's own cron container is recreated so it applies
 func setCronTimeZone(ctx context.Context, userContext, tz string) error {
 	if !validCronTimeZone(tz) {
 		return errString("Unknown time zone.")
+	}
+	if !OwnService(userContext) {
+		if msg := docker.SetEnvValue(userContext, "CRON_TZ", tz); msg != "" {
+			log.Printf("CRONS - time zone of %s: %s", userContext, msg)
+			return errString("The time zone could not be saved.")
+		}
+		return nil
 	}
 	if err := writeCronTimeZone(userContext, tz); err != nil {
 		return err
@@ -305,7 +321,7 @@ func handleCronTimeZone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Cron time zone set to %(tz)s.", "tz", tz), "/cronjobs")
 }
 
-// apiCronTimeZoneGet returns the zone the cron service runs in
+// apiCronTimeZoneGet returns the zone of the schedules
 func apiCronTimeZoneGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _, userContext, err := auth.Injected(a, r)
 	if err != nil {

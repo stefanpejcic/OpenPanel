@@ -172,7 +172,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	cronComment := moodleCronComment(dstDomainWithSubdir)
 	cronCommand := "php " + dstApprootContainerPath + "/admin/cli/cron.php"
-	_ = crons.AddJob(ctx, userContext, cronComment, "0 * * * * *", phpContainer, cronCommand, true)
+	_ = crons.AddJob(ctx, userContext, cronComment, "* * * * *", phpContainer, cronCommand, true)
 
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	moodleVersion := web.FormOr(r, "moodle_version", "latest")

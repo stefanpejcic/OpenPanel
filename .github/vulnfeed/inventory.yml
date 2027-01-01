@@ -55,7 +55,6 @@ products:
   - {name: BIND 9, group: system, cpe: "isc:bind", when: "Servers that run their own DNS.", check: "podman exec openpanel_dns named -v"}
   - {name: vsftpd, group: system, cpe: "beasts:vsftpd", when: "Servers with FTP enabled.", check: "opencli security"}
   - {name: HAProxy (docker-socket-proxy), group: system, cpe: "haproxy:haproxy"}
-  - {name: Ofelia, group: system, ghsa: mcuadros/ofelia}
 
   # the host: Podman and the firewall
   - {name: Podman, group: host, cpe: "podman_project:podman", ghsa: containers/podman, lookback_days: 365, when: "Every server: each account runs in rootless Podman.", check: "podman --version"}

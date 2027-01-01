@@ -3,13 +3,14 @@ package crons
 import (
 	"context"
 	"errors"
+	"log"
 	"os"
 	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// AddJob adds a job to crons.ini and restarts cron, comment has to be unique (e.g. "moodle-" + domain) so RemoveJobByComment can find it
+// AddJob adds a job to crons.ini, comment has to be unique (e.g. "moodle-" + domain) so RemoveJobByComment can find it
 func AddJob(ctx context.Context, userContext, comment, schedule, container, command string, noOverlap bool) error {
 	// callers build these from request params, a newline would let them write extra [job-exec] blocks
 	for _, v := range []string{comment, schedule, container, command} {
@@ -24,7 +25,6 @@ func AddJob(ctx context.Context, userContext, comment, schedule, container, comm
 	if excludedServicesForCrons[strings.TrimSpace(container)] {
 		return errors.New("container " + container + " can't run cron jobs")
 	}
-	path := cronFilePath(userContext)
 	block := "[job-exec \"" + comment + "\"]\n" +
 		"schedule = " + schedule + "\n" +
 		"container = " + container + "\n" +
@@ -32,14 +32,14 @@ func AddJob(ctx context.Context, userContext, comment, schedule, container, comm
 	if noOverlap {
 		block += "\nno-overlap"
 	}
-	if err := writeCronFile(path, block, false); err != nil {
+	if err := writeCronFile(userContext, block, false); err != nil {
 		return err
 	}
 	restartOrActivateCron(ctx, userContext)
 	return nil
 }
 
-// RemoveJobByComment removes a job and restarts cron, a missing job or file is fine
+// RemoveJobByComment removes a job, a missing job or file is fine
 func RemoveJobByComment(ctx context.Context, userContext, comment string) error {
 	path := cronFilePath(userContext)
 	content, err := tenantfs.ReadFile(path)
@@ -69,7 +69,7 @@ func RemoveJobByComment(ctx context.Context, userContext, comment string) error 
 	if newContent != "" {
 		newContent += "\n\n"
 	}
-	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
+	if writeErr := saveCrons(userContext, newContent); writeErr != nil {
 		return writeErr
 	}
 	restartOrActivateCron(ctx, userContext)
@@ -92,5 +92,11 @@ func HasJob(userContext, comment string) bool {
 
 // Reload applies userContext's crons.ini after something else rewrote it (a backup restore)
 func Reload(ctx context.Context, userContext string) {
+	// one from an older backup still has seconds
+	if content, err := readCronFile(userContext); err == nil && cronFileFor(userContext, string(content)) != string(content) {
+		if err := saveCrons(userContext, string(content)); err != nil {
+			log.Printf("CRONS - schedules of %s: %v", userContext, err)
+		}
+	}
 	restartOrActivateCron(ctx, userContext)
 }

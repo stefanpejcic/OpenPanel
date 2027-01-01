@@ -361,6 +361,8 @@ Ports from the backup that another account or service on the server uses are rep
 
 The backup holds the account's files, databases, configuration and Compose service definitions, but not container images. The containers are recreated with podman-compose, which pulls every image that isn't already in the account's rootless Podman image store, so the server needs internet access (or those images loaded into that user's image store first). After starting them, the restore checks that every container from the backup is running and reports each one that isn't, with the reason, as a warning. Once the image is available, start just that service with `cd /home/<USERNAME> && opencli podman <USERNAME> compose up -d <SERVICE>`.
 
+Cron jobs of a backup made before 2.2.1 are moved to [`opencli docker-crons`](/docs/opencli/docker/#cron-jobs). If that fails, the restore warns that they still run in the account's own `cron` container.
+
 Backups are treated as untrusted input, so a restore only takes data from them, never instructions:
 
 - Panel database rows (`user.sql`, `plan.sql`, `sites.sql`, MCP tokens and passkeys) are read as plain values and inserted again with only the columns the table has. A file with any other SQL is refused. The username, server and plan always come from the restore, not from the archive.

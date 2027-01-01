@@ -147,7 +147,6 @@ Downloaded once and used by all accounts.
 | Caching | `valkey:9.2-alpine` | 53 MB |
 | Caching | `redis:8.6.9-alpine` | 105 MB |
 | PHP (each version) | `openpanel/php-fpm` | 194-264 MB |
-| Cron | `mcuadros/ofelia` | 27 MB |
 | Varnish | `varnish:stable` | 355 MB |
 
 ### System images

@@ -58,10 +58,9 @@ The container name tells you what's busy:
 
 | Busy container | Usual cause |
 |---|---|
-| `php-fpm-X.Y` | Heavy PHP pages, bots, a plugin in a loop, WP-Cron, a big import |
+| `php-fpm-X.Y` | Heavy PHP pages, bots, a plugin in a loop, WP-Cron, a big import, a cron job that runs too often or never finishes |
 | `mysql` / `mariadb` | Slow or unindexed queries, a huge table, a WooCommerce search |
 | `apache` / `nginx` / `openresty` / `openlitespeed` | Lots of requests - traffic spike or bots |
-| `cron` | A cron job that runs too often or never finishes |
 | Node.js / Python app | The app itself - check its logs |
 
 Look inside the container:

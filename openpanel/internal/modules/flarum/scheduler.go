@@ -27,7 +27,7 @@ func schedulerCommand(installPath string) string {
 }
 
 func addScheduler(ctx context.Context, userContext, selectedDomain, phpContainer, installPath string) error {
-	return crons.AddJob(ctx, userContext, flarumCronComment(selectedDomain), "0 * * * * *", phpContainer, schedulerCommand(installPath), true)
+	return crons.AddJob(ctx, userContext, flarumCronComment(selectedDomain), "* * * * *", phpContainer, schedulerCommand(installPath), true)
 }
 
 // cloneAddCron gives the clone its own scheduler job

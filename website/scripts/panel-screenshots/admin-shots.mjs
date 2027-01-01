@@ -1134,7 +1134,7 @@ export const pages = {
       { ...bulkShot('#exiting_users', ['testinguser', 'anotheruser'], 'Two users selected with the bulk actions bar offering Suspend, Unsuspend, Plan, Password, Email, IP, Disable 2FA, Delete Passkeys, Generate backup, Delete and Transfer'), viewportWidth: 1440 },
       { ...bulkShot('#exiting_users', ['testinguser', 'anotheruser'], 'Plan step of the bulk actions bar with a dropdown of hosting plans for two selected users', { name: 'bulk-plan', action: 'plan' }), viewportWidth: 1440 },
       { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 760 } },
-      { ...bulkShot('#user_services_table', ['apache', 'cron'], 'Two services of a user selected with the bulk actions bar offering Start, Stop, Restart, Edit CPU, Edit RAM and Edit PIDs', { name: 'services-bulk', rows: 6, wait: 2500 }), url: '/users/testinguser#services' },
+      { ...bulkShot('#user_services_table', ['apache', 'backup'], 'Two services of a user selected with the bulk actions bar offering Start, Stop, Restart, Edit CPU, Edit RAM and Edit PIDs', { name: 'services-bulk', rows: 6, wait: 2500 }), url: '/users/testinguser#services' },
     ],
   },
   // the 2.0.30 user page (overview edited in place, stat cards, services editor), until the demo has it:

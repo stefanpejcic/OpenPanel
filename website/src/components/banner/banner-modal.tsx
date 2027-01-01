@@ -35,7 +35,7 @@ type Props = {
 export const BannerModal: FC<Props> = ({
     tag = "Enterprise · Containers",
     title = "A container for every service.",
-    description = "Each user's web server, database, cache and cron run in separate isolated containers. One flat price per server, unlimited accounts.",
+    description = "Each user's web server, database and cache run in separate isolated containers. One flat price per server, unlimited accounts.",
     points = [
         "CPU, memory and PID limits per service",
         "One noisy service never takes down the rest",
@@ -43,7 +43,7 @@ export const BannerModal: FC<Props> = ({
     variant = "purple",
     image = {
         src: "/img/banner/modal-user-services.jpg",
-        alt: "OpenAdmin user page listing apache, backup and cron as separate containers with their own CPU and memory limits",
+        alt: "OpenAdmin user page listing services as separate containers with their own CPU and memory limits",
         href: "https://openpanel.com/demo?ref=banner-modal",
     },
     button = {

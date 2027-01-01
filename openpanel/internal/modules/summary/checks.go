@@ -17,6 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
@@ -369,19 +370,19 @@ func (b *builder) checkSSL() {
 	}
 }
 
-// ofelia prints one line per finished job run
-var ofeliaFinishedRE = regexp.MustCompile(`\[Job "([^"]+)" \([0-9a-f]+\)\] Finished in "[^"]*", failed: (true|false), skipped: (?:true|false), error: (.*)$`)
+// the cron log has one line per finished job run
+var cronFinishedRE = regexp.MustCompile(`\[Job "([^"]+)" \([0-9a-f]+\)\] Finished in "[^"]*", failed: (true|false), skipped: (?:true|false), error: (.*)$`)
 
 type cronRuns struct {
 	runs, failed int
 	lastError    string
 }
 
-// parseCronRuns counts runs and failures per job from the cron container's log
+// parseCronRuns counts runs and failures per job from the cron log
 func parseCronRuns(out string) map[string]*cronRuns {
 	jobs := map[string]*cronRuns{}
 	for _, line := range strings.Split(out, "\n") {
-		m := ofeliaFinishedRE.FindStringSubmatch(line)
+		m := cronFinishedRE.FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}
@@ -420,7 +421,13 @@ func (b *builder) checkCrons(ctx context.Context) {
 	if !b.can("crons") {
 		return
 	}
-	jobs := parseCronRuns(b.podman(ctx, append(append([]string{"logs"}, b.window()...), "cron")...))
+	out := ""
+	if crons.OwnService(b.userContext) {
+		out = b.podman(ctx, append(append([]string{"logs"}, b.window()...), "cron")...)
+	} else {
+		out = crons.RunLog(b.userContext, b.from, b.to)
+	}
+	jobs := parseCronRuns(out)
 	names := make([]string, 0, len(jobs))
 	for name := range jobs {
 		names = append(names, name)

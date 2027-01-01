@@ -44,5 +44,4 @@ Services that auto-start for each user:
 | Memcached          | ✘        | After the user activates it           |
 | Elasticsearch      | ✘        | After the user activates it           |
 | MySQL / MariaDB    | ✔       | After the user adds at least 1 database            |
-| Cron               | ✔       | After the user adds at least 1 cron job            |
 | PHP versions            | ✘        | After the user sets it for at least 1 domain |

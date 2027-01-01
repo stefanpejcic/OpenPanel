@@ -42,7 +42,6 @@ const SERVICE_IMAGE_MB: Record<string, number> = {
     memcached: 14,
     valkey: 53,
     redis: 105,
-    cron: 27,
     varnish: 355,
 };
 
@@ -316,7 +315,6 @@ const Calculator: React.FC = () => {
         database,
         webserver,
         ...(caching !== "none" ? [caching] : []),
-        "cron", // runs in every account
         ...(varnishOn ? ["varnish"] : []),
     ];
 

@@ -47,5 +47,5 @@ func cloneAddCron(c *cmsapp.Clone) {
 		phpContainer = "php-fpm-" + c.PHPVersion
 	}
 	cronCommand := "php " + c.Docroot + "/maintenance/runJobs.php --maxjobs=50"
-	_ = crons.AddJob(c.Ctx, c.UserContext, mediawikiCronComment(c.DstDomainWithSubdir), "0 * * * * *", phpContainer, cronCommand, true)
+	_ = crons.AddJob(c.Ctx, c.UserContext, mediawikiCronComment(c.DstDomainWithSubdir), "* * * * *", phpContainer, cronCommand, true)
 }

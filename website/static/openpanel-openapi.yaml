@@ -4595,8 +4595,9 @@ paths:
               properties:
                 schedule:
                   type: string
-                  description: Cron schedule with 6 fields, seconds first (seconds minutes hours day month
-                    weekday), or an @-descriptor such as @daily or @every 1h.
+                  description: Cron schedule with 5 fields (minutes hours day month weekday), or an @-descriptor
+                    such as @daily or @every 1h. The older form with seconds first is accepted too, the
+                    seconds are dropped.
                 command:
                   type: string
                   description: Command to run inside the container; no newlines, and must not contain
@@ -4621,7 +4622,7 @@ paths:
               - command
               - container
               example:
-                schedule: 0 0 * * * *
+                schedule: 0 * * * *
                 command: /usr/bin/php script.php
                 container: php-fpm-8.1
                 comment: my job
@@ -4664,8 +4665,7 @@ paths:
                   description: Current name of the job to edit, matched exactly after trimming.
                 schedule:
                   type: string
-                  description: New cron schedule with 6 fields, seconds first, or an @-descriptor such
-                    as @daily.
+                  description: New cron schedule with 5 fields, or an @-descriptor such as @daily.
                 command:
                   type: string
                   description: New command; no newlines, and must not contain image=, network=, job-run,
@@ -4691,11 +4691,11 @@ paths:
               - command
               - container
               example:
-                original_schedule: 0 0 * * * *
+                original_schedule: 0 * * * *
                 original_command: '...'
                 original_container: php-fpm-8.1
                 original_comment: my job
-                schedule: 0 30 * * * *
+                schedule: 30 * * * *
                 command: '...'
                 container: php-fpm-8.1
                 comment: my job
@@ -4741,7 +4741,7 @@ paths:
               - container
               - comment
               example:
-                schedule: 0 0 * * * *
+                schedule: 0 * * * *
                 command: '...'
                 container: php-fpm-8.1
                 comment: my job
@@ -4776,7 +4776,7 @@ paths:
       security:
       - bearerAuth: []
     put:
-      summary: Save the raw cron file, one [job-exec "name"] section per job with a 6-field schedule.
+      summary: Save the raw cron file, one [job-exec "name"] section per job with a 5-field schedule.
       operationId: put_crons_raw
       tags:
       - Cron Jobs
@@ -4798,7 +4798,7 @@ paths:
               example:
                 content: |
                   [job-exec "my job"]
-                  schedule = 0 0 * * * *
+                  schedule = 0 * * * *
                   container = php-fpm-8.3
                   command = /usr/bin/php script.php
       responses:
@@ -4815,9 +4815,8 @@ paths:
       - bearerAuth: []
   /api/crons/timezone:
     get:
-      summary: Get the time zone the cron service runs schedules in.
-      description: The time zone the cron service runs schedules in, from its TZ, the server zone when
-        /etc/localtime is mounted, or UTC.
+      summary: Get the time zone of the cron schedules.
+      description: The time zone of the account's cron schedules, UTC by default.
       operationId: get_crons_timezone
       tags:
       - Cron Jobs
@@ -4837,9 +4836,8 @@ paths:
       security:
       - bearerAuth: []
     put:
-      summary: Set the cron time zone and recreate the cron service.
-      description: Sets TZ on the cron service in docker-compose.yml and recreates the service when a
-        job is enabled.
+      summary: Set the time zone of the cron schedules.
+      description: Stored as CRON_TZ in the account's .env, applies from the next minute.
       operationId: put_crons_timezone
       tags:
       - Cron Jobs

@@ -322,8 +322,8 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Registering cron job (lib/pkp/tools/scheduler.php, every minute)"})
 	cronComment := ojsCronComment(selectedDomain)
 	cronCommand := "php " + approotContainerPath + "/lib/pkp/tools/scheduler.php run"
-	if cronErr := crons.AddJob(ctx, userContext, cronComment, "0 * * * * *", phpContainer, cronCommand, true); cronErr != nil {
-		emit(map[string]any{"status": "Warning: OJS installed, but the scheduled-tasks cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '0 * * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
+	if cronErr := crons.AddJob(ctx, userContext, cronComment, "* * * * *", phpContainer, cronCommand, true); cronErr != nil {
+		emit(map[string]any{"status": "Warning: OJS installed, but the scheduled-tasks cron job could not be registered automatically: " + cronErr.Error() + " - add it manually from Cron Jobs: schedule '* * * * *', container '" + phpContainer + "', command '" + cronCommand + "'."})
 	}
 
 	emit(map[string]any{"status": "Saving website information to Site Manager"})
