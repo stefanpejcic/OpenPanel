@@ -192,18 +192,27 @@ func renderDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ro
 // NewDomainPageData is new.html's template context (stateless besides layout, the form posts via fetch()/SSE, not a normal redirect-driven flow)
 type NewDomainPageData struct {
 	web.LayoutData
-	Sites []appctx.Domain // existing domains, so a new one can share a site's folder
+	Sites       []appctx.Domain // existing domains, so a new one can share a site's folder
+	ServerIP    string          // for the A record of the domain that was just added
+	Nameservers []string
 }
 
 func renderNewDomainPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	layout, _, err := web.BuildLayoutData(a, w, r, "Add domain")
+	layout, injectedData, err := web.BuildLayoutData(a, w, r, "Add domain")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 	userID, _ := auth.UserID(r)
 	sites, _ := a.AllDomainsForUser(r.Context(), userID)
-	if err := newDomainPage.Render(w, http.StatusOK, NewDomainPageData{LayoutData: layout, Sites: sites}); err != nil {
+	data := NewDomainPageData{LayoutData: layout, Sites: sites, ServerIP: a.GetCachedIPForUserOrPublicIPv4(r.Context(), layout.CurrentUsername)}
+	userContext, _ := injectedData["context"].(string)
+	for _, ns := range web.Nameservers(a.Config, userContext) {
+		if ns != "" {
+			data.Nameservers = append(data.Nameservers, ns)
+		}
+	}
+	if err := newDomainPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("DOMAINS - new domain template render error: %v", err)
 	}
 }
@@ -538,6 +547,7 @@ type SSLPageData struct {
 	Picks          []web.DomainPick
 	Certs          []SSLRow // landing page: every domain's certificate
 	Install        string   // ?install=domain opens the custom certificate sheet for it
+	Pending        bool     // Auto SSL is on, the certificate isn't there yet
 }
 
 // SSLRow is one domain on the SSL overview
@@ -594,6 +604,10 @@ func renderSSLPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domain
 		return
 	}
 	data := SSLPageData{LayoutData: layout, DomainName: domainName, CurrentSetting: currentSetting, Keys: keys, Domains: domainsList, Certs: certs}
+	if domainName != "" && data.CurrentSetting != "autossl" && data.CurrentSetting != "custom ssl" {
+		https := isRewriteCondEnabled(r.Context(), a, domainName).HTTPS
+		data.Pending = https == "Automatic" && readSSLCertInfo(domainName, https).Problem == "missing"
+	}
 	files, leaf := splitCertFiles(strings.TrimSpace(keys))
 	data.Files, data.Cert = files, describeCert(leaf, time.Now(), func(s string) string { return web.Tr(a, r, s) })
 	if domainName == "" {
