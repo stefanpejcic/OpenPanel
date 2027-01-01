@@ -7,10 +7,10 @@
   </picture>
 </p>
 
-<h1>A hosting panel where<br>every user gets their own stack.</h1>
+<h1>Web hosting control panel</h1>
 
 <h3>
-Websites, domains, databases and backups in your browser — isolated in per-user containers.
+Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
 </h3>
 
 <h3>
@@ -31,12 +31,12 @@ Websites, domains, databases and backups in your browser — isolated in per-use
 </p>
 
 <p>
-<a href="https://openpanel.com/docs/changelog/intro/"><img src="https://img.shields.io/docker/v/openpanel/openpanel?sort=semver&label=Release&color=2563EB" alt="Latest OpenPanel release"></a>
-<a href="#supported-os"><img src="https://img.shields.io/badge/Ubuntu_%C2%B7_Debian-AlmaLinux_%C2%B7_Rocky_%C2%B7_CentOS-a80030" alt="Supported OS: Ubuntu, Debian, AlmaLinux, Rocky Linux, CentOS"></a>
-<a href="#installation"><img src="https://img.shields.io/badge/CPU-x86__64_%C2%B7_ARM64-475569" alt="Runs on x86_64 and ARM64"></a>
-<a href="#how-it-works"><img src="https://img.shields.io/badge/Podman-Per--User%20Containers-892CA0?logo=podman&logoColor=white" alt="Podman per-user containers"></a>
-<a href="#community-vs-enterprise"><img src="https://img.shields.io/badge/Community-Free-0b7285" alt="Community edition is free"></a>
-<a href="https://discord.openpanel.com/"><img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white" alt="Join Discord"></a>
+<a href="https://openpanel.com/docs/changelog/intro/"><img src="https://img.shields.io/docker/v/openpanel/openpanel?sort=semver&label=Release&color=0a0a0a" alt="Latest OpenPanel release"></a>
+<a href="#supported-os"><img src="https://img.shields.io/badge/Ubuntu_%C2%B7_Debian-AlmaLinux_%C2%B7_Rocky_%C2%B7_CentOS-0a0a0a" alt="Supported OS: Ubuntu, Debian, AlmaLinux, Rocky Linux, CentOS"></a>
+<a href="#installation"><img src="https://img.shields.io/badge/CPU-x86__64_%C2%B7_ARM64-0a0a0a" alt="Runs on x86_64 and ARM64"></a>
+<a href="#how-it-works"><img src="https://img.shields.io/badge/Podman-Per--User%20Containers-0a0a0a?logo=podman&logoColor=white" alt="Podman per-user containers"></a>
+<a href="#community-vs-enterprise"><img src="https://img.shields.io/badge/Community-Free-0a0a0a" alt="Community edition is free"></a>
+<a href="https://discord.openpanel.com/"><img src="https://img.shields.io/badge/Discord-Join%20Community-0a0a0a?logo=discord&logoColor=white" alt="Join Discord"></a>
 </p>
 
 <br>
@@ -128,7 +128,7 @@ Every account gets isolated <a href="https://openpanel.com/docs/articles/contain
 <td width="33%" valign="top">
 <img src=".github/assets/icons/cap-apps.svg" width="32" height="32" alt=""><br>
 <b>Apps, Runtimes &amp; Git</b><br><br>
-Built-in WordPress Manager, auto-installer for Drupal, Joomla, Moodle and Nextcloud, per-domain PHP (5.6–8.x), Git deploys, plus Node.js and Python apps in Enterprise.
+Built-in WordPress Manager, auto-installer for Drupal, Joomla, Moodle and Nextcloud, per-domain PHP (5.6 to 8.6), Git deploys, plus Node.js and Python apps in Enterprise.
 </td>
 <td width="33%" valign="top">
 <img src=".github/assets/icons/cap-security.svg" width="32" height="32" alt=""><br>
@@ -168,14 +168,14 @@ Built-in <a href="https://openpanel.com/docs/panel/account/mcp/">Model Context P
 |---|---|---|
 | **User accounts** | Up to 3 | Unlimited |
 | **Domains** | Up to 50 | Unlimited |
-| **Per-user Podman containers & hard limits** | ✅ | ✅ |
-| **Apache, Nginx, OpenLiteSpeed, OpenResty + Varnish** | ✅ | ✅ |
-| **MySQL, MariaDB, Percona, PHP per domain, WordPress & Git** | ✅ | ✅ |
-| **Email hosting, webmail & FTP accounts** | — | ✅ |
-| **Containerized Node.js & Python applications** | — | ✅ |
-| **cPanel / JetBackup 5 importer & white-label UI** | — | ✅ |
-| **Multi-server management & account transfers** | — | ✅ |
-| **API access, billing modules & AI Assistant (MCP)** | — | ✅ |
+| **Per-user Podman containers & hard limits** | Yes | Yes |
+| **Apache, Nginx, OpenLiteSpeed, OpenResty + Varnish** | Yes | Yes |
+| **MySQL, MariaDB, Percona, PHP per domain, WordPress & Git** | Yes | Yes |
+| **Email hosting, webmail & FTP accounts** | No | Yes |
+| **Containerized Node.js & Python applications** | No | Yes |
+| **cPanel / JetBackup 5 importer & white-label UI** | No | Yes |
+| **Multi-server management & account transfers** | No | Yes |
+| **API access, billing modules & AI Assistant (MCP)** | No | Yes |
 | **Price** | **Free forever** | Per-server license ([30-day trial](https://openpanel.com/trial)) |
 
 Compare editions in detail: [Community vs Enterprise](https://openpanel.com/docs/articles/license/pricing/).
@@ -217,7 +217,7 @@ The administrator-level panel on port `2087`. Create and manage user accounts, c
 
 ## Multi-server management
 
-Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Dashboard > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS — so slave servers continue running normally even if the master is unreachable.
+Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Dashboard > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS, so the other servers keep running normally even if the master is unreachable.
 
 - **Unified control:** Switch between servers from the sidebar, search across every node and view combined users, domains, services and usage.
 - **Apply & sync everywhere:** Save settings across all servers at once or keep policies automatically synchronized from the master.
@@ -229,16 +229,8 @@ Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Das
     <img src=".github/assets/multi-server-light.svg" alt="One OpenAdmin master manages, applies and syncs settings to several servers; each server is a full OpenPanel install that keeps serving if the master is down, and accounts can move between servers" width="100%">
   </picture>
 </div>
-<br>
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page_dark.png">
-    <img src="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page.png" alt="OpenAdmin Dashboard > Multi-server management dashboard" width="800">
-  </picture>
-  <br>
-  <a href="https://openpanel.com/docs/admin/multi-server/">Multi-server documentation →</a>
-</div>
+[Multi-server documentation →](https://openpanel.com/docs/admin/multi-server/)
 
 ## Connect your AI assistant (MCP)
 
@@ -372,40 +364,9 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 
 Latest OpenPanel version is: **2.1.3** - [View Changelog](https://openpanel.com/docs/changelog/2.1.3/)
 
-## Team
-
-<table id="team">
-<tr>
-<td id="stefanpejcic" align="center" width="25%">
-<a href="https://github.com/stefanpejcic">
-<img src="https://github.com/stefanpejcic.png" width="120" alt="Stefan Pejčić">
-</a>
-<h4 align="center"><a href="https://pejcic.rs">Stefan Pejčić</a></h4>
-</td>
-<td id="radovanjecmenica" align="center" width="25%">
-<a href="https://github.com/radovanjecmenica">
-<img src="https://github.com/radovanjecmenica.png" width="120" alt="Radovan Ječmenica">
-</a>
-<h4 align="center"><a href="https://jecmenica.rs">Radovan Ječmenica</a></h4>
-</td>
-<td id="petar" align="center" width="25%">
-<a href="https://github.com/p3t4rc">
-<img src="https://github.com/p3t4rc.png" width="120" alt="Petar Ćurić">
-</a>
-<h4 align="center">Petar Ćurić</h4>
-</td>
-<td id="lazar" align="center" width="25%">
-<a href="https://github.com/lazarunl">
-<img src="https://github.com/lazarunl.png" width="120" alt="Lazar K.">
-</a>
-<h4 align="center">Lazar K.</h4>
-</td>
-</tr>
-</table>
-
-Special thanks to all [contributors](https://github.com/stefanpejcic/OpenPanel/graphs/contributors) for extending and improving OpenPanel.
-
 ## Contribute & Security
+
+Thanks to all [contributors](https://github.com/stefanpejcic/OpenPanel/graphs/contributors) for extending and improving OpenPanel.
 
 - Read [CONTRIBUTING.md](https://github.com/stefanpejcic/OpenPanel/blob/main/CONTRIBUTING.md) to get started with pull requests and translations.
 - To report a security vulnerability privately, follow [SECURITY.md](https://github.com/stefanpejcic/OpenPanel/blob/main/SECURITY.md).
