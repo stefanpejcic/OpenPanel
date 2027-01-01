@@ -3,7 +3,8 @@
     "description": "Check SPF, DKIM and DMARC DNS records for your domains.",
     "link": "/emails/deliverability",
     "module": "email_deliverability",
-    "name": "Email Deliverability"
+    "name": "Email Deliverability",
+    "synonyms": "spam spf dkim dmarc mx"
   },
   {
     "description": "Sent and received emails, and what happened to each one.",
@@ -21,7 +22,8 @@
     "description": "Forward mail from an alias address to any destination.",
     "link": "/emails/aliases",
     "module": "email_aliases",
-    "name": "Email Aliases"
+    "name": "Email Aliases",
+    "synonyms": "forward forwarder forwarding"
   },
   {
     "description": "Send mail of one address to another.",
@@ -39,13 +41,15 @@
     "description": "Copy folders and messages from another IMAP server into one of your email accounts. Messages already copied are skipped, so a migration can safely be run again.",
     "link": "/emails/migrate",
     "module": "email_migrate",
-    "name": "Migrate Emails"
+    "name": "Migrate Emails",
+    "synonyms": "transfer mail imapsync move email"
   },
   {
     "description": "Catch any email that is sent to an invalid email address for your domain.",
     "link": "/emails/default",
     "module": "email_default",
-    "name": "Default Address"
+    "name": "Default Address",
+    "synonyms": "catch-all catchall"
   },
   {
     "description": "Remove a PostgreSQL User from Database.",
@@ -92,7 +96,8 @@
     "description": "Install WordPress or another app with the auto-installer.",
     "link": "/auto-installer",
     "module": "autoinstaller",
-    "name": "AutoInstaller"
+    "name": "AutoInstaller",
+    "synonyms": "wordpress joomla drupal script app new website"
   },
   {
     "description": "Assign a MySQL User to Database.",
@@ -131,19 +136,22 @@
     "description": "Your WordPress sites with their version and quick actions. Search here to find one.",
     "link": "/wordpress",
     "module": "wordpress",
-    "name": "WordPress Manager"
+    "name": "WordPress Manager",
+    "synonyms": "wp plugins themes wp-admin login"
   },
   {
     "description": "Install WordPress on one of your domains.",
     "link": "/wordpress/install",
     "module": "wordpress",
-    "name": "Install WordPress"
+    "name": "Install WordPress",
+    "synonyms": "wp new website blog"
   },
   {
     "description": "Add a repository to deploy a website from Git.",
     "link": "/git",
     "module": "git",
-    "name": "Git"
+    "name": "Git",
+    "synonyms": "github gitlab deploy repository"
   },
   {
     "description": "Install Drupal CMS.",
@@ -179,31 +187,36 @@
     "description": "Browse your website files. Click any part of the path to jump back to that folder.",
     "link": "/files",
     "module": "filemanager",
-    "name": "File Manager"
+    "name": "File Manager",
+    "synonyms": "upload download zip unzip htaccess public_html permissions chmod edit file"
   },
   {
     "description": "Lists your FTP accounts and the folder each one has access to.",
     "link": "/ftp",
     "module": "ftp",
-    "name": "FTP Accounts"
+    "name": "FTP Accounts",
+    "synonyms": "ftp password filezilla sftp upload delete ftp"
   },
   {
     "description": "Create an FTP account for one folder.",
     "link": "/ftp/new",
     "module": "ftp",
-    "name": "New FTP account"
+    "name": "New FTP account",
+    "synonyms": "filezilla sftp user"
   },
   {
     "description": "When backups run, what they include, how long they are kept and who hears about it.",
     "link": "/backups",
     "module": "backups",
-    "name": "Backups"
+    "name": "Backups",
+    "synonyms": "restore export copy"
   },
   {
     "description": "Create and download backups of your account.",
     "link": "/backup-wizard",
     "module": "backup_wizard",
-    "name": "Backup Wizard"
+    "name": "Backup Wizard",
+    "synonyms": "download full backup export transfer move account cpanel"
   },
   {
     "description": "Change backup settings: schedule, exclude, etc.",
@@ -221,7 +234,8 @@
     "description": "Browse folders to see how much space each one uses. Click a folder to drill into it.",
     "link": "/disk-usage/",
     "module": "disk_usage",
-    "name": "Disk Usage"
+    "name": "Disk Usage",
+    "synonyms": "space full quota size"
   },
   {
     "description": "Explore your account inodes usage.",
@@ -233,13 +247,15 @@
     "description": "Lists your MySQL/MariaDB databases. Click a database name to manage its tables.",
     "link": "/mysql",
     "module": "mysql",
-    "name": "MySQL Databases"
+    "name": "MySQL Databases",
+    "synonyms": "mariadb database delete database phpmyadmin"
   },
   {
     "description": "Lists your MySQL users and which databases each one has access to.",
     "link": "/mysql/users",
     "module": "mysql",
-    "name": "MySQL Users"
+    "name": "MySQL Users",
+    "synonyms": "mariadb database password"
   },
   {
     "description": "Create a database, a user and grant access between them - all in one step.",
@@ -269,13 +285,15 @@
     "description": "Upload a .sql file to import into an existing database.",
     "link": "/mysql/import",
     "module": "mysql_import",
-    "name": "Import MySQL"
+    "name": "Import MySQL",
+    "synonyms": "sql dump upload transfer database"
   },
   {
     "description": "Connect to a database on this server from another device or location over the internet.",
     "link": "/mysql/remote-mysql",
     "module": "remote_mysql",
-    "name": "Remote MySQL Access"
+    "name": "Remote MySQL Access",
+    "synonyms": "external connection port 3306 workbench heidisql"
   },
   {
     "description": "Lists your PostgreSQL databases. Click a database name to manage it.",
@@ -299,7 +317,8 @@
     "description": "Connection details for accessing this PostgreSQL server remotely.",
     "link": "/postgresql/remote-postgresql",
     "module": "remote_postgresql",
-    "name": "Remote PostgreSQL"
+    "name": "Remote PostgreSQL",
+    "synonyms": "external connection port 5432"
   },
   {
     "description": "Create a new MongoDB database to store and organize collections of documents.",
@@ -363,31 +382,36 @@
     "description": "View all your domains - their status, PHP version, SSL and more, depending on which columns you show.",
     "link": "/domains",
     "module": "domains",
-    "name": "Domain Names"
+    "name": "Domain Names",
+    "synonyms": "website address nameserver nameservers ns delete domain remove domain"
   },
   {
     "description": "Add a domain name.",
     "link": "/domains/new",
     "module": "domains",
-    "name": "Add Domain"
+    "name": "Add Domain",
+    "synonyms": "addon domain subdomain sub-domain parked domain alias"
   },
   {
     "description": "Every request the web server handled for a domain, newest first.",
     "link": "/domains/log",
     "module": "domain_logs",
-    "name": "Domain Visitors"
+    "name": "Domain Visitors",
+    "synonyms": "access log visitors traffic"
   },
   {
     "description": "Send every visitor of a domain to another URL. Email and the domain's other services keep working.",
     "link": "/domains/redirect",
     "module": "redirects",
-    "name": "Redirects"
+    "name": "Redirects",
+    "synonyms": "forward 301 302 https www"
   },
   {
     "description": "View and change SSL settings for a domain.",
     "link": "/domains/ssl",
     "module": "ssl",
-    "name": "SSL"
+    "name": "SSL",
+    "synonyms": "https certificate tls lets encrypt letsencrypt lock not secure"
   },
   {
     "description": "Select a domain, then confirm to suspend it - visitors will see a suspended page instead of the site.",
@@ -405,31 +429,36 @@
     "description": "Point the selected domain to a different folder on disk to serve its website from.",
     "link": "/domains/docroot",
     "module": "docroot",
-    "name": "Change Docroot"
+    "name": "Change Docroot",
+    "synonyms": "document root public_html folder"
   },
   {
     "description": "View current resource usage for all websites and services.",
     "link": "/server/usage",
     "module": "usage",
-    "name": "Resource Usage"
+    "name": "Resource Usage",
+    "synonyms": "cpu ram memory slow"
   },
   {
     "description": "Run commands on a schedule, like a WordPress cron, a cleanup script or a nightly report.",
     "link": "/cronjobs",
     "module": "crons",
-    "name": "CronJobs"
+    "name": "CronJobs",
+    "synonyms": "scheduled task schedule"
   },
   {
     "description": "Run a command or open a URL on a schedule.",
     "link": "/cronjobs/new",
     "module": "crons",
-    "name": "Create cron job"
+    "name": "Create cron job",
+    "synonyms": "scheduled task schedule"
   },
   {
     "description": "Block single addresses or whole ranges from reaching any of your websites.",
     "link": "/security/ip-blocker",
     "module": "ip_blocker",
-    "name": "IP Blocker"
+    "name": "IP Blocker",
+    "synonyms": "ban block address deny"
   },
   {
     "description": "Control known AI crawlers and inspect who is hitting this site.",
@@ -441,13 +470,15 @@
     "description": "Pick a domain to view and edit its DNS records - as a table, or as a raw zone file.",
     "link": "/domains/edit-dns-zone",
     "module": "dns",
-    "name": "DNS Zone Editor"
+    "name": "DNS Zone Editor",
+    "synonyms": "nameserver nameservers ns records a record aaaa mx cname txt srv"
   },
   {
     "description": "Redis (Remote Dictionary Server) is an in-memory, key/value store that is used primarily as an application cache or quick-response database.",
     "link": "/cache/redis",
     "module": "redis",
-    "name": "REDIS"
+    "name": "REDIS",
+    "synonyms": "object cache speed"
   },
   {
     "description": "Use Memcached caching.",
@@ -459,7 +490,8 @@
     "description": "Protect your websites from attacks like SQL injection, cross-site scripting and malicious bots.",
     "link": "/server/waf",
     "module": "waf",
-    "name": "Coraza WAF"
+    "name": "Coraza WAF",
+    "synonyms": "modsecurity firewall 403 forbidden"
   },
   {
     "description": "View current server specification and system usage.",
@@ -471,19 +503,22 @@
     "description": "Update the email address and password used to log into your account.",
     "link": "/account",
     "module": "account",
-    "name": "Password & Security"
+    "name": "Password & Security",
+    "synonyms": "change password contact email username"
   },
   {
     "description": "Choose the language OpenPanel is shown in for your account.",
     "link": "/account/language",
     "module": "locale",
-    "name": "Change Language"
+    "name": "Change Language",
+    "synonyms": "translation locale"
   },
   {
     "description": "Add an extra layer of security to your account and websites.",
     "link": "/account/2fa",
     "module": "twofa",
-    "name": "Two-Factor Authentication (2FA)"
+    "name": "Two-Factor Authentication (2FA)",
+    "synonyms": "google authenticator otp code mfa"
   },
   {
     "description": "Configure Passkeys for security.",
@@ -513,7 +548,8 @@
     "description": "View all currently active sessions for your account.",
     "link": "/account/sessions",
     "module": "sessions",
-    "name": "Active Sessions"
+    "name": "Active Sessions",
+    "synonyms": "log out devices logged in"
   },
   {
     "description": "Search and filter the full activity log for your account.",
@@ -561,31 +597,36 @@
     "description": "Shows the PHP version each of your domains is currently using, and flags outdated or insecure versions.",
     "link": "/php/domains",
     "module": "php",
-    "name": "PHP versions"
+    "name": "PHP versions",
+    "synonyms": "php 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6 change php version"
   },
   {
     "description": "Choose the default PHP version used for all new domains.",
     "link": "/php/default",
     "module": "php",
-    "name": "Default PHP version"
+    "name": "Default PHP version",
+    "synonyms": "php 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6"
   },
   {
     "description": "Select a PHP version to edit its php.ini file directly.",
     "link": "/php/php_ini_editor",
     "module": "php_ini",
-    "name": "PHP.INI file"
+    "name": "PHP.INI file",
+    "synonyms": "upload_max_filesize post_max_size memory_limit max_execution_time"
   },
   {
     "description": "Modify PHP options such as memory limits, error reporting, and extension settings.",
     "link": "/php/options",
     "module": "php_options",
-    "name": "PHP Options"
+    "name": "PHP Options",
+    "synonyms": "upload_max_filesize post_max_size memory_limit max_execution_time max_input_vars upload limit file size php.ini display_errors"
   },
   {
     "description": "Enable, disable, or install PHP extensions per PHP version.",
     "link": "/php/extensions",
     "module": "php_extensions",
-    "name": "PHP Extensions"
+    "name": "PHP Extensions",
+    "synonyms": "imagick ioncube opcache redis intl gd soap module"
   },
   {
     "description": "Tune MySQL server configuration values directly.",
@@ -609,7 +650,8 @@
     "description": "Scan files for malicious programs with the Clam AntiVirus Scanner (ClamAV) antivirus software.",
     "link": "/malware-scanner",
     "module": "malware_scan",
-    "name": "ClamAV Malware Scanner"
+    "name": "ClamAV Malware Scanner",
+    "synonyms": "virus antivirus infected hacked"
   },
   {
     "description": "Results of the earlier malware scans.",
@@ -645,43 +687,50 @@
     "description": "Enable/disable Varnish cache per domain.",
     "link": "/cache/varnish",
     "module": "varnish",
-    "name": "Varnish"
+    "name": "Varnish",
+    "synonyms": "cache speed"
   },
   {
     "description": "View and manage currently running processes on the server.",
     "link": "/process-manager",
     "module": "process_manager",
-    "name": "Process Manager"
+    "name": "Process Manager",
+    "synonyms": "kill task top"
   },
   {
     "description": "Click to pick the folder whose file and folder permissions should be reset to the recommended defaults.",
     "link": "/fix-permissions",
     "module": "fix_permissions",
-    "name": "Fix Permissions"
+    "name": "Fix Permissions",
+    "synonyms": "chmod chown owner forbidden"
   },
   {
     "description": "Edit the raw virtual host (vhost/Caddyfile) configuration for the selected domain.",
     "link": "/domains/vhosts",
     "module": "edit_vhost",
-    "name": "Edit VHosts"
+    "name": "Edit VHosts",
+    "synonyms": "apache nginx htaccess virtual host"
   },
   {
     "description": "View html reports generated from domain access logs.",
     "link": "/domains/stats",
     "module": "goaccess",
-    "name": "GoAccess logs"
+    "name": "GoAccess logs",
+    "synonyms": "statistics analytics awstats visitors"
   },
   {
     "description": "Email accounts",
     "link": "/emails",
     "module": "emails",
-    "name": "Emails"
+    "name": "Emails",
+    "synonyms": "mailbox mail password outlook thunderbird iphone android imap pop3 smtp delete email"
   },
   {
     "description": "Create an Email",
     "link": "/emails/new",
     "module": "emails",
-    "name": "Create an Email"
+    "name": "Create an Email",
+    "synonyms": "mailbox new email address"
   },
   {
     "description": "Every service on your account with its status and resource usage. Start, stop or restart one from its row.",
@@ -693,13 +742,15 @@
     "description": "Each service runs in its own container, with its own CPU, memory and versions you pick.",
     "link": "/containers",
     "module": "docker",
-    "name": "Containers"
+    "name": "Containers",
+    "synonyms": "docker podman restart stop"
   },
   {
     "description": "Select active service to open web terminal.",
     "link": "/containers/terminal",
     "module": "terminal",
-    "name": "Container Terminal"
+    "name": "Container Terminal",
+    "synonyms": "ssh shell console command line"
   },
   {
     "description": "Select a container to view its logs here.",
@@ -741,7 +792,8 @@
     "description": "All your websites - WordPress, Node.js, Python and others - grouped by type, with their admin email, version, speed score and actions.",
     "link": "/sites",
     "module": "websites",
-    "name": "Sites"
+    "name": "Sites",
+    "synonyms": "website websites delete website"
   },
   {
     "description": "Drag and drop pages, no code",
@@ -837,7 +889,8 @@
     "description": "Read and send emails in the browser.",
     "link": "/webmail/",
     "module": "webmail",
-    "name": "Webmail"
+    "name": "Webmail",
+    "synonyms": "read email roundcube golub inbox"
   },
   {
     "description": "Export your email accounts to a CSV file.",
@@ -897,13 +950,15 @@
     "description": "Restore files and databases from a backup.",
     "link": "/backups/list",
     "module": "backups",
-    "name": "Restore Backups"
+    "name": "Restore Backups",
+    "synonyms": "restore backup download backup"
   },
   {
     "description": "PHP, web server, database and HTTP 5xx errors for all your websites in one place.",
     "link": "/error-logs",
     "module": "error_logs",
-    "name": "Error Logs"
+    "name": "Error Logs",
+    "synonyms": "500 error php error white screen"
   },
   {
     "description": "What happened on your account and websites each day, with what needs fixing first.",

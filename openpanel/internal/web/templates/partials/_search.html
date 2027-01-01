@@ -31,6 +31,7 @@
                         <li class="p-1 border-b border-gray-200 dark:border-gray-800 rounded-md" :class="{'bg-gray-100 dark:bg-gray-800': activeIndex === index}" x-html="item.html"></li>
                     </template>
                 </ul>
+                <p class="absolute z-50 w-full rounded-md border border-gray-200 bg-white p-3 text-gray-500 shadow-xl dark:border-gray-800 dark:bg-gray-950" style="top: 100%; right: 0px" role="status" id="searchEmpty" x-show="searchedFor && !dropdownItems.length">{{.T.Get "No results for"}} “<span x-text="searchedFor"></span>”</p>
             </div>
         </div>
     </form>
@@ -82,6 +83,8 @@ function searchComponent() {
         activeIndex: -1,
         debounceTimer: null,
         searchRequestId: 0,
+        pending: 0,
+        searchedFor: '',
         isOpen: false,
         openSearch() {
             this.isOpen = true;
@@ -92,6 +95,8 @@ function searchComponent() {
         closeSearch() {
             this.isOpen = false;
             this.searchText = '';
+            this.searchedFor = '';
+            this.searchRequestId++;
             this.dropdownItems = [];
             this.activeIndex = -1;
         },
@@ -108,6 +113,8 @@ function searchComponent() {
         },
         fetchResults() {
             clearTimeout(this.debounceTimer);
+            this.searchRequestId++;
+            this.searchedFor = '';
 
             const searchLower = this.searchText.toLowerCase();
             if (!searchLower) {
@@ -124,6 +131,10 @@ function searchComponent() {
         },
         performSearch(searchLower) {
             const requestId = ++this.searchRequestId;
+            this.searchedFor = '';
+            this.pending = 1 + (isEnterprise ? 1 : 0) + entityTypes.length;
+            // says there is nothing only after every answer is in
+            const done = () => { if (requestId === this.searchRequestId && --this.pending === 0) this.searchedFor = this.searchText.trim(); };
             // names come from the account (cron comments, database names) and item.html goes through x-html
             const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             this.moduleItems = [];
@@ -136,10 +147,11 @@ function searchComponent() {
                 if (requestId !== this.searchRequestId) return;
                 // accents don't matter, and pages with the word in their name come first
                 const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                const q = fold(searchLower), byName = [], byRest = [];
+                const words = fold(searchLower).split(/\s+/).filter(Boolean), byName = [], byRest = [];
                 features.forEach(item => {
-                    const named = fold(item.name).includes(q);
-                    if (!named && !fold(item.keywords + ' ' + item.description).includes(q)) return;
+                    const name = fold(item.name), all = name + ' ' + fold(item.keywords + ' ' + item.description);
+                    const named = words.every(w => name.includes(w));
+                    if (!named && !words.every(w => all.includes(w))) return;
                     (named ? byName : byRest).push({
                         id: item.link,
                         link: item.link,
@@ -155,7 +167,7 @@ function searchComponent() {
                 });
                 this.moduleItems = [...byName, ...byRest];
                 this.renderDropdown();
-            }).catch(() => {});
+            }).catch(() => {}).finally(done);
 
             // WEBSITES — appended to the entity section as soon as it resolves
             if (isEnterprise) {
@@ -181,7 +193,7 @@ function searchComponent() {
                     if (!items.length) return;
                     this.entityItems = [...this.entityItems, ...items];
                     this.renderDropdown();
-                }).catch(() => {});
+                }).catch(() => {}).finally(done);
             }
 
             // enterprise entities, each fetched on its own and merged in as it lands so a slow one doesn't block the rest
@@ -212,7 +224,7 @@ function searchComponent() {
                         this.entityItems = [...this.entityItems, ...items];
                         this.renderDropdown();
                     })
-                    .catch(() => {});
+                    .catch(() => {}).finally(done);
             });
         }
     }

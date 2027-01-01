@@ -181,7 +181,9 @@ func featurePages(t i18n.Translator, userAllowed map[string]bool) []map[string]s
 		english := route["name"]
 		route["name"] = t.Get(english)
 		route["description"] = t.Get(route["description"])
-		route["keywords"] = english
+		// words people type for the page that aren't in its name or description
+		route["keywords"] = strings.TrimSpace(english + " " + route["synonyms"])
+		delete(route, "synonyms")
 		if tool, ok := tools[route["link"]]; ok {
 			route["keywords"] += " " + tool.Name
 			// no translation for our name, the one from Tools usually has it

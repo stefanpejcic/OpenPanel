@@ -116,3 +116,32 @@ func TestEveryPageIsInSearchOnce(t *testing.T) {
 		}
 	}
 }
+
+func TestPagesAreFoundByWordsPeopleUse(t *testing.T) {
+	var routes []map[string]string
+	_ = json.Unmarshal(searchdata.FeaturesJSON, &routes)
+	allowed := map[string]bool{}
+	for _, r := range routes {
+		allowed[r["module"]] = true
+	}
+	pages := featurePages(i18n.NewManager(t.TempDir(), nil).Translator("en"), allowed)
+	for query, want := range map[string]string{
+		"nameserver": "/domains/edit-dns-zone", "subdomain": "/domains/new", "outlook": "/emails", "transfer": "/emails/migrate",
+		"upload_max": "/php/options", "php 8.4": "/php/domains", "delete domain": "/domains", "ftp password": "/ftp", "https": "/domains/ssl",
+	} {
+		found := false
+		for _, p := range pages {
+			if _, ok := p["synonyms"]; ok {
+				t.Fatalf("%s still has its synonyms key", p["link"])
+			}
+			all, hit := strings.ToLower(p["name"]+" "+p["keywords"]+" "+p["description"]), true
+			for _, w := range strings.Fields(query) {
+				hit = hit && strings.Contains(all, w)
+			}
+			found = found || hit && p["link"] == want
+		}
+		if !found {
+			t.Errorf("%q doesn't find %s", query, want)
+		}
+	}
+}
