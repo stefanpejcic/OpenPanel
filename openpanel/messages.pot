@@ -11330,13 +11330,6 @@ msgstr ""
 msgid "Create a Database"
 msgstr ""
 
-#: templates/mysql/new.html:9
-msgid ""
-"Create a new database to store and organize data, providing a "
-"foundational structure for applications to manage and retrieve "
-"information efficiently."
-msgstr ""
-
 #: templates/mysql/password.html:8 templates/psql/password.html:8
 msgid "Change User Password"
 msgstr ""
@@ -12202,13 +12195,6 @@ msgstr ""
 
 #: templates/psql/import.html:52
 msgid "Upload & Import"
-msgstr ""
-
-#: templates/psql/new.html:9
-msgid ""
-"Create a new PostgreSQL database to store and organize data, providing a "
-"foundational structure for applications to manage and retrieve "
-"information efficiently."
 msgstr ""
 
 #: templates/psql/password.html:9
@@ -16194,4 +16180,752 @@ msgstr ""
 
 #: internal/web/templates/dashboard/onboarding.html
 msgid "New default"
+msgstr ""
+
+#: internal/modules/account/confirmpassword.go
+msgid "Enter your current password to change the email or the password."
+msgstr ""
+
+#: internal/modules/account/confirmpassword.go
+msgid "Too many attempts. Try again in a minute."
+msgstr ""
+
+#: internal/modules/account/confirmpassword.go
+msgid "The current password is wrong, nothing was changed."
+msgstr ""
+
+#: internal/modules/account/sessions.go
+msgid "There are no other sessions."
+msgstr ""
+
+#: internal/modules/account/sessions.go
+msgid "All other sessions were logged out."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "The task scheduler"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "%(name)s keeps stopping"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"It stopped %(count)s times in the last day. It starts again by itself, but "
+"what depends on it can fail in between."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "See the service"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "The state of your services isn't known"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"The server didn't answer in time, your websites can still be fine. Open this"
+" page again in a few minutes and contact your hosting provider if it stays "
+"like this."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"Your hosting provider suspended it, visitors see a notice instead of the "
+"website. Contact them to get it back."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "You suspended it. Visitors see a notice instead of the website."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "Turn it back on"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"Visitors who open it on this server get a security warning. It couldn't "
+"renew, usually because the domain points to another server."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"Visitors get a security warning. You added this certificate yourself, so it "
+"doesn't renew by itself."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "The certificate of %(name)s expired"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"You added the certificate of %(name)s yourself, so it doesn't renew by "
+"itself. Add a new one before that."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "See what went wrong"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "See the visits"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "Visitors saw errors on %(name)s yesterday"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"The website answered with an error %(count)s times. Open it to see if it "
+"works now."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "Your account has no backup set up"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid ""
+"Without one, a deleted file or a broken update can't be undone from here. "
+"Choose where to keep backups and they are made by themselves."
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "Set up backups"
+msgstr ""
+
+#: internal/modules/domains/sslreason.go
+msgid ""
+"%(domain)s doesn't point anywhere yet. Add an A record with %(ip)s, the "
+"certificate is issued after that."
+msgstr ""
+
+#: internal/modules/domains/sslreason.go
+msgid ""
+"The DNS of %(domain)s couldn't be checked right now. Try again in a few "
+"minutes."
+msgstr ""
+
+#: internal/modules/domains/sslreason.go
+msgid ""
+"%(domain)s points to this server. The certificate is usually issued within a"
+" few minutes."
+msgstr ""
+
+#: internal/modules/domains/sslreason.go
+msgid ""
+"%(domain)s points to %(found)s, but this server is %(ip)s. The certificate "
+"is issued once the domain points here."
+msgstr ""
+
+#: internal/modules/processmanager/handlers.go
+msgid ""
+"This is the main process of %(container)s and can't be terminated. Restart "
+"or stop the container instead."
+msgstr ""
+
+#: internal/web/dbengine.go
+msgid ""
+"A database holds the content of your site: texts, users, orders and "
+"settings."
+msgstr ""
+
+#: internal/web/dbengine.go
+msgid "A PostgreSQL database holds the data of your app or site."
+msgstr ""
+
+#: internal/web/dbengine.go
+msgid "A MongoDB database holds the data of your app or site."
+msgstr ""
+
+#: internal/web/templates/db/new.html
+#: internal/web/templates/mysql/mysql_user.html
+#: internal/web/templates/mysql/wizard.html
+msgid "PHP sites connect to"
+msgstr ""
+
+#: internal/web/templates/db/new.html
+#: internal/web/templates/mysql/mysql_user.html
+#: internal/web/templates/mysql/wizard.html
+msgid "Node.js, Python and other apps to"
+msgstr ""
+
+#: internal/web/templates/domains/_shared.html
+msgid "Go to an address"
+msgstr ""
+
+#: internal/web/templates/domains/dns.html
+msgid ""
+"This action is irreversible and will delete all existing DNS records, then "
+"restore the default zone records."
+msgstr ""
+
+#: internal/web/templates/domains/dns.html
+msgid "Records"
+msgstr ""
+
+#: internal/web/templates/domains/dns.html
+msgid "Types"
+msgstr ""
+
+#: internal/web/templates/domains/dns.html
+msgid "Edit zone"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid "is added"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid ""
+"Where the domain is registered, set these nameservers, or only point its A "
+"record to this server:"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid "Where the domain is registered, point its A record to this server:"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid "Nameserver"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid "A record"
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid ""
+"It can take a few hours until the change is visible everywhere. The SSL "
+"certificate is issued on its own after that."
+msgstr ""
+
+#: internal/web/templates/domains/new.html
+msgid "Open files"
+msgstr ""
+
+#: internal/web/templates/domains/ssl.html
+msgid "The reason couldn't be loaded."
+msgstr ""
+
+#: internal/web/templates/domains/ssl.html
+msgid "Checking where the domain points…"
+msgstr ""
+
+#: internal/web/templates/domains/ssl.html
+msgid ""
+"The certificate shows here once it's issued. Until then visitors get a "
+"temporary one that browsers warn about."
+msgstr ""
+
+#: internal/web/templates/domains/vhost.html
+msgid "Edit vhost"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+#: internal/web/templates/emails/accounts.html
+#: internal/web/templates/manager/sites.html
+#: internal/web/templates/mysql/databases.html
+msgid "Nothing matches."
+msgstr ""
+
+#: internal/web/templates/emails/deliverability.html
+#: internal/web/templates/emails/deliverability_domain.html
+msgid "Add 1 record at your DNS provider"
+msgstr ""
+
+#: internal/web/templates/emails/deliverability.html
+#: internal/web/templates/emails/deliverability_domain.html
+msgid "Add %d records at your DNS provider"
+msgstr ""
+
+#: internal/web/templates/emails/deliverability_domain.html
+msgid "Copy all"
+msgstr ""
+
+#: internal/web/templates/emails/deliverability_domain.html
+msgid ""
+"Where a record with that name and the same start already exists, change it "
+"instead of adding a second one. New records are visible after a few minutes,"
+" at some providers after a few hours."
+msgstr ""
+
+#: internal/web/templates/emails/new.html
+#: internal/web/templates/emails/single_account.html
+msgid ""
+"That is very little, a few emails with pictures fill it. 1 GB or more is "
+"usual."
+msgstr ""
+
+#: internal/web/templates/files/backup_restore.html
+#: internal/web/themes/graphite/files/backup_restore.html
+msgid ""
+"Scheduled backups, to restore or download everything or only one file, "
+"database or mailbox."
+msgstr ""
+
+#: internal/web/templates/files/backup_restore.html
+#: internal/web/themes/graphite/files/backup_restore.html
+msgid "For one archive of the whole account right now, use"
+msgstr ""
+
+#: internal/web/templates/files/backup_wizard.html
+msgid ""
+"One archive of the whole account, made when you ask for it, to download or "
+"move to another server."
+msgstr ""
+
+#: internal/web/templates/files/backup_wizard.html
+msgid ""
+"For backups on a schedule, and to restore single files, databases or "
+"mailboxes, use"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Account disconnected"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "New push password"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Log in with your panel username"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "and the repository's push password."
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid ""
+"This webhook was added to the repository on GitHub for you, pushes are "
+"pulled automatically."
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid ""
+"Add this URL as a push webhook in GitHub, GitLab or Bitbucket so changes are"
+" pulled automatically."
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Webhook secret"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Copy secret"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Only deliveries signed with this secret are accepted."
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid ""
+"Put this in the webhook's secret field (Secret token in GitLab). After the "
+"first signed delivery the URL alone no longer triggers a pull."
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Disconnected, pick an account"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "unchanged"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Last result"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "Remove repository"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid ""
+"The repository and its history are deleted from the server. Files already "
+"deployed to"
+msgstr ""
+
+#: internal/web/templates/manager/git.html
+msgid "stay in place."
+msgstr ""
+
+#: internal/web/templates/mongodb/wizard.html
+msgid ""
+"A MongoDB database holds the data of your app or site. This makes one, with "
+"its own user and password, in one step."
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid ""
+"This opens the database port to the whole internet, so anyone can try "
+"usernames and passwords on it. Use strong passwords and allow only the "
+"addresses you need."
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "The database port is open to the whole internet."
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "These users can log in from any address:"
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid ""
+"Safest is a separate user for the remote program, allowed only from its own "
+"IP address. Your sites use the other users, so don't narrow those."
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "Host for PHP sites"
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "Host for other apps"
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "% means any address."
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "You are on"
+msgstr ""
+
+#: internal/web/templates/mysql/remote_mysql.html
+msgid "Use this address"
+msgstr ""
+
+#: internal/web/templates/mysql/wizard.html
+msgid ""
+"A database holds the content of your site. This makes one, with its own user"
+" and password, in one step."
+msgstr ""
+
+#: internal/web/templates/mysql/mysql_user.html
+#: internal/web/templates/mysql/wizard.html
+msgid "Other apps"
+msgstr ""
+
+#: internal/web/templates/mysql/wizard.html
+#: internal/web/templates/psql/wizard.html
+msgid "The user gets full access to this database and to no other."
+msgstr ""
+
+#: internal/web/templates/mysql/wizard.html
+#: internal/web/templates/psql/wizard.html
+msgid "Show SQL"
+msgstr ""
+
+#: internal/web/templates/partials/_search.html
+#: internal/web/themes/graphite/partials/_search.html
+msgid "No results for"
+msgstr ""
+
+#: internal/web/templates/php/_shared.html
+msgid "1 domain"
+msgstr ""
+
+#: internal/web/templates/php/_shared.html
+msgid "%(count)s domains"
+msgstr ""
+
+#: internal/web/templates/php/_shared.html
+msgid "Used by"
+msgstr ""
+
+#: internal/web/templates/php/_shared.html
+msgid "Show %(count)s more versions"
+msgstr ""
+
+#: internal/web/templates/php/_shared.html
+msgid "versions"
+msgstr ""
+
+#: internal/web/templates/php/settings.html
+msgid "When you change the version, the site is down for about 10 seconds."
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid "Call"
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid ""
+"Allow this file to make this call? Only do this if you know the file and "
+"trust it."
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid "Allow this file"
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid ""
+"Calls inside eval() can't be allowed per file, use Log only for this PHP "
+"version if a site really needs them."
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid "No exception possible"
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid "Nothing caught in the last 7 days."
+msgstr ""
+
+#: internal/web/templates/php/snuffleupagus.html
+#: internal/web/themes/graphite/php/snuffleupagus.html
+msgid "Turn Snuffleupagus on to see what it catches."
+msgstr ""
+
+#: internal/web/templates/psql/remote_psql.html
+msgid ""
+"This opens the database port to the whole internet, so anyone can try "
+"usernames and passwords on it. Use strong passwords and turn it off when you"
+" are done."
+msgstr ""
+
+#: internal/web/templates/psql/remote_psql.html
+msgid ""
+"The database port is open to the whole internet. Use strong passwords and "
+"turn it off when you are done."
+msgstr ""
+
+#: internal/web/templates/psql/wizard.html
+msgid ""
+"A PostgreSQL database holds the data of your app or site. This makes one, "
+"with its own user and password, in one step."
+msgstr ""
+
+#: internal/web/templates/system/cronjobs.html
+msgid "No record"
+msgstr ""
+
+#: internal/web/templates/system/cronjobs.html
+msgid ""
+"The log has no run of this job. It wasn't due yet, or the run is older than "
+"the log."
+msgstr ""
+
+#: internal/web/templates/system/ip_blocker.html
+msgid "Your address right now is"
+msgstr ""
+
+#: internal/web/templates/system/ip_blocker.html
+msgid ""
+"covers your own address, so you won't be able to open your websites either."
+msgstr ""
+
+#: internal/web/templates/system/ip_blocker.html
+msgid "Block your own address?"
+msgstr ""
+
+#: internal/web/templates/system/ip_blocker.html
+msgid "Block anyway"
+msgstr ""
+
+#: internal/web/templates/system/process_manager.html
+msgid "Restart or stop the container instead."
+msgstr ""
+
+#: internal/web/templates/system/process_manager.html
+msgid "Main process"
+msgstr ""
+
+#: internal/web/templates/system/process_manager.html
+msgid "Terminate this process?"
+msgstr ""
+
+#: internal/web/templates/system/process_manager.html
+msgid ""
+"Process {pid} in the container {container} stops at once, and work it hasn't"
+" saved is lost."
+msgstr ""
+
+#: internal/web/templates/user/account.html
+msgid "Confirm it's you"
+msgstr ""
+
+#: internal/web/templates/user/account.html
+msgid "Needed for a new email address or a new password."
+msgstr ""
+
+#: internal/web/templates/user/account.html
+msgid "Current password"
+msgstr ""
+
+#: internal/web/templates/user/account.html
+msgid ""
+"Don't know it? Log in again with a passkey or from your hosting account, or "
+"reset the password from the login page."
+msgstr ""
+
+#: internal/web/templates/user/active_sessions.html
+msgid ""
+"Every other browser and device will have to log in again. This one stays "
+"logged in."
+msgstr ""
+
+#: internal/web/templates/user/active_sessions.html
+msgid "Log out all other sessions"
+msgstr ""
+
+#: internal/web/templates/user/active_sessions.html
+msgid "opened with a login link"
+msgstr ""
+
+#: internal/web/themes/graphite/dashboard/dashboard.html
+msgid "One more problem"
+msgstr ""
+
+#: internal/web/themes/graphite/dashboard/dashboard.html
+msgid "%(count)s more problems"
+msgstr ""
+
+#: internal/web/themes/graphite/dashboard/dashboard.html
+msgid "And %(count)s more"
+msgstr ""
+
+#: internal/modules/dashboard/hero.go
+msgid "New mail for it is refused until there is space."
+msgstr ""
+
+#: internal/modules/domains/sslcheck.go
+msgid "The certificate expired on %(date)s."
+msgstr ""
+
+#: internal/modules/domains/sslcheck.go
+msgid "The certificate isn't valid until %(date)s."
+msgstr ""
+
+#: internal/modules/domains/sslcheck.go
+msgid "The certificate doesn't cover %(domain)s. It is for %(names)s."
+msgstr ""
+
+#: internal/modules/domains/sslcheck.go
+msgid "The private key doesn't belong to this certificate."
+msgstr ""
+
+#: internal/modules/domains/cloudflare.go
+msgid "%(domain)s is now reachable only through Cloudflare."
+msgstr ""
+
+#: internal/modules/domains/redirect.go
+msgid "That doesn't look like a full URL."
+msgstr ""
+
+#: internal/modules/domains/redirect.go
+msgid "The URL can't contain { } \" ` or \\ characters."
+msgstr ""
+
+#: internal/modules/cache/purge.go
+msgid "OPcache reset is not available on LiteSpeed"
+msgstr ""
+
+#: internal/modules/git/accounts.go
+msgid ""
+"GitHub did not accept the access token. Check that it was copied in full and"
+" has not expired or been revoked."
+msgstr ""
+
+#: internal/modules/git/accounts.go
+msgid ""
+"GitHub could not find it, or the access token has no permission for it."
+msgstr ""
+
+#: internal/modules/git/accounts.go internal/modules/git/apps.go
+msgid "GitHub sent an answer the panel could not read."
+msgstr ""
+
+#: internal/modules/git/accounts.go
+msgid "This access token is already connected."
+msgstr ""
+
+#: internal/modules/git/handlers.go
+msgid ""
+"Invalid repository URL. Use an https:// or SSH (git@host:user/repo.git) URL."
+msgstr ""
+
+#: internal/modules/git/handlers.go
+msgid ""
+"Invalid repository name. Use letters, numbers, dots, dashes and underscores."
+msgstr ""
+
+#: internal/modules/git/handlers.go
+msgid "Invalid deployment mode."
+msgstr ""
+
+#: internal/modules/crons/newjob.go
+msgid "The name can't contain double quotes or backslashes."
+msgstr ""
+
+#: internal/modules/dynamicdns/handlers.go
+msgid ""
+"Use letters, numbers and hyphens (up to 63), not starting or ending with a "
+"hyphen."
+msgstr ""
+
+#: internal/modules/emails/aliases.go
+msgid ""
+"Alias %(source)s already exists. Add the destination from its Manage page "
+"instead."
+msgstr ""
+
+#: internal/modules/emails/mailboxes.go
+msgid "Could not check the email accounts, nothing was deleted."
+msgstr ""
+
+#: internal/modules/emails/emails.go
+msgid ""
+"0 means unlimited, which your plan doesn't allow. Pick a size up to %(max)s."
+msgstr ""
+
+#: internal/modules/emails/emails.go
+msgid "No encryption"
+msgstr ""
+
+#: internal/modules/docker/actions.go
+msgid "Memory limit must be 0 or a positive number of GB, like 1 or 1.5."
+msgstr ""
+
+#: internal/modules/ftp/limit.go
+msgid "FTP account limit reached for your hosting plan."
+msgstr ""
+
+#: internal/modules/backups/admin.go
+msgid ""
+"Backup destinations and settings are managed by your administrator. You can "
+"still list and restore backups."
+msgstr ""
+
+#: internal/modules/phpsnuffleupagus/snuffleupagus.go
+msgid ""
+"turn Snuffleupagus on and start PHP first, the rules are checked by the PHP "
+"version that runs them"
+msgstr ""
+
+#: internal/modules/filemanager/api_crud.go
+#: internal/modules/filemanager/crud.go
+msgid "Error creating directory: already exists."
+msgstr ""
+
+#: internal/modules/filemanager/api_crud.go
+#: internal/modules/filemanager/crud.go
+msgid "Folder name can't contain a slash."
 msgstr ""
