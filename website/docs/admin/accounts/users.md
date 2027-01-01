@@ -19,10 +19,10 @@ OpenPanel has a single user role named **User** that can only manage their docke
 
   Above the table, OpenAdmin warns about accounts that hit their plan limits: a red box lists accounts at 100% of a limit, since websites, email or databases on them can fail until the limit is raised, and an orange box lists accounts at 80% or more. Each name opens that user, and long lists are shortened to the first few accounts.
   
-  ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list.png#gh-light-mode-only)
-  ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list_dark.png#gh-dark-mode-only)
+  ![Users page listing OpenPanel accounts with their plan, number of domains, memory, CPU and disk usage, and the Log in, Edit, Suspend and Delete links](/img/openadmin-screenshots/accounts/users-list.png#gh-light-mode-only)
+  ![Users page listing OpenPanel accounts with their plan, number of domains, memory, CPU and disk usage, and the Log in, Edit, Suspend and Delete links](/img/openadmin-screenshots/accounts/users-list_dark.png#gh-dark-mode-only)
 
-  The **Memory**, **CPU**, **Disk** and **Inodes** columns show the user's current usage as a percentage of their plan limit. Hover over a ring to see the exact usage and limit, click the Memory or CPU ring to open the user's processes, or the Disk ring to open their Storage tab. A **?** means there is no disk usage data for that user yet.
+  The **Memory**, **CPU**, **Disk** and **Inodes** columns show the user's current usage as a percentage of their plan limit. Hover over a bar to see the exact usage and limit, click the Memory or CPU bar to open the user's processes, or the Disk bar to open their Storage tab. A **?** means there is no disk usage data for that user yet.
 
   The **Created** column shows how long ago the account was created, like *5d ago* or *3mo ago*. Hover over it to see the exact date and time.
 
@@ -39,7 +39,7 @@ OpenPanel has a single user role named **User** that can only manage their docke
 
   With more than 500 users, the page shows 500 at a time. Use **Search all** above the table to search through all of them, the other search and filters only look at the users on the current page.
 
-  Click the arrows next to a column name to sort the table by that column. Sorting works for Username, Email, 2FA, Passkeys, Package, Domains, Memory, CPU, Disk, Inodes, Context, Created and Owner. The usage columns sort by the percentage shown in the ring.
+  Click the arrows next to a column name to sort the table by that column. Sorting works for Username, Email, 2FA, Passkeys, Package, Domains, Memory, CPU, Disk, Inodes, Context, Created and Owner. The usage columns sort by the percentage shown.
 
   Additional columns can be displayed using the **Show columns** button.
 
@@ -284,8 +284,8 @@ Storage tab displays data from the [podman system df](https://docs.podman.io/en/
 - Containers: changes the user's containers made on top of their images. Click **Show services** to open the [Services](#services) tab.
 - Images: only the images the user pulled themselves. The images every account gets from the server's shared image store belong to root and aren't counted in the user's disk usage.
 
-![Storage tab with the user volumes, containers and images from docker system df](/img/openadmin-screenshots/accounts/users-storage.png#gh-light-mode-only)
-![Storage tab with the user volumes, containers and images from docker system df](/img/openadmin-screenshots/accounts/users-storage_dark.png#gh-dark-mode-only)
+![Storage tab with the disk space used by the account's images, containers and volumes](/img/openadmin-screenshots/accounts/users-storage.png#gh-light-mode-only)
+![Storage tab with the disk space used by the account's images, containers and volumes](/img/openadmin-screenshots/accounts/users-storage_dark.png#gh-dark-mode-only)
 
 ### Volumes
 

@@ -12,8 +12,8 @@ Resellers see only their own welcome line.
 
 For administrator accounts, the dashboard also displays a summary bar with counts for **Servers**, **Containers**, **Users**, **Domains**, **Websites**, **Packages**, and **Emails** (each showing current usage against the license's limit, if any). Reseller accounts instead see their own **OpenPanel accounts** and **Disk space used** usage against the limits set by the administrator.
 
-![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary.png#gh-light-mode-only)
-![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary_dark.png#gh-dark-mode-only)
+![Summary bar with the number of servers, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary.png#gh-light-mode-only)
+![Summary bar with the number of servers, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary_dark.png#gh-dark-mode-only)
 
 ## What needs you first
 
@@ -177,8 +177,8 @@ The **System information** widget displays information about your server:
 
 The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours, or the last hour on a new server that has less than a day of data. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 80% and red from 95%. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
 
-![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage.png#gh-light-mode-only)
-![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage_dark.png#gh-dark-mode-only)
+![Resource Usage widget with charts of CPU and RAM usage over the last 24 hours, one line per server, and the View history link](/img/openadmin-screenshots/001_dashboard-usage.png#gh-light-mode-only)
+![Resource Usage widget with charts of CPU and RAM usage over the last 24 hours, one line per server, and the View history link](/img/openadmin-screenshots/001_dashboard-usage_dark.png#gh-dark-mode-only)
 
 ## Cluster
 
@@ -186,8 +186,8 @@ On a [multi-server](/docs/admin/multi-server/) master, the **Cluster** widget li
 
 On a single server it shows that the server is standalone, and on a slave which master manages it.
 
-![Cluster widget with a problem notice, the master with its users, domains, version and notifications, a paused server and an offline one](/img/openadmin-screenshots/001_dashboard-cluster.png#gh-light-mode-only)
-![Cluster widget with a problem notice, the master with its users, domains, version and notifications, a paused server and an offline one](/img/openadmin-screenshots/001_dashboard-cluster_dark.png#gh-dark-mode-only)
+![Cluster widget with a problem notice, the master with its users, domains, version and notifications, and the other servers](/img/openadmin-screenshots/001_dashboard-cluster.png#gh-light-mode-only)
+![Cluster widget with a problem notice, the master with its users, domains, version and notifications, and the other servers](/img/openadmin-screenshots/001_dashboard-cluster_dark.png#gh-dark-mode-only)
 
 ## Tasks
 
@@ -215,7 +215,7 @@ OpenAdmin menu lists all available options in the OpenAdmin interface. Simply cl
 The menu comes in two styles, set by the **Menu style** option on [**Settings > OpenPanel**](/docs/admin/settings/openpanel/#display) (the same option sets the default for OpenPanel users):
 
 - **Classic** (default): items are grouped in expandable sections.
-- **Modern**: the sidebar has one link per area - Accounts, Hosting Plans, Domains, Emails, Backups, then **Server** (Services, Security, Server) and **Settings** (Settings, License & Support) - and the pages of the open area are listed below it, like the screenshot below. The name of the page in the top bar opens the same list.
+- **Modern**: the sidebar has one link per area - Accounts, Hosting plans, Domains, Websites, Databases, Emails, Backups, then **Server** (Services, Security, Server) and **Settings** (Settings, License & Support) - and the pages of the open area are listed below it, like the screenshot below. The name of the page in the top bar opens the same list.
 
 These docs use the Modern names, so a path like **Server > Server time** means: click **Server** in the sidebar, then **Server time** below it. In the Classic menu the same pages are in the expandable groups. Pages with several views, like **Backups > System** or **Services > Podman**, list those views too.
 

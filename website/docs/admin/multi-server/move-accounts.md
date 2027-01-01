@@ -10,8 +10,8 @@ Move an account from one server to another under **Move account** on the master,
 2. If the account belongs to a reseller, a choice shows up: copy the reseller to the new server or leave the account without a reseller there.
 3. Click **Start move**.
 
-![Move account form with the source, account and destination, and a list of previous moves](/img/openadmin-screenshots/multi-server/move-account.png#gh-light-mode-only)
-![Move account form with the source, account and destination, and a list of previous moves](/img/openadmin-screenshots/multi-server/move-account_dark.png#gh-dark-mode-only)
+![Move account form with the source, account and destination, and the Start move button](/img/openadmin-screenshots/multi-server/move-account.png#gh-light-mode-only)
+![Move account form with the source, account and destination, and the Start move button](/img/openadmin-screenshots/multi-server/move-account_dark.png#gh-dark-mode-only)
 
 ## Checks before a move
 

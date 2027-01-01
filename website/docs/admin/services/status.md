@@ -6,17 +6,15 @@ sidebar_position: 1
 
 The Service Status section allows you to view and control the status of system services and containers running on your server.
 
-![Services page listing system services with their status, real name, type, monitoring and actions](/img/openadmin-screenshots/services/status-list.png#gh-light-mode-only)
-![Services page listing system services with their status, real name, type, monitoring and actions](/img/openadmin-screenshots/services/status-list_dark.png#gh-dark-mode-only)
+![Services page with the number of running and stopped services, and the services in groups with their status on each server](/img/openadmin-screenshots/services/status-list.png#gh-light-mode-only)
+![Services page with the number of running and stopped services, and the services in groups with their status on each server](/img/openadmin-screenshots/services/status-list_dark.png#gh-dark-mode-only)
 
 The numbers at the top show how many services are **Running**, **Stopped**, **Start when needed** and **Need attention**. Click one to show only those.
 
-This table provides key details for each service:
+Services are in groups: **Panel**, **Websites and DNS**, **Databases and files**, **Email**, **Security** and **System**. Each one shows:
 
-* **Service** – Display name of the service.
-* **Status** – Indicates if the service is active (running) or inactive.
-* **Real Name** – Internal service name or container name (e.g., admin for OpenAdmin).
-* **Type** – Identifies whether the service is a `system` process or a `docker` container (shown in the table as "container").
+* **Service** – Display name of the service. Below it are its internal service or container name (e.g., admin for OpenAdmin) and the type, a `system` process or a container.
+* **Status** – If the service is active (running) or inactive, and for how long. On a [multi-server](/docs/admin/multi-server/) master there is a column for each server.
 * **Monitoring** – Shows whether the service is actively being monitored and logged.
 * **Actions** – Start, stop or restart the service, and **Logs** to open its log.
 

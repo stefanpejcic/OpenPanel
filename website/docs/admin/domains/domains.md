@@ -15,21 +15,20 @@ Domains page displays all domains currently hosted on server.
 
 To list all current domains navigate to Domains page. 
 
-![Domains page listing all domains with their status, PHP version, webserver, SSL, WAF and owner](/img/openadmin-screenshots/domains/domains-list.png#gh-light-mode-only)
-![Domains page listing all domains with their status, PHP version, webserver, SSL, WAF and owner](/img/openadmin-screenshots/domains/domains-list_dark.png#gh-dark-mode-only)
+![Domains page listing all domains with their owner, requests in the last 24 hours, PHP version, webserver, SSL, and the DNS, Account and More links](/img/openadmin-screenshots/domains/domains-list.png#gh-light-mode-only)
+![Domains page listing all domains with their owner, requests in the last 24 hours, PHP version, webserver, SSL, and the DNS, Account and More links](/img/openadmin-screenshots/domains/domains-list_dark.png#gh-dark-mode-only)
 
 The table shows these columns by default:
 
 | Column          | Description                                                                 |
 |-----------------|-----------------------------------------------------------------------------|
-| **Domain**      | The domain name.                                                            |
+| **Domain**      | The domain name, with its owner below it.                                   |
 | **Requests (24h)** | Requests in the last 24 hours, with a graph per hour. The [details](#requests-24h) are below. |
 | **PHP version** | The PHP version configured for the domain. Hover over it and click the pencil icon to change it. |
 | **Webserver**   | The webserver of the account that owns the domain (Apache, Nginx, OpenResty or OpenLiteSpeed). |
 | **SSL**         | Whether the domain has an SSL certificate.                                  |
 | **WAF**         | Toggle to enable or disable Coraza WAF for the domain.                      |
-| **Owner**       | The OpenPanel user who owns the domain.                                     |
-| **Actions**     | Menu with the [domain actions](#domain-actions).                            |
+| **Actions**     | **DNS**, **Account** and **More**, the menu with the [domain actions](#domain-actions). |
 
 Click **Show columns** to show or hide columns. These optional columns are hidden by default:
 
@@ -39,6 +38,7 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 | **ID**                                    | The internal ID of the domain.                                 |
 | **Docroot**                               | The document root directory of the domain.                     |
 | **HTTP Strict Transport Security (HSTS)** | Toggle to enable or disable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/) for the domain, like WAF. Can be enabled only when the domain has a valid SSL certificate. |
+| **Owner**                                 | The OpenPanel user who owns the domain, in its own column. |
 | **Rate limit**                            | **Default**, **Custom** or **Off**, click it to open [Rate Limiting](/docs/admin/domains/ratelimit). |
 
 #### Requests (24h)
@@ -194,8 +194,9 @@ Click **Adding just one domain?** to go back to the single domain form.
 
 ## Domain actions
 
-Each row in the Domains table has an actions menu (the `⋮` button) with the following options:
+Each row in the Domains table has links to its **DNS** zone and the owner's **Account**, and **More**, a menu with these options:
 
+- **Open site**: opens the website in a new tab.
 - **Edit DNS zone**: opens the [DNS zone editor](/docs/admin/domains/dns) for this domain. Only shown if the **dns** module is enabled.
 - **Suspend domain** / **Unsuspend domain**, suspends the domain with a reason, see [Suspend a domain](#suspend-a-domain) below, or unsuspends it.
 - **Manage SSL**: opens the SSL page for the domain. Not shown for suspended domains. When Caddy failed to get a certificate for the domain, the page shows the **Last certificate error** with the reason in plain words and the full error under **Error details**, next to the **View SSL logs** button.
@@ -207,14 +208,14 @@ Each row in the Domains table has an actions menu (the `⋮` button) with the fo
 - **Transfer to another user**: moves the domain and everything on it to another account, see [Transfer to another user](#transfer) below. Not shown for suspended domains.
 - **Delete domain**: permanently deletes the domain, see [Delete domain](#delete-domain) below.
 
-![Actions menu of a domain with Edit DNS zone, Manage SSL, Edit virtual host, Edit Apache config, Edit Caddyfile, Restrict to Cloudflare, Suspend domain and Delete domain](/img/openadmin-screenshots/domains/domains-actions.png#gh-light-mode-only)
-![Actions menu of a domain with Edit DNS zone, Manage SSL, Edit virtual host, Edit Apache config, Edit Caddyfile, Restrict to Cloudflare, Suspend domain and Delete domain](/img/openadmin-screenshots/domains/domains-actions_dark.png#gh-dark-mode-only)
+![More menu of a domain with Open site, Edit DNS zone, Manage SSL, Edit virtual host, Edit Apache config, Edit Caddyfile, Restrict to Cloudflare, Suspend domain and Delete domain](/img/openadmin-screenshots/domains/domains-actions.png#gh-light-mode-only)
+![More menu of a domain with Open site, Edit DNS zone, Manage SSL, Edit virtual host, Edit Apache config, Edit Caddyfile, Restrict to Cloudflare, Suspend domain and Delete domain](/img/openadmin-screenshots/domains/domains-actions_dark.png#gh-dark-mode-only)
 
 ## Suspend a domain
 
 Suspend the website, email or FTP of a domain, or any combination of them. The rest keeps working. To suspend a domain:
 
-1. Open the domain's actions menu (`⋮`) and click **Suspend domain**.
+1. Click **More** next to the domain, then **Suspend domain**.
 2. Check what to suspend, only **Website** is checked at first:
    - **Website**: visitors see the suspended page, and all containers the domain's vhost points to are stopped. PHP, the webserver, databases, caches and containers that another website uses keep running. A container that isn't in the vhost, like a background worker, isn't stopped.
    - **Email**: users can't log in to the domain's mailboxes or send email, and aliases and filters don't forward to other servers. New email still arrives, only email to an alias that just forwards is returned to the sender.
@@ -223,8 +224,8 @@ Suspend the website, email or FTP of a domain, or any combination of them. The r
 4. Optionally enter a **Comment**, for example a ticket number. The user sees it in OpenPanel.
 5. Click **Suspend domain**.
 
-![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend.png#gh-light-mode-only)
-![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend_dark.png#gh-dark-mode-only)
+![Suspend domain dialog with the Website, Email and FTP checkboxes, the Reason dropdown, an optional comment for the user and the Suspend domain button](/img/openadmin-screenshots/domains/domains-suspend.png#gh-light-mode-only)
+![Suspend domain dialog with the Website, Email and FTP checkboxes, the Reason dropdown, an optional comment for the user and the Suspend domain button](/img/openadmin-screenshots/domains/domains-suspend_dark.png#gh-dark-mode-only)
 
 The row gets a red line on its left edge. With the **Status** column turned on in **Show columns**, it also says **Suspended by admin** with the reason below it:
 
@@ -235,7 +236,7 @@ A domain suspended by an Administrator is locked for the user. In OpenPanel the 
 
 Suspended email and FTP show in the **Status** column too, like **Email, FTP suspended**. The user can't turn them on again, add new email or FTP accounts for the domain, or delete the domain, but OpenPanel doesn't show that they're suspended.
 
-To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's original configuration is put back, and email and FTP accounts work again with the same passwords.
+To unsuspend, click **More** next to the domain, then **Unsuspend domain**. The domain's original configuration is put back, and email and FTP accounts work again with the same passwords.
 
 From the terminal, use [`opencli domains-suspend`](/docs/opencli/domains/#suspend) with `--by=admin`, `--template=<reason>`, `--comment="..."` and `--only=web,mail,ftp`, and `opencli domains-unsuspend <domain> --by=admin`. Without `--by=admin` the suspension counts as the user's own.
 
@@ -243,7 +244,7 @@ From the terminal, use [`opencli domains-suspend`](/docs/opencli/domains/#suspen
 
 Moves a domain with its subdomains and everything on them to another user: files, databases with their users, application containers, cron jobs, redirects, WAF settings, SSL, DNS zone, email accounts and FTP accounts. Only for administrators.
 
-1. Open the domain's actions menu (`⋮`) and click **Transfer to another user**.
+1. Click **More** next to the domain, then **Transfer to another user**.
 2. Pick an existing user, or **New user** with a username, password and plan. The new user gets the same webserver and database type.
 3. Click **Show what moves**. It lists everything that moves, what to check first and what makes the transfer impossible, if anything does.
 4. Click **Transfer domain**. It runs in the background, so you can leave the page. It's also in **Server > Tasks**.
@@ -268,7 +269,7 @@ What can't be transferred yet and how it works is in [`opencli domains-transfer`
 
 Domains can be deleted directly from OpenAdmin:
 
-1. Open the domain's actions menu (`⋮`) in the Domains table and click **Delete domain**.
+1. Click **More** next to the domain in the Domains table, then **Delete domain**.
 2. A confirmation dialog lists what will be removed: VHost configuration files, Caddyfile entries, SSL certificates, and email accounts & redirects. Website files and the docroot directory are **not** deleted.
 3. Type the domain name to confirm, then click **Delete domain**.
 

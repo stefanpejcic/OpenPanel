@@ -2,6 +2,8 @@ package dashboard
 
 import (
 	"net/netip"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -69,5 +71,22 @@ func TestElsewhere(t *testing.T) {
 	}
 	if elsewhere(nil, "203.0.113.10") {
 		t.Error("a domain without an address")
+	}
+}
+
+// both buttons led to /dashboard/summary, which isn't a page
+func TestSummaryButtons(t *testing.T) {
+	src, err := os.ReadFile("hero.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := regexp.MustCompile(`in\.links\("summary", "[^"]+", "([^"]+)"`).FindAllStringSubmatch(string(src), -1)
+	if len(links) < 2 {
+		t.Fatalf("found %d buttons to the summary", len(links))
+	}
+	for _, l := range links {
+		if l[1] != "/summary" {
+			t.Errorf("a button leads to %s, the daily summary is /summary", l[1])
+		}
 	}
 }

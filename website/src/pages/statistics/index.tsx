@@ -17,8 +17,8 @@ interface ApiData {
 const FALLBACK: ApiData = {
     active_install: 22700,
     recent_updates: 11,
-    latest_version: "2.1.3",
-    last_updated: "2026-12-02T15:33:18Z",
+    latest_version: "2.2.0",
+    last_updated: "2027-01-01T14:00:00Z",
 };
 
 // counts up to `target`: on load from 2% below it (so the count is visible even when the

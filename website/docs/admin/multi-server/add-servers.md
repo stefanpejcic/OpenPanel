@@ -16,8 +16,8 @@ There are two ways to add a server: with a join code from a server that already 
 
 The code is valid for 30 minutes and works once. The first server you add makes the current server the master.
 
-![Add server section with the address, name and join code fields and a generated install command](/img/openadmin-screenshots/multi-server/add-server.png#gh-light-mode-only)
-![Add server section with the address, name and join code fields and a generated install command](/img/openadmin-screenshots/multi-server/add-server_dark.png#gh-dark-mode-only)
+![Add server section with the address, name and join code fields and the Generate install command button](/img/openadmin-screenshots/multi-server/add-server.png#gh-light-mode-only)
+![Add server section with the address, name and join code fields and the Generate install command button](/img/openadmin-screenshots/multi-server/add-server_dark.png#gh-dark-mode-only)
 
 ## Install a new server straight into the cluster
 

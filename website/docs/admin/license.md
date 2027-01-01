@@ -40,7 +40,7 @@ For a step-by-step guide, see [Upgrading to OpenPanel Enterprise and activating 
 With a license the page shows:
 
 - **Status:** **Active**, or **Not confirmed** when my.openpanel.com didn't confirm the license. Check there that it is active and allows the IP of this server, then click **Re-verify**.
-- **What you host:** the number of accounts, domains and websites on this server, there is no limit for them. Next to it is when the license renews.
+- **Usage:** the number of accounts, domains and websites on this server, there is no limit for them. Next to it is when the license renews.
 - **Included in your license:** what Enterprise adds, each part opens its page in OpenAdmin.
 - **Details:** the owner and email from my.openpanel.com.
 - **Servers:** IP addresses the license works on, this server is marked. For servers in the same [cluster](/docs/admin/multi-server) you also see the name, status, version and number of accounts and domains.
@@ -48,8 +48,8 @@ With a license the page shows:
 
 **Open a support ticket** and **Manage license** open my.openpanel.com.
 
-![License page with the status, number of accounts, domains and websites, and what the license includes](/img/openadmin-screenshots/license-key.png#gh-light-mode-only)
-![License page with the status, number of accounts, domains and websites, and what the license includes](/img/openadmin-screenshots/license-key_dark.png#gh-dark-mode-only)
+![License page with the status, number of accounts, domains and websites, the owner and the servers](/img/openadmin-screenshots/license-key.png#gh-light-mode-only)
+![License page with the status, number of accounts, domains and websites, the owner and the servers](/img/openadmin-screenshots/license-key_dark.png#gh-dark-mode-only)
 
 **Downgrade** removes the license key and turns off all Enterprise features, after you confirm it. You can add the key again later.
 
