@@ -98,7 +98,15 @@ const DEMO_NAMES = {
   'wp.tests.openpanel.org': 'blog.example.com',
   'tests.openpanel.org': 'example.com',
   'demo.openpanel.com': 'server.example.com',
+  'demo.openpanel.org': 'example.com',
   'server.pejcic.rs': 'server.example.com',
+  'agency.rs': 'agency.example.com',
+  'agency.com': 'agency.example.net',
+  'agency.eu': 'agency.example.org',
+  'agency.net': 'studio.example.com',
+  'agency.us': 'news.example.com',
+  'shopowner.com': 'store.example.com',
+  'maria-design.com': 'maria.example.com',
 };
 
 // a real account on a test server, its name, domains and owner email become example ones
@@ -142,10 +150,45 @@ const dashboardLoaded = async page => {
 const maskSecrets = async page => {
   await page.evaluate(() => {
     document.querySelectorAll('main input, main textarea').forEach(i => {
+      if (/secret|site_?key|api_?key|token|license_?key/i.test(i.name + ' ' + i.id) && i.value.length > 12) i.value = 'x'.repeat(24);
       if (/AIza[\w-]{20,}|\b(sk|pk|key|tok)[_-][\w-]{16,}/.test(i.value)) i.value = i.value.replace(/AIza[\w-]{20,}/g, 'AIzaSy-your-api-key').replace(/\b(sk|pk|key|tok)[_-][\w-]{16,}/g, '$1_xxxxxxxxxxxxxxxx');
     });
   });
 };
+
+// the demo is built from main and keeps the old version label until a release is out: RELEASE=2.2.0 OLD_RELEASE=2.1.3
+const releaseVersion = async page => {
+  const { RELEASE, OLD_RELEASE } = process.env;
+  if (RELEASE && OLD_RELEASE) await rename({ [OLD_RELEASE]: RELEASE }, 'body')(page);
+};
+
+// SSH public keys and who they belong to
+const maskKeys = async page => {
+  await page.evaluate(() => {
+    const swap = s => s.replace(/AAAA[\w+/]{30,}={0,2}([ \t]+[\w.@-]+)?/g, (m, who) => 'AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExample' + (who ? ' admin@example.com' : '')).replace(/[\w.+-]+@(pejcic\.rs|netops\.com|gmail\.com)/g, 'admin@example.com');
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode()); ) { const t = swap(n.textContent); if (t !== n.textContent) n.textContent = t; }
+    document.querySelectorAll('input:not([type=hidden]), textarea').forEach(i => { if (i.value && swap(i.value) !== i.value) i.value = swap(i.value); });
+  });
+};
+
+// an offline demo server shows the raw connection error, a plain Offline is enough
+const plainOffline = page => page.evaluate(() => {
+  const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode()); ) n.textContent = n.textContent.replace(/\s*[(:]?\s*Post "https:[^)]*?timeout\)?/, '');
+});
+
+const wait = ms => page => page.waitForTimeout(ms);
+
+// tag the white card around the h2 that starts with this text
+const cardOf = title => page => page.evaluate(title => {
+  let el = [...document.querySelectorAll('main h2')].find(h => h.offsetParent && h.textContent.trim().startsWith(title));
+  const width = document.querySelector('main').getBoundingClientRect().width;
+  const clear = c => /transparent|, 0\)$/.test(c);
+  while (el && el.tagName !== 'MAIN' && !(el.getBoundingClientRect().width > width * 0.55 && (!clear(getComputedStyle(el).backgroundColor) || getComputedStyle(el).borderTopWidth !== '0px'))) el = el.parentElement;
+  if (!el || el.tagName === 'MAIN') throw new Error('no card for ' + title);
+  el.setAttribute('data-shot', 'card');
+}, title);
 
 // rows selected with the bulk actions bar put back under the table, same as the panel's bulkShot in shots.mjs
 // action opens that action's confirm step, field picks what to change on inputs like the plan Update, value fills the input
@@ -233,6 +276,12 @@ const tidyShell = async page => {
     const name = document.querySelector('#user-btn-info .select-text');
     const avatar = document.querySelector('#user-btn-info [aria-hidden="true"]');
     if (name && avatar && avatar.textContent.trim().length === 1) avatar.textContent = name.textContent.trim().charAt(0).toUpperCase();
+    // avatars in lists: the letter of the renamed account, and no Gravatar pictures
+    document.querySelectorAll('.us-av').forEach(a => {
+      a.querySelector('img')?.remove();
+      const n = a.nextElementSibling?.textContent.trim();
+      if (n && a.dataset.l) a.dataset.l = n[0].toUpperCase();
+    });
     const el = document.activeElement;
     if (el && el.matches('aside input, nav input') && !el.value) el.blur();
   });
@@ -258,7 +307,7 @@ const tidyServer = async page => {
   }, MAX_ROWS);
 };
 
-export const globalPrepare = all(tidyServer, rename(DEMO_NAMES, 'body'), maskIPs('main'), hideNotices, maskSecrets, tidyShell);
+export const globalPrepare = all(tidyServer, maskKeys, rename(DEMO_NAMES, 'body'), maskIPs('body'), hideNotices, maskSecrets, tidyShell, releaseVersion);
 
 // AI & bot control on a real server: every domain, owner, path and address becomes an example one, and only the first rows of each table stay
 const fakeBotControl = async page => {
@@ -341,7 +390,7 @@ export const pages = {
         url: '/users/testinguser',
         alt: 'User details on the Overview tab: username, email, plan, locale, 2FA status, IP address, location, server, docker context and setup time',
         prepare: async page => { await page.waitForTimeout(2000); },
-        crop: { from: 'main span:text-is("Username")', to: 'main span:text-is("Setup time")', pad: 16, right: true },
+        crop: { from: 'main span:text-is("Username")', to: 'main span:text-is("Custom message")', pad: 16, right: true },
       },
       {
         name: 'transfer',
@@ -355,7 +404,7 @@ export const pages = {
         crop: 'content',
       },
       { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 760 } },
-      { name: 'storage', url: '/users/testinguser#storage', alt: 'Storage tab with the user volumes, containers and images from docker system df', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 1000 } },
+      { name: 'storage', url: '/users/testinguser#storage', alt: 'Storage tab with the user volumes, containers and images from docker system df', prepare: async page => { await page.waitForFunction(() => /Used by this account/.test(document.querySelector('main').innerText), null, { timeout: 40000 }); await page.waitForTimeout(600); }, crop: { content: 'main', maxHeight: 1250 } },
       { name: 'permissions', url: '/users/testinguser#permissions', alt: 'Permissions tab where the enabled OpenPanel features follow the plan or are set per user', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'permissions'"] table tbody tr:nth-of-type(6)`, fromTop: true } },
       { name: 'activity', url: '/users/testinguser#activity', alt: 'Activity Log tab with the date and the action performed', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'activity'"] table tbody tr:nth-of-type(8)`, fromTop: true } },
       { name: 'logins', url: '/users/testinguser#logins', alt: 'Login Log tab with the date, country and IP address of each login', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'logins'"] table tbody tr:nth-of-type(8)`, fromTop: true } },
@@ -372,7 +421,7 @@ export const pages = {
       { name: 'summary', alt: 'Summary bar with the number of nodes, containers, users, domains, websites, packages and emails', crop: { from: '#tour-quick-summary', pad: 12 } },
       { name: 'activity', alt: 'User Activity widget with the latest actions of all OpenPanel users', crop: { from: '#tour-user-activity', pad: 12 } },
       { name: 'news', alt: 'Latest News widget with articles from the OpenPanel blog', prepare: async page => { await page.waitForTimeout(2000); }, crop: { from: '#tour-latest-news', pad: 12 } },
-      { name: 'sysinfo', alt: 'System Information widget with hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU, uptime, processes and package updates', crop: { from: '#tour-system-info', pad: 12 } },
+      { name: 'sysinfo', alt: 'System Information widget with hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU, uptime, processes and package updates', viewportWidth: 1600, crop: { from: '#tour-system-info', pad: 12 } },
       { name: 'usage', alt: 'Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link', prepare: async page => { await page.waitForTimeout(7000); }, viewportHeight: 1600, crop: { from: '#tour-usage-graphs', pad: 12 } },
       { name: 'tasks', alt: 'Tasks widget with the currently running background tasks and the View all link', crop: { from: '#tour-tasks', pad: 12 } },
       {
@@ -396,10 +445,10 @@ export const pages = {
       },
       {
         name: 'shortcuts',
-        alt: 'Keyboard shortcuts dialog opened with Ctrl + K, listing the key combinations for OpenAdmin pages',
+        alt: 'Keyboard shortcuts dialog opened with ?, listing the key combinations for OpenAdmin pages',
         prepare: async page => {
           await page.evaluate(() => document.activeElement?.blur());
-          await page.keyboard.press('Control+k');
+          await page.keyboard.type('?');
           await page.waitForTimeout(800);
           await page.evaluate(() => [...document.querySelectorAll('[x-show="showHelp"] *')].find(e => e.hasAttribute('@click.outside')).setAttribute('data-shot', 'dialog'));
         },
@@ -419,18 +468,52 @@ export const pages = {
       },
       {
         name: 'search',
-        alt: 'Search box in the OpenAdmin sidebar with matching pages, users and websites',
+        alt: 'OpenAdmin search opened from the top bar, with matching pages, users and websites',
         prepare: async page => {
-          await page.locator('#searchInput').pressSequentially('wp', { delay: 80 });
-          await page.waitForTimeout(2500);
+          await page.keyboard.press('Control+k');
+          await page.waitForTimeout(800);
+          await page.keyboard.type('user', { delay: 80 });
+          await page.waitForTimeout(5000);
         },
-        viewportHeight: 860,
-        crop: { from: '#sidebar', clamp: false, height: 620 },
+        viewportHeight: 760,
+        crop: { box: [256, 64, 1024, 620] },
       },
       { name: 'menu', alt: 'OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Settings and Advanced sections', viewportHeight: 900, crop: { from: '#sidebar', clamp: false } },
     ],
   },
+  // the demo is a multi-server master
+  'multi-server/cluster': {
+    url: '/server/cluster',
+    before: wait(2500),
+    out: 'multi-server/',
+    shots: [
+      { name: 'cluster-page', alt: 'Dashboard > Multi-server on the master with the totals and the Servers table', viewportWidth: 1600, viewportHeight: 900, prepare: plainOffline },
+      { name: 'servers-table', alt: 'Servers table', viewportWidth: 1600, prepare: all(plainOffline, cardOf('Servers')), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'add-server', alt: 'Add server section', prepare: cardOf('Add server'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'sync-settings', alt: 'Sync settings section', prepare: cardOf('Sync settings'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'move-account', alt: 'Move account form', prepare: cardOf('Move account'), crop: { from: '[data-shot=card]', pad: 12 } },
+      { name: 'users-all-servers', url: '/users', alt: 'Users of all servers', viewportHeight: 900 },
+      { name: 'services-all-servers', url: '/services', alt: 'Services of all servers', viewportHeight: 900 },
+      { name: 'dashboard-cluster-widget', url: '/dashboard', alt: 'Cluster widget', viewportWidth: 1600, prepare: all(dashboardLoaded, plainOffline), viewportHeight: 1600, crop: { from: '#cluster-health-widget', pad: 12 } },
+      { name: 'server-menu', url: '/dashboard', alt: 'Server menu', viewportHeight: 760, prepare: async page => {
+        await page.mouse.click(120, 35);
+        await page.waitForTimeout(900);
+      }, crop: { box: [0, 0, 720, 480] } },
+      { name: 'search-all-servers', url: '/dashboard', alt: 'Search results of all servers', viewportHeight: 760, prepare: async page => {
+        await page.keyboard.press('Control+k');
+        await page.waitForTimeout(800);
+        await page.keyboard.type('shop', { delay: 80 });
+        await page.waitForTimeout(5000);
+      }, crop: { box: [256, 64, 1024, 620] } },
+      { name: 'apply-all-servers', url: '/settings/defaults', alt: 'Apply on all servers', viewportHeight: 760, crop: { box: [256, 64, 1024, 270] } },
+    ],
+  },
   // the cluster widget only shows on a multi-server master, so it's shot on the test server
+  '001_dashboard-cluster_demo': {
+    as: '001_dashboard',
+    url: '/dashboard',
+    shots: [{ name: 'cluster', alt: 'Cluster widget', viewportWidth: 1600, viewportHeight: 1600, prepare: all(dashboardLoaded, plainOffline), crop: { from: '#cluster-health-widget', pad: 12 } }],
+  },
   '001_dashboard-cluster_server': {
     as: '001_dashboard',
     url: '/dashboard',
@@ -477,12 +560,17 @@ export const pages = {
             .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, 'billing@example.com')
             .replace(/(Owner:\s*)?Stefan Pejcic/g, (m, o) => (o || '') + 'John Doe');
         }
+        // the demo has a free license, a paid one shows the support ticket button
+        const a = document.getElementById('license-support-link');
+        if (a?.dataset.paid) a.textContent = JSON.parse(a.dataset.paid)[1];
+        const o = document.getElementById('license-owner');
+        if (o) o.textContent = 'Licensed to John Doe, customer since May 5, 2026.';
         document.querySelectorAll('main input').forEach(i => { if (/^enterprise/i.test(i.value)) i.value = 'enterprise-0123456789abcdef'; });
       });
     },
     shots: [
-      { name: 'key', alt: 'License key section with the key field, the Save key, Re-Verify and Downgrade buttons and the license details', crop: { from: 'main', to: 'main :text("Valid IP")', fromTop: true, pad: 60, right: true } },
-      { name: 'support', alt: 'Contact Support section with the Generate report button', crop: { from: 'main h2:has-text("Contact Support")', to: '#tour-generate-report-btn', pad: 24, right: true } },
+      { name: 'key', alt: 'License page with the status, number of accounts, domains and websites, the owner, the servers and what the license includes', crop: { from: 'main', to: '#license-servers', fromTop: true, pad: 24 } },
+      { name: 'support', alt: 'Server report section with the Generate report button', prepare: cardOf('Server report'), crop: { from: '[data-shot=card]', pad: 12 } },
     ],
   },
   'accounts/administrators': {
@@ -508,7 +596,7 @@ export const pages = {
     url: '/plans',
     shots: [
       { name: 'list', alt: 'User Packages page listing hosting plans with their memory, CPU, disk, inodes, port speed and other limits', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true, pad: 24 } },
-      { name: 'menu', alt: 'Row menu of a hosting plan that is in use, with the Edit option', prepare: async page => { await page.locator('main button.plan-menu-btn[data-plan-id="1"]').evaluate(el => el.click()); await page.waitForTimeout(600); }, crop: { from: 'main table thead', to: '#plan-menu', pad: 12, right: true } },
+      { name: 'menu', alt: 'Row menu of a hosting plan that is in use, with the Edit option', prepare: async page => { await page.locator('main button.plan-menu-btn[data-plan-id="1"]').first().evaluate(el => el.click()); await page.waitForTimeout(600); }, crop: { from: 'main table thead', to: '#plan-menu', pad: 12, right: true } },
       { name: 'new', url: '/plans/new', alt: 'New Package form with name, description, disk, inodes, CPU, memory, port speed, domains, websites, databases, email, FTP and feature set fields', prepare: fill({ 'input[name=name]': 'Business plan', 'input[name=description]': 'For small business sites', 'input[name=disk_limit]': '20', 'input[name=inodes_limit]': '500000', 'input[name=cpu]': '2', 'input[name=ram]': '4', 'input[name=bandwidth]': '200', 'input[name=domains_limit]': '5', 'input[name=websites_limit]': '10', 'input[name=db_limit]': '10', 'input[name=email_limit]': '50', 'input[name=max_email_quota]': '5G', 'input[name=max_hourly_email]': '200', 'input[name=ftp_limit]': '10' }), crop: 'content' },
       { name: 'edit', url: '/plans/1', alt: 'Edit plan page with the limits of an existing hosting package', crop: 'content' },
       { name: 'usage', url: '/users?plan=Standard%20plan', alt: 'Users page filtered to the users on one hosting plan', crop: 'content' },
@@ -561,7 +649,17 @@ export const pages = {
         // ADMIN_URL=https://host:2087 node shoot.mjs --admin domains/domains, with php.tests.openpanel.org suspended by admin
         name: 'suspended',
         alt: 'Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge',
-        prepare: onlyRows('#domains_table', ['wp.tests.openpanel.org', 'php.tests.openpanel.org', 'nodejs.tests.openpanel.org']),
+        // the demo's suspended domain between two others, with the Status column on
+        prepare: async page => {
+          await page.evaluate(() => {
+            const rows = [...document.querySelectorAll('#domains_table tbody tr')].filter(r => r.offsetParent);
+            const at = rows.findIndex(r => /Suspended/.test(r.textContent));
+            rows.forEach((r, i) => { if (Math.abs(i - at) > 1) r.remove(); });
+            const label = [...document.querySelectorAll('main label, main li')].find(l => l.textContent.trim() === 'Status');
+            (label.querySelector('input, button') || label).click();
+          });
+          await page.waitForTimeout(800);
+        },
         crop: { from: 'main table thead', to: 'main table tbody tr:last-of-type', pad: 8 },
       },
       {
@@ -583,7 +681,7 @@ export const pages = {
     url: '/domains/dns',
     shots: [
       { name: 'list', alt: 'DNS zone editor listing the domains with their owner, zone file, record count and last change', crop: { content: 'main', maxHeight: 820 } },
-      { name: 'edit', url: '/domains/dns/wp.tests.openpanel.org', alt: 'DNS zone editor showing the zone file of a domain with the Save button', crop: { content: 'main', maxHeight: 820 } },
+      { name: 'edit', url: '/domains/dns/' + (process.env.DNS_DOMAIN || 'moodle.demo.openpanel.org'), prepare: wait(4000), alt: 'DNS zone editor showing the zone file of a domain with the Save button', crop: { content: 'main', maxHeight: 820 } },
     ],
   },
   'domains/dns_templates': {
@@ -727,7 +825,7 @@ export const pages = {
   },
   'services/limits': {
     url: '/services/limits',
-    shots: [{ name: 'page', alt: 'Service Limits page with CPU and memory limits for each system service', crop: { content: 'main', maxHeight: 1000 } }],
+    shots: [{ prepare: wait(15000), name: 'page', alt: 'Service Limits page with CPU and memory limits for each system service', crop: { content: 'main', maxHeight: 1000 } }],
   },
   'services/logs': {
     url: '/services/logs',
@@ -748,9 +846,9 @@ export const pages = {
     url: '/services/podman',
     shots: [
       { name: 'info', alt: 'Podman page on the Info tab with the output of podman info', crop: { content: 'main', maxHeight: 800 } },
-      { name: 'images', alt: 'Podman Images tab listing container images with their tag, size and actions', viewportWidth: 1600, prepare: clickAlpine("tab = 'images'", 2500), crop: { content: 'main', maxHeight: 900 } },
-      { name: 'volumes', alt: 'Podman Volumes tab listing volumes', prepare: clickAlpine("tab = 'volumes'", 2500), crop: { content: 'main', maxHeight: 900 } },
-      { name: 'diskusage', alt: 'Podman Disk Usage tab with the space used by images, containers and volumes', prepare: clickAlpine("tab = 'diskusage'", 2500), crop: { content: 'main', maxHeight: 900 } },
+      { name: 'images', alt: 'Podman Images tab listing container images with their tag, size and actions', viewportWidth: 1600, url: '/services/podman?tab=images', prepare: wait(2500), crop: { content: 'main', maxHeight: 900 } },
+      { name: 'volumes', alt: 'Podman Volumes tab listing volumes', url: '/services/podman?tab=volumes', prepare: wait(2500), crop: { content: 'main', maxHeight: 900 } },
+      { name: 'diskusage', alt: 'Podman Disk Usage tab with the space used by images, containers and volumes', url: '/services/podman?tab=diskusage', prepare: wait(2500), crop: { content: 'main', maxHeight: 900 } },
     ],
   },
   'settings/general': {
@@ -865,7 +963,7 @@ export const pages = {
   },
   'advanced/processes': {
     url: '/server/processes',
-    shots: [{ name: 'list', alt: 'Process Manager listing system processes with their PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true } }],
+    shots: [{ name: 'list', alt: 'Process Manager listing system processes with their PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', viewportHeight: 1000, crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true } }],
   },
   'advanced/reboot': {
     url: '/server/reboot',
@@ -882,7 +980,7 @@ export const pages = {
     url: '/server/ssh',
     shots: [
       { name: 'basic', alt: 'SSH Access page on the Basic tab with the SSH port, root login, password and public key authentication settings', crop: 'content' },
-      { name: 'advanced', alt: 'SSH Access Advanced tab with the sshd configuration editor', prepare: clickAlpine("tab = 'advanced'", 1200), crop: { content: 'main', maxHeight: 900 } },
+      { name: 'advanced', alt: 'Config file section of the SSH Access page with the sshd_config editor', prepare: cardOf('Config file'), crop: { from: '[data-shot=card]', pad: 12 } },
     ],
   },
   'advanced/swap': {

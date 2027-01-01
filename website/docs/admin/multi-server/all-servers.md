@@ -10,8 +10,8 @@ Click the server name at the top of the sidebar and pick a server. Every page yo
 
 Pages that only make sense for one server, like logs, services or resource usage, also have a server picker, so you can look at another server without switching.
 
-![Server menu at the top of the sidebar listing the master and two slaves](/img/openadmin-screenshots/multi-server/server-menu.png#gh-light-mode-only)
-![Server menu at the top of the sidebar listing the master and two slaves](/img/openadmin-screenshots/multi-server/server-menu_dark.png#gh-dark-mode-only)
+![Server menu at the top of the sidebar listing the master and the slaves, one offline and one paused](/img/openadmin-screenshots/multi-server/server-menu.png#gh-light-mode-only)
+![Server menu at the top of the sidebar listing the master and the slaves, one offline and one paused](/img/openadmin-screenshots/multi-server/server-menu_dark.png#gh-dark-mode-only)
 
 ## Data from all servers
 

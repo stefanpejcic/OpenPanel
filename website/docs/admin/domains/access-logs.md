@@ -14,7 +14,7 @@ Use **Domains > Access logs** to see all domains, and click **View log** next to
 
 You can sort the table by domain, user, last request or size, for example to find the busiest domains. It shows 100 domains per page.
 
-You can also open a domain's log by clicking **View access log** in a domain's actions menu (`⋮`) under **Domains > Manage Domains**. Only administrators can open it.
+You can also open a domain's log by clicking **View access log** in the **More** menu of a domain under **Domains > Manage Domains**. Only administrators can open it.
 
 ## Log of a domain
 

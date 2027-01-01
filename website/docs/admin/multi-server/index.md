@@ -10,8 +10,8 @@ Every server stays a complete OpenPanel install with its own users, domains, mai
 
 All of this is under **Dashboard > Multi-server** on the master.
 
-![Dashboard > Multi-Server on the master with the Servers table and the Add server form](/img/openadmin-screenshots/multi-server/cluster-page.png#gh-light-mode-only)
-![Dashboard > Multi-Server on the master with the Servers table and the Add server form](/img/openadmin-screenshots/multi-server/cluster-page_dark.png#gh-dark-mode-only)
+![Dashboard > Multi-Server on the master with the totals of the cluster and the Servers table](/img/openadmin-screenshots/multi-server/cluster-page.png#gh-light-mode-only)
+![Dashboard > Multi-Server on the master with the totals of the cluster and the Servers table](/img/openadmin-screenshots/multi-server/cluster-page_dark.png#gh-dark-mode-only)
 
 - [Add servers](add-servers) with a join code, or with an install command on a new VPS.
 - [Work with all servers](all-servers): switch servers, see data from all of them and apply settings everywhere.

@@ -18,9 +18,9 @@ The DNS zone editor in OpenAdmin is only shown in the **Domains** sidebar group 
 2. The page lists every domain on the server with its owner, whether it has a zone file, the number of records in it and when the zone was last changed. Type in the search box to filter by domain or owner, or click a column header to sort by domain, owner, zone, records or last change, then click **Edit zone** next to the domain. Domains marked **No zone file** have no file in the BIND zones directory, so they aren't served by the local DNS server.
    ![DNS zone editor listing the domains with their owner, zone file, record count and last change](/img/openadmin-screenshots/domains/dns-list.png#gh-light-mode-only)
    ![DNS zone editor listing the domains with their owner, zone file, record count and last change](/img/openadmin-screenshots/domains/dns-list_dark.png#gh-dark-mode-only)
-3. Make your changes in the editor and click **Save** when done.
-   ![DNS zone editor showing the zone file of a domain with the Save button](/img/openadmin-screenshots/domains/dns-edit.png#gh-light-mode-only)
-   ![DNS zone editor showing the zone file of a domain with the Save button](/img/openadmin-screenshots/domains/dns-edit_dark.png#gh-dark-mode-only)
+3. Change the records in the table, or switch to **File** to edit the zone file itself. Click **Save** when done.
+   ![DNS zone editor showing the records of a domain, the Records and File switch and the Save button](/img/openadmin-screenshots/domains/dns-edit.png#gh-light-mode-only)
+   ![DNS zone editor showing the records of a domain, the Records and File switch and the Save button](/img/openadmin-screenshots/domains/dns-edit_dark.png#gh-dark-mode-only)
 
 Before overwriting the zone file, OpenAdmin automatically creates a temporary backup of the previous version. The new content is validated (`named-checkzone`) before it is applied:
 
