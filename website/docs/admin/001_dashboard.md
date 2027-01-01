@@ -8,7 +8,7 @@ The dashboard page is the hub of the OpenAdmin interface and provides the overvi
 
 The dark part at the top says the most important thing about the server in one sentence, with a button to the page where you can act on it. For example, a service is down, a disk is almost full, certificates couldn't renew, an account has no backup, the OS support or the Enterprise license ends soon, or the server needs a reboot. What else is waiting is listed next to the button. When nothing needs your attention it says **Everything is running**. Next to the drawing of the server are the current **CPU**, **Memory**, **Disk** and **Web connections**, they refresh on their own.
 
-Problems come from unread [notifications](/docs/admin/notifications/): critical ones from the last 7 days first, then warnings from the last 24 hours. One goes away when the problem is resolved, or when you mark the notification as read or snooze it. Notifications that are only news, like a reboot, a login from a new IP address or a changed account, are not shown there. Resellers see only their own welcome line.
+Resellers see only their own welcome line.
 
 For administrator accounts, the dashboard also displays a summary bar with counts for **Servers**, **Containers**, **Users**, **Domains**, **Websites**, **Packages**, and **Emails** (each showing current usage against the license's limit, if any). Reseller accounts instead see their own **OpenPanel accounts** and **Disk space used** usage against the limits set by the administrator.
 
@@ -17,15 +17,42 @@ For administrator accounts, the dashboard also displays a summary bar with count
 
 ## What needs you first
 
-The top of the dashboard says in one sentence what this server needs the most right now, with a button that takes you to it. If more is waiting, up to three other things are listed under the button. When there is nothing to do, it says so.
+The top of the dashboard says in one sentence what this server needs the most right now, with a button to the page where you fix it. Three other things are listed under the button, and **N more** opens the rest. When there is nothing to do, it says so.
 
-It covers, by urgency:
+The most serious problem is always first, no matter which one is newer:
 
-- the most urgent unread [notification](/docs/admin/notifications/), for example a service that is down,
-- a disk that is almost full and checks that failed,
-- certificates, a license, a PHP version or an operating system that end soon, with a line that shows how much time is left,
-- backups that haven't run for a while,
-- a restart that is needed to finish a kernel update.
+1. The database of OpenPanel doesn't answer.
+2. Websites are down: Caddy or Podman doesn't work, or a domain transfer was interrupted.
+3. OpenPanel, the DNS server or the mail server is down, or services of some accounts don't work.
+4. Another server of a [multi-server](/docs/admin/multi-server/) cluster doesn't answer or has a stopped service.
+5. A disk is 95% full or more.
+6. A disk reports that it is failing.
+7. The health check of the services (`opencli sentinel`) hasn't run for 45 minutes or didn't finish.
+8. The Enterprise license is not active.
+9. A certificate has expired.
+10. A certificate expires in 3 days or less.
+11. Account backups fail: no good one for 2 days or more after a scheduled run, or more than half of the accounts failed.
+12. Malicious files were found and left in place, the firewall is off, or the real-time scan doesn't work.
+13. The operating system gets no more security updates, or stops getting them within 14 days.
+14. An update of OpenPanel failed, phpMyAdmin is down, and every other critical notification.
+15. A disk is 80% full or more.
+16. Other warnings, for example about memory, nameservers or a backup that failed for a few accounts.
+17. A restart is needed to finish a kernel update.
+18. Security updates of the system have been waiting for 2 days or more.
+19. The Enterprise license ends soon or its payment is late.
+20. A certificate expires within 14 days, or expired on a domain that probably points to another server.
+21. A health check still fails after its notification was marked as read.
+22. On Enterprise, account backups are not set up and there is an account older than a week.
+23. Support for the operating system ends within 90 days.
+24. Support for a PHP version that domains use ends within 90 days.
+
+Good to know:
+
+- Critical [notifications](/docs/admin/notifications/) are shown for 7 days and warnings for 24 hours after they were last seen, until the problem is resolved or you mark them as read or snooze them. Full disks, certificates, backups, the license and the other servers are looked at directly, so they stay until they're fixed.
+- News, like a reboot, a login from a new IP address or a changed account, is not shown here.
+- A service you turned off and a paused server of the cluster are not problems.
+- If the health check stopped, the text says since when nothing was checked.
+- Certificates, backups, the license and system updates are looked up in the background, so a fix can take up to an hour to show. For certificates and updates, run the check in the [Security center](/docs/admin/security/center/) to see it right away.
 
 The server next to it is drawn with its real numbers: the processor, memory, disks and network light up as they're used, and turn yellow or red near the limit. Point at **CPU**, **Memory**, **Disk** or **Web connections** to see that part, or click it to open its page.
 
