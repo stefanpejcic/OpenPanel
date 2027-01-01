@@ -10,6 +10,7 @@
     </header>
 </div>
 
+<script defer src="{{static "js/no-match.js"}}"></script>
 {{if .Groups}}
 
 <section aria-label="{{.T.Get "Websites Table"}}" x-data="{
@@ -416,6 +417,7 @@ c6.183-2.355,12.954,0.883,15.31,7.066c7.066,19.138,10.6,39.453,10.6,60.063C653.7
                 </tbody>
             </table>
         </div>
+        <p hidden data-no-match="#sites-table" role="status" class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "Nothing matches."}} <button type="button" @click="searchQuery = ''" class="ml-1 font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Show all"}}</button></p>
     </div>
 
     {{template "bulk_btn_style"}}

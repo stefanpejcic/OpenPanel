@@ -119,7 +119,15 @@
                     </td>
 
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
-                        <div class="flex justify-end gap-2">
+                        <div class="relative flex justify-end sm:hidden" x-data="rowMenu" @click.outside="close()" @keydown.escape="close()">
+                            <button type="button" x-ref="btn" @click="toggle()" :aria-expanded="open" aria-haspopup="menu" aria-label="{{$.T.Get "Actions"}} {{$row.Address}}" class="inline-flex size-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2"><i class="ri-more-2-fill text-lg" aria-hidden="true"></i></button>
+                            <div x-ref="menu" x-show="open" :style="pos" x-cloak role="menu" class="z-50 w-56 rounded-md border border-gray-200 bg-white p-1 text-left shadow-xl dark:border-gray-800 dark:bg-gray-950">
+                                {{if $.UserAllowed.webmail}}<a role="menuitem" href="/webmail/{{$row.Address}}" target="_blank" class="flex w-full items-center gap-2 rounded px-2 py-2.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-mail-open-line text-base leading-none" aria-hidden="true"></i>{{$.T.Get "Webmail"}}</a>{{end}}
+                                <a role="menuitem" href="/emails/info/{{$row.Address}}" class="flex w-full items-center gap-2 rounded px-2 py-2.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-smartphone-line text-base leading-none" aria-hidden="true"></i>{{$.T.Get "Connect devices"}}</a>
+                                <a role="menuitem" href="/emails/edit/{{$row.Address}}" class="flex w-full items-center gap-2 rounded px-2 py-2.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-settings-3-line text-base leading-none" aria-hidden="true"></i>{{$.T.Get "Manage"}}</a>
+                            </div>
+                        </div>
+                        <div class="hidden justify-end gap-2 sm:flex">
                             {{if $.UserAllowed.webmail}}
                             <a href="/webmail/{{$row.Address}}" target="_blank" data-email="{{$row.Address}}" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60"><i class="ri-external-link-line text-gray-500" aria-hidden="true"></i> {{$.T.Get "Webmail"}}</a>
                             {{end}}
@@ -134,6 +142,7 @@
             </tbody>
         </table>
     </div>
+    <p hidden data-no-match="#email-accounts" role="status" class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "Nothing matches."}} <button type="button" @click="searchQuery = ''; statusFilter = 'all'" class="ml-1 font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Show all"}}</button></p>
 {{template "bulk_bar" .}}
 </div>
 </section>
@@ -189,6 +198,7 @@ document.addEventListener('keydown', (e) => {
 if (window.registerShortcut) registerShortcut(['N'], {{toJSON (.T.Get "Add new email account")}});
 </script>
 <script src="{{static "js/table-sort.js"}}"></script>
+<script defer src="{{static "js/no-match.js"}}"></script>
 
 <!-- END templates/emails/accounts.html -->
 

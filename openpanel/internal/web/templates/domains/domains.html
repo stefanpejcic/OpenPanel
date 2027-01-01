@@ -299,6 +299,7 @@
             </tbody>
         </table>
     </div>
+    <p hidden data-no-match="#domains-table" role="status" class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "Nothing matches."}} <button type="button" @click="searchQuery = ''; Object.keys(filters).forEach(k => filters[k] = 'all')" class="ml-1 font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Show all"}}</button></p>
 
     <!-- row menus live outside the scrolling table so they don't get clipped -->
     {{$root := .}}
@@ -455,6 +456,7 @@ document.addEventListener('keydown', (e) => {
 if (window.registerShortcut) registerShortcut(['N'], '{{.T.Get "Add new domain"}}');
 </script>
 <script src="{{static "js/table-sort.js"}}"></script>
+<script defer src="{{static "js/no-match.js"}}"></script>
 {{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
 <script src="{{static "js/charts.js"}}"></script>
 <script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
