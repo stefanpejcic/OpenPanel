@@ -36,7 +36,7 @@ func needsCurrentPassword(ctx context.Context, a *appctx.App, sess *sessions.Ses
 	return err != nil || time.Since(at) > noPasswordLoginFresh
 }
 
-// checkCurrentPassword returns why the change is refused, empty when it can go on. Attempts count into the login limit.
+// checkCurrentPassword returns why the change is refused, empty when it can go on. Wrong attempts count into the login limit.
 func checkCurrentPassword(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username string) string {
 	if !needsCurrentPassword(r.Context(), a, sess, userID) {
 		return ""
@@ -56,5 +56,6 @@ func checkCurrentPassword(a *appctx.App, r *http.Request, sess *sessions.Session
 		}
 		return web.Tr(a, r, "The current password is wrong, nothing was changed.")
 	}
+	newLoginRateLimiter(a).Forget(reqip.ClientIP(r))
 	return ""
 }

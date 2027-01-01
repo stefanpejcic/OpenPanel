@@ -61,6 +61,15 @@ func (l *loginRateLimiter) Allow(ip string) bool {
 	return w.count <= l.limit
 }
 
+// Forget takes back one counted attempt, the limit on the account page is for wrong passwords only
+func (l *loginRateLimiter) Forget(ip string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if w := l.windows[limitKey(ip)]; w != nil && w.count > 0 {
+		w.count--
+	}
+}
+
 // limitKey is the address limits are counted for, an IPv6 visitor has a whole /64 to pick from
 func limitKey(ip string) string {
 	a, err := netip.ParseAddr(ip)

@@ -604,11 +604,14 @@ func renderSSLPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domain
 		return
 	}
 	data := SSLPageData{LayoutData: layout, DomainName: domainName, CurrentSetting: currentSetting, Keys: keys, Domains: domainsList, Certs: certs}
-	if domainName != "" && data.CurrentSetting != "autossl" && data.CurrentSetting != "custom ssl" {
+	if domainName != "" && data.CurrentSetting != "custom ssl" {
 		https := isRewriteCondEnabled(r.Context(), a, domainName).HTTPS
 		data.Pending = https == "Automatic" && readSSLCertInfo(domainName, https).Problem == "missing"
 	}
-	files, leaf := splitCertFiles(strings.TrimSpace(keys))
+	if data.Pending {
+		data.Keys = "" // only Caddy's own temporary certificate
+	}
+	files, leaf := splitCertFiles(strings.TrimSpace(data.Keys))
 	data.Files, data.Cert = files, describeCert(leaf, time.Now(), func(s string) string { return web.Tr(a, r, s) })
 	if domainName == "" {
 		data.Picks = sslPicks(r.Context(), a, domainsList)

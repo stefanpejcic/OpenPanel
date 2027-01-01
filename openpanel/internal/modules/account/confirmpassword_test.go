@@ -102,6 +102,16 @@ func TestCurrentPasswordSharesTheLoginLimit(t *testing.T) {
 	}
 }
 
+func TestRightPasswordsDontUseUpTheLimit(t *testing.T) {
+	a := confirmApp(t)
+	sess := loggedIn(a, "7", "password", 0)
+	for i := range 10 {
+		if msg := checkCurrentPassword(a, confirmRequest("203.0.113.5", "right-password"), sess, 7, "demo"); msg != "" {
+			t.Fatalf("change %d: %q", i+1, msg)
+		}
+	}
+}
+
 func TestAccountPageRefusesAWrongCurrentPassword(t *testing.T) {
 	a := confirmApp(t)
 	r := confirmRequest("203.0.113.4", "")
