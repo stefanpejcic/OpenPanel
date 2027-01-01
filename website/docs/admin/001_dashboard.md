@@ -57,7 +57,7 @@ The dashboard flags problems it finds above or inside the related widget:
 
 ## Onboarding
 
-On a new server OpenAdmin opens a setup (`/onboarding`) after the first login. It takes you through everything a server needs before the first account, one step at a time, and you can skip any of them.
+On a new server OpenAdmin opens a setup wizard (`/onboarding`) after the first login. It takes you through everything a server needs before the first account, one step at a time, and you can skip any of them.
 
 If the server was already set up from the terminal, with a domain, an address for alerts and at least one account, the dashboard opens instead. Resellers never see the setup.
 
