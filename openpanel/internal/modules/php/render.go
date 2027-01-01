@@ -263,7 +263,7 @@ func renderPHPInfoPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ve
 	}
 	data := PHPInfoPageData{LayoutData: layout, Version: version, Service: service, FileContent: fileContent, Sections: parsePHPInfo(fileContent), InstalledVersions: installedVersions}
 	if version == "" {
-		data.VersionPicks = versionPicks(requestVersions(a, r), installedVersions)
+		data.VersionPicks = accountPicks(a, r, installedVersions)
 	}
 	if err := infoPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - info template render error: %v", err)
@@ -303,7 +303,7 @@ func renderPHPIniEditorPage(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		FileContent: fileContent, InstalledVersions: installedVersions, Issues: issues,
 	}
 	if version == "" {
-		data.VersionPicks = versionPicks(requestVersions(a, r), installedVersions)
+		data.VersionPicks = accountPicks(a, r, installedVersions)
 	}
 	_, data.WebServer = envLabels(injectedData)
 	if userContext, _ := injectedData["context"].(string); userContext != "" && version != "" {
@@ -332,7 +332,7 @@ func renderPHPOptionsSelectPage(a *appctx.App, w http.ResponseWriter, r *http.Re
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := PHPOptionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(requestVersions(a, r), installedVersions)}
+	data := PHPOptionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: accountPicks(a, r, installedVersions)}
 	if err := optionsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - options select template render error: %v", err)
 	}
@@ -368,7 +368,7 @@ func renderPHPExtensionsSelectPage(a *appctx.App, w http.ResponseWriter, r *http
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := PHPExtensionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: versionPicks(requestVersions(a, r), installedVersions)}
+	data := PHPExtensionsPageData{LayoutData: layout, InstalledVersions: installedVersions, VersionPicks: accountPicks(a, r, installedVersions)}
 	if err := extensionsPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - extensions select template render error: %v", err)
 	}

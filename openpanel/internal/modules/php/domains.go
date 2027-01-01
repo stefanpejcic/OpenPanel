@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -82,18 +83,49 @@ type PHPVersionPick struct {
 	Version string
 	Level   string
 	Label   string
+	Domains int // domains that run on it
 }
 
 // versionPicks lists the installed versions newest first with their support level
-func versionPicks(data map[string]VersionInfo, installed []string) []PHPVersionPick {
+func versionPicks(data map[string]VersionInfo, installed []string, used map[string]int) []PHPVersionPick {
 	sorted := append([]string(nil), installed...)
 	sortVersionsDesc(sorted)
 	picks := make([]PHPVersionPick, 0, len(sorted))
 	for _, v := range sorted {
 		level, label := classifyPHPVersionLevel(v, data)
-		picks = append(picks, PHPVersionPick{Version: v, Level: level, Label: statusLabelText(label)})
+		picks = append(picks, PHPVersionPick{Version: v, Level: level, Label: statusLabelText(label), Domains: used[v]})
 	}
+	// the versions sites run on go first, each group stays newest first
+	slices.SortStableFunc(picks, func(a, b PHPVersionPick) int {
+		switch {
+		case a.Domains > 0 && b.Domains == 0:
+			return -1
+		case a.Domains == 0 && b.Domains > 0:
+			return 1
+		}
+		return 0
+	})
 	return picks
+}
+
+// accountPicks is versionPicks with the account's domains counted per version
+func accountPicks(a *appctx.App, r *http.Request, installed []string) []PHPVersionPick {
+	data := requestVersions(a, r)
+	used := map[string]int{}
+	if _, _, userContext, err := auth.Injected(a, r); err == nil {
+		userID, _ := auth.UserID(r)
+		domains, _ := a.AllDomainsForUser(r.Context(), userID)
+		if strings.Contains(strings.ToLower(webserver.GetEnvFileValue(userContext, "WEB_SERVER")), "litespeed") {
+			// OpenLiteSpeed runs every domain on the default version
+			used[strings.TrimPrefix(webserver.GetEnvFileValue(userContext, "DEFAULT_PHP_VERSION"), "php")] = len(domains)
+		} else {
+			_, counts, _ := buildPHPDomainRows(userContext, domains, data)
+			for _, c := range counts {
+				used[c.Version] = c.Count
+			}
+		}
+	}
+	return versionPicks(data, installed, used)
 }
 
 // DomainSwitchHooks run after a domain changes PHP version, crons uses it to move that domain's jobs to the new php-fpm container
