@@ -19,7 +19,7 @@ The gauge shows the current CPU usage as a percentage. It helps you quickly asse
 
 ### Historical Data
 
-To view past CPU usage data, click the **View Usage History** button in the top right corner of the page.
+To view past CPU usage data, click the **View Usage History** button in the page header.
 
 This will open the Historical Resource Usage page that allows you to track historical CPU and memory usage, enabling you to make informed decisions and analyze your server's performance over time.
 

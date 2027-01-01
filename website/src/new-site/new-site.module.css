@@ -2,7 +2,6 @@
     background: var(--np-000);
     color: var(--np-ededed);
     min-height: 100vh;
-    font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     overflow-x: clip; /* not hidden: hidden breaks the sticky header */
 }
@@ -13,110 +12,12 @@
 
 /* huge tight section headlines */
 .display {
-    font-weight: 500;
-    letter-spacing: -0.045em;
+    font-weight: 600;
+    letter-spacing: -0.05em;
     line-height: 1.02;
+    text-wrap: balance;
     color: var(--np-ededed);
     margin: 0;
-}
-
-/* horizontal scan-line blocks used as hero decoration */
-.stripes {
-    position: absolute;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        var(--np-line) 0px,
-        var(--np-line) 1px,
-        transparent 1px,
-        transparent 6px
-    );
-}
-
-/* OpenPanel mark drawn with scan lines (hero background) */
-.mark {
-    position: absolute;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        var(--np-line-strong) 0px,
-        var(--np-line-strong) 1px,
-        transparent 1px,
-        transparent 6px
-    );
-    -webkit-mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
-    mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
-}
-
-/* same scan-line drawing, with the MCP mark (/features/ai/ hero) */
-.mark.mcp {
-    -webkit-mask-image: url(/img/new-site/mcp-mark-mask.svg);
-    mask-image: url(/img/new-site/mcp-mark-mask.svg);
-}
-
-/* fades a stripe layer out towards the bottom and the text */
-.markWrap {
-    position: absolute;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
-    mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
-}
-
-/* hero line sweep: lines sit dim, a bright band runs left -> right -> left over them
-   (same idea as the accordion progress line). The dimming is a page-coloured layer
-   at 60% over the lines with a clear band in the middle; it moves with transform,
-   so the browser animates it on the compositor (a moving mask-position repaints
-   every frame). Over the plain page background the layer is invisible. */
-.density {
-    position: absolute;
-    inset: 0;
-    isolation: isolate; /* keeps the ::after layer under the hero content */
-}
-
-.density::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 200%;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.6;
-    background: linear-gradient(90deg, var(--np-000) 0%, var(--np-000) 44%, transparent 50%, var(--np-000) 56%, var(--np-000) 100%);
-    animation: density 7s ease-in-out infinite alternate;
-    will-change: transform;
-}
-
-/* lines inside the sweep are drawn brighter, the ::after layer keeps them dim outside the band */
-.density .stripes,
-.density .mark {
-    background-image: repeating-linear-gradient(
-        to bottom,
-        var(--np-line-hi) 0px,
-        var(--np-line-hi) 1px,
-        transparent 1px,
-        transparent 6px
-    );
-}
-
-@keyframes density {
-    from { transform: translateX(-50%); }
-    to { transform: translateX(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .density::after { animation: none; transform: translateX(-25%); }
-}
-
-/* torn slices drift sideways and back */
-.drift {
-    animation: drift 6s ease-in-out infinite alternate;
-}
-
-@keyframes drift {
-    from { transform: translateX(-28px); }
-    to { transform: translateX(28px); }
 }
 
 /* app window chrome */
@@ -292,7 +193,7 @@
 }
 .searchPage input[type="search"] {
     width: 100%;
-    border-radius: 9999px;
+    border-radius: 8px;
     border: 1px solid var(--np-262626);
     background: var(--np-050505);
     color: var(--np-ededed);
@@ -524,18 +425,6 @@
     margin: 0 0 24px;
 }
 
-/* blog sales card: dots running towards OpenPanel */
-.hop {
-    animation: hop 1.2s ease-in-out infinite;
-}
-@keyframes hop {
-    0%, 100% { opacity: 0.25; transform: translateX(0); }
-    40% { opacity: 1; transform: translateX(3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hop { animation: none; }
-}
-
 /* header logo: the open side of the box swings shut on hover (hinged on the box's middle edge) */
 .brandLid {
     transform-box: view-box;
@@ -572,19 +461,19 @@
     .heroLid { animation: none; }
 }
 
-/* homepage closing call to action (PinnedFinalCta in home-page.tsx): the section is 260vh
-   tall and its content sticks under the header while the scroll progress --p (0..1, set
-   by JS) plays the steps below. Each step turns --p into its own 0..1 value (--t) */
+/* closing call to action (PinnedFinalCta in ui.tsx): the section is 220vh tall and its content sticks under the
+   header while the scroll progress --p (0..1, set by JS) plays the steps below. Each step turns --p into its own
+   0..1 value (--t) */
 .closer {
     --p: 0;
     position: relative;
-    height: 260vh;
+    height: 220vh;
+    margin-bottom: 40px;
 }
-.closerStick {
+.closer .closerStick {
     position: sticky;
-    top: 68px;
-    height: calc(100vh - 68px);
-    overflow: hidden;
+    top: 80px;
+    height: calc(100vh - 92px);
     display: flex;
     align-items: center;
 }
@@ -602,19 +491,21 @@
     transform: translateY(calc(-50% - var(--t) * 120px)) scale(calc(1 - var(--t) * 0.08));
     pointer-events: none;
 }
-/* 2. the OpenPanel mark slides in from the right behind everything (p 0 -> 0.5) */
-.closerMark {
-    --t: clamp(0, calc(var(--p) / 0.5), 1);
+/* 2. the server comes in from the right behind everything (p 0.15 -> 0.45); in FinalCta it is just there */
+.closerArt {
     position: absolute;
-    top: 50%;
-    right: -120px;
-    width: 760px;
-    height: 780px;
-    pointer-events: none;
-    opacity: calc(0.15 + var(--t) * 0.45);
-    transform: translate(calc((1 - var(--t)) * 70%), -50%);
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    z-index: -1;
+    top: 1rem;
+    right: max(-4rem, calc(50% - 47rem));
+    width: min(46%, 42rem);
+}
+.closer .closerArt {
+    --t: clamp(0, calc((var(--p) - 0.15) / 0.3), 1);
+    opacity: var(--t);
+    transform: translateX(calc((1 - var(--t)) * 9rem));
+}
+@media (max-width: 959px) {
+    .closerStick .closerArt, .closerArt { position: static; width: auto; height: 13rem; margin: -1rem -3rem 2rem; }
 }
 /* 3. the answer flies in from the right and grows (p 0.22 -> 0.48) */
 .closerAnswer {
@@ -636,42 +527,34 @@
 
 /* narrow or short screens and reduced motion: the plain section, nothing sticks or moves */
 @media (max-width: 959px), (max-height: 719px), (prefers-reduced-motion: reduce) {
-    .closer { height: auto; padding: 12rem 0; }
-    .closerStick { position: static; height: auto; overflow: visible; display: block; }
-    .closerQuestion,
-    .closerMark { display: none; }
+    .closer { height: auto; padding: 6rem 0 0; }
+    .closer .closerStick { position: relative; top: 0; height: auto; padding: 4rem 0 3rem; display: block; }
+    .closerQuestion { display: none; }
+    .closer .closerArt,
     .closerAnswer,
     .closerCard1,
     .closerCard2 { opacity: 1; transform: none; }
 }
 
 /* security page layer drawings: traffic moving along the lines, a scan line over the files */
-.secArt .secFlow { animation: secDash 1.6s linear infinite; }
+/* security-art.tsx */
+.secArt .secGo { offset-rotate: 0deg; offset-distance: 60%; animation: secGo 3s linear infinite; }
 .secArt .secFlowBad { animation: secDash 1.2s linear infinite; }
-.secArt .secHit { animation: secDash 0.9s linear infinite; }
-.secArt .secScan { animation: secScan 4.5s ease-in-out infinite; }
-.secArt .secScanX { animation: secScanX 6s ease-in-out infinite; }
+.secArt .secScan { animation: secScan 1.4s ease-in-out infinite alternate; }
 .secArt .secBlink { animation: secBlink 1s steps(1) infinite; }
-.secArt .secPulse { animation: secPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.secArt .secSpin { animation: secSpin 0.9s linear infinite; transform-box: fill-box; transform-origin: center; }
-.secArt .secDraw { animation: secDraw 7s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
-@keyframes secDraw { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
-.secArt .secFill { animation: secFill 6s ease-in-out infinite; }
-.secArt .secFillBar { animation: secFillBar 6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
-.secArt .secFillShow { animation: secFillShow 6s ease-in-out infinite; }
-.secArt .secFillEdge { animation: secFillEdge 6s ease-in-out infinite; }
-@keyframes secFill { 0%, 100% { transform: translateY(196px); } 55%, 85% { transform: translateY(0); } }
-@keyframes secFillBar { 0%, 100% { transform: scaleX(0.25); fill: var(--np-a1a1a1); } 48% { fill: var(--np-a1a1a1); } 55%, 85% { transform: scaleX(1); fill: #e5484d; } }
-@keyframes secFillShow { 0%, 50%, 92%, 100% { opacity: 0; } 56%, 85% { opacity: 1; } }
-@keyframes secFillEdge { 0%, 48%, 95%, 100% { stroke: var(--np-333); stroke-opacity: 1; } 55%, 85% { stroke: #e5484d; stroke-opacity: 0.7; } }
+.secArt .secBreathe { animation: secBreathe 3s ease-in-out infinite alternate; }
+.secArt .secSweep { animation: secSweep 7s ease-in-out infinite alternate; }
+.secArt .secSweepWide { animation: secSweepWide 9s ease-in-out infinite alternate; }
+@keyframes secGo { 0% { offset-distance: 0%; opacity: 0; } 10%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 @keyframes secDash { to { stroke-dashoffset: -24; } }
-@keyframes secScanX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(516px); } }
+@keyframes secScan { to { transform: translateY(80px); } }
 @keyframes secBlink { 50% { opacity: 0; } }
-@keyframes secPulse { 50% { opacity: 0.4; } }
-@keyframes secSpin { to { transform: rotate(360deg); } }
-@keyframes secScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(189px); } }
+@keyframes secBreathe { from { opacity: 0.55; } }
+/* along the y and the x axis of the drawing: 262 and 510 units */
+@keyframes secSweep { to { transform: translate(-227px, 131px); } }
+@keyframes secSweepWide { to { transform: translate(442px, 255px); } }
 @media (prefers-reduced-motion: reduce) {
-    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin, .secArt .secDraw, .secArt .secFill, .secArt .secFillBar, .secArt .secFillShow, .secArt .secFillEdge { animation: none; }
+    .secArt :is(.secGo, .secFlowBad, .secScan, .secBlink, .secBreathe, .secSweep, .secSweepWide) { animation: none; }
 }
 
 /* homepage "Your brand, not ours": the new brand name fades in, also the tools in home-panel.tsx */
@@ -784,13 +667,21 @@
     }
 }
 
-/* desk-scene.tsx: pinned under the header at the top of the solutions pages, the drawing over the whole width and the text
-   on the left. Narrow or low screens and reduced motion get a still picture and the list of steps. */
-.desk { display: none; }
+/* desk-scene.tsx: the first screen of the solutions pages, pinned under the header, the text on the left and the drawing next
+   to it. Narrow or low screens and reduced motion get a still picture and the list of steps. */
+.deskPin { overflow: hidden; }
+.deskPin > .scStageDesk, .deskSteps { display: none; }
+.deskTitle { pointer-events: auto; }
 @media (min-width: 1100px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
-    .desk { display: block; position: relative; }
-    .deskPin { position: sticky; top: 68px; height: calc(100vh - 68px); overflow: hidden; }
-    .deskFlat { display: none; }
+    .desk { position: relative; height: calc(100vh - 68px + var(--desk-scroll)); }
+    .deskPin { position: sticky; top: 68px; height: calc(100vh - 68px); }
+    .deskPin > .scStageDesk { display: block; }
+    .deskSteps { display: flex; position: absolute; inset: 0; }
+    .deskTitle { width: 640px; }
+    .deskTitle p { max-width: 530px; }
+    .deskGone { visibility: hidden; opacity: 0; transform: translateY(-1rem); }
+    .deskFirst { position: absolute; top: var(--desk-first); }
+    .deskFlat, .deskStill { display: none; }
     .scStageDesk {
         position: absolute; inset: 0; height: auto; margin: 0;
         -webkit-mask: linear-gradient(to right, transparent calc(var(--desk-left, 0px) - 40px), #000 calc(var(--desk-left, 0px) + 50px)), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
@@ -800,44 +691,54 @@
     }
 }
 
+/* graphite in both modes, the gradients are in SceneDefs (container-scene.tsx) */
 .scStage, .scFlight, .scFlat {
-    --sc-line: #7a7a7a;
-    --sc-soft: #4a4a4a;
-    --sc-top: #1f1f1f;
-    --sc-left: #141414;
-    --sc-right: #0b0b0b;
-    --sc-green-top: #143a22;
-    --sc-green-left: #0e2a18;
-    --sc-green-right: #0a1f12;
-    --sc-red: #e5484d;
-    --sc-green: var(--np-3ecf72);
+    --sc-line: #8a8a8a;
+    --sc-soft: #5a5a5a;
+    --sc-top: #3a3a3a;
+    --sc-left: #2a2a2a;
+    --sc-right: #1b1b1b;
+    --sc-green-top: #1f5a45;
+    --sc-green-left: #174334;
+    --sc-green-right: #103126;
+    --sc-red: #f87171;
+    --sc-green: #34d399;
 }
-html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight, html[data-theme="light"] .scFlat {
-    --sc-line: #6b6b6b;
-    --sc-soft: #b4b4b4;
-    --sc-top: #fff;
-    --sc-left: #f4f4f4;
-    --sc-right: #e8e8e8;
-    --sc-green-top: #eefaf2;
-    --sc-green-left: #dcf3e4;
-    --sc-green-right: #cbead6;
+/* what is written on the objects is light in both modes, the labels around them follow the page */
+.scStage svg, .scFlight {
+    --np-000: #0d0d0d;
+    --np-6b6b6b: #949494;
+    --np-8a8a8a: #a3a3a3;
+    --np-a1a1a1: #c4c4c4;
+    --np-d4d4d4: #dedede;
+    --np-ededed: #fafafa;
+    --np-3ecf72: #34d399;
 }
 .scStage svg { display: block; }
 .scFlight { position: fixed; inset: 0; z-index: -1; pointer-events: none; visibility: hidden; }
 .scStage svg path, .scStage svg polygon, .scStage svg ellipse, .scFlight path, .scFlight polygon, .scFlight ellipse, .scFlat path, .scFlat polygon, .scFlat ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; stroke-linejoin: round; }
-.scTop, .scLeft, .scRight, .scFront { stroke: var(--sc-line); }
-.scTop { fill: var(--sc-top); }
-.scLeft { fill: var(--sc-left); }
-.scRight { fill: var(--sc-right); }
-.scFront { fill: var(--sc-left); }
+.scTop, .scLeft, .scRight, .scFront, .scRound { stroke: rgb(255 255 255 / 0.1); }
+.scTop { fill: url(#sc-top); }
+.scLeft, .scFront { fill: url(#sc-left); }
+.scRight { fill: url(#sc-right); }
+.scRound { fill: url(#sc-round); }
+.scRim { fill: none; stroke: rgb(255 255 255 / 0.4); }
+.scShade { fill: rgb(0 0 0 / 0.38); stroke: none; }
+.scWell { fill: #101010; stroke: rgb(255 255 255 / 0.1); }
+.scLit { fill: url(#sc-gtop); stroke: none; }
+.scStage svg path.scVent, .scFlight path.scVent, .scFlat path.scVent { fill: none; stroke: #0a0a0a; stroke-width: 3; stroke-linecap: round; vector-effect: none; }
+.scRing { fill: none; stroke: var(--sc-green); opacity: 0.75; }
+.scHalo { fill: var(--sc-green); opacity: 0.22; stroke: none; }
 .scLine { fill: none; stroke: var(--sc-soft); }
 .scCut { fill: none; stroke: var(--sc-line); }
-.scGrid { fill: none; stroke: var(--np-1c1c1c); }
+.scGrid { fill: none; stroke: rgb(255 255 255 / 0.045); }
+html[data-theme="light"] .scGrid { stroke: none; }
 .scText { fill: var(--np-a1a1a1); font-family: var(--ifm-font-family-monospace); }
 .scText.scInk { fill: var(--np-ededed); }
 .scText.scOk { fill: var(--sc-green); }
 .scText.scOver { fill: var(--sc-over); }
-.scLed, .scDot, .scPacket { fill: var(--sc-green); stroke: none; }
+.scLed { fill: var(--sc-green); stroke: none; }
+.scDot, .scPacket { fill: var(--sc-green); stroke: rgb(52 211 153 / 0.28); stroke-width: 5; paint-order: stroke; vector-effect: non-scaling-stroke; rx: 2px; }
 /* cache-scene.tsx: requests that go past Varnish to PHP */
 .scPass { fill: var(--np-ededed); stroke: none; }
 .scPageLines { fill: none; stroke: var(--np-000); }
@@ -848,16 +749,16 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight, html[data
 .scStage svg path.scRoute { fill: none; stroke: var(--sc-green); stroke-width: 2.5; vector-effect: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .scStage svg path.scRouteAsk { stroke: var(--sc-line); stroke-width: 1.5; }
 .scScreen .scRight { fill: var(--np-000); }
-.scApp[data-live] .scTop { fill: var(--sc-green-top); }
-.scApp[data-live] .scLeft { fill: var(--sc-green-left); }
-.scApp[data-live] .scRight { fill: var(--sc-green-right); }
-.scApp[data-live] :is(.scTop, .scLeft, .scRight) { stroke: var(--sc-green); transition: fill 0.4s, stroke 0.4s; }
+.scApp[data-live] .scTop { fill: url(#sc-gtop); }
+.scApp[data-live] :is(.scLeft, .scFront) { fill: url(#sc-gleft); }
+.scApp[data-live] .scRight { fill: url(#sc-gright); }
+.scApp[data-live] .scWell { fill: #0c2a20; }
+.scApp[data-live] .scRim { stroke: #a7f3d0; }
 .scApp[data-live] .scLine { stroke: color-mix(in srgb, var(--sc-green) 45%, transparent); }
 /* desk-scene.tsx: a website in trouble */
-.scApp[data-bad] .scTop { fill: color-mix(in srgb, var(--sc-red) 34%, var(--sc-top)); }
-.scApp[data-bad] .scLeft { fill: color-mix(in srgb, var(--sc-red) 24%, var(--sc-left)); }
-.scApp[data-bad] .scRight { fill: color-mix(in srgb, var(--sc-red) 18%, var(--sc-right)); }
-.scApp[data-bad] :is(.scTop, .scLeft, .scRight) { stroke: var(--sc-red); }
+.scApp[data-bad] .scTop { fill: url(#sc-rtop); }
+.scApp[data-bad] :is(.scLeft, .scFront) { fill: url(#sc-rleft); }
+.scApp[data-bad] .scRight { fill: url(#sc-rright); }
 .scApp[data-bad] .scLed { fill: var(--sc-red); }
 /* desk-scene.tsx: the person at the desk and the plant. Limbs are thick lines with a thicker one behind as their edge */
 :is(.scStage, .scFlat) path:is(.scLimb, .scLimbEdge) { fill: none; vector-effect: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -918,16 +819,19 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight, html[data
 @keyframes scRide { from { transform: translate(-14px, 1px); } 50% { transform: translate(2px, -3px); } to { transform: translate(18px, 1px); } }
 @media (prefers-reduced-motion: reduce) { .scLaser, .scCatHead, .scTail, .scRoad, .scRide, .scBulb, .scFall, .scGust, .scClouds, .scGlow, .scDrift { animation: none; } }
 /* our price on the homepage: see-through, white lines on dark and black on light */
-.scOurs .scTop { fill: color-mix(in srgb, var(--np-ededed) 20%, transparent); }
-.scOurs .scLeft { fill: color-mix(in srgb, var(--np-ededed) 12%, transparent); }
-.scOurs .scRight { fill: color-mix(in srgb, var(--np-ededed) 6%, transparent); }
-.scOurs :is(.scTop, .scLeft, .scRight) { stroke: var(--np-ededed); }
-.scGlass { fill: color-mix(in srgb, var(--np-ededed) 4%, transparent); stroke: var(--sc-line); }
+.scBad .scTop { fill: url(#sc-rtop); }
+.scBad .scLeft { fill: url(#sc-rleft); }
+.scBad .scRight { fill: url(#sc-rright); }
+.scOurs .scTop { fill: url(#sc-gtop); }
+.scOurs .scLeft { fill: url(#sc-gleft); }
+.scOurs .scRight { fill: url(#sc-gright); }
+.scGlass { fill: url(#sc-glass); stroke: rgb(255 255 255 / 0.22); }
+html[data-theme="light"] .scGlass { fill: rgb(20 20 15 / 0.07); stroke: rgb(20 20 15 / 0.35); }
 .scGlassBack { fill: none; stroke: var(--sc-soft); }
 .scGlassRim { fill: none; stroke: var(--sc-line); }
-.scFill { fill: color-mix(in srgb, var(--sc-green) 16%, transparent); stroke: none; }
+.scFill { fill: url(#sc-fill); stroke: none; }
 .scFillTop { fill: color-mix(in srgb, var(--sc-green) 14%, transparent); stroke: var(--sc-green); }
-.scBusy .scFill { fill: color-mix(in srgb, var(--sc-red) 20%, transparent); }
+.scBusy .scFill { fill: url(#sc-full); }
 .scBusy .scFillTop { fill: color-mix(in srgb, var(--sc-red) 18%, transparent); stroke: var(--sc-red); }
 .scBusy[data-full] :is(.scGlass, .scGlassRim) { stroke: var(--sc-red); }
 .scLabel { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
@@ -968,3 +872,8 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight, html[data
 @keyframes artBump { 40% { transform: scale(1.08); } }
 @keyframes artTyping { from { opacity: 0.25; } }
 @keyframes artWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* the billing app's name on the drawing of /features/billing/ changes with a short fade */
+.billShow { animation: billShow .35s ease-out; }
+@keyframes billShow { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .billShow { animation: none; } }

@@ -6,19 +6,19 @@ sidebar_position: 1
 
 The Service Status section allows you to view and control the status of system services and containers running on your server.
 
-![Services page listing system services with their status, version, real name, type, port, monitoring and actions](/img/openadmin-screenshots/services/status-list.png#gh-light-mode-only)
-![Services page listing system services with their status, version, real name, type, port, monitoring and actions](/img/openadmin-screenshots/services/status-list_dark.png#gh-dark-mode-only)
+![Services page listing system services with their status, real name, type, monitoring and actions](/img/openadmin-screenshots/services/status-list.png#gh-light-mode-only)
+![Services page listing system services with their status, real name, type, monitoring and actions](/img/openadmin-screenshots/services/status-list_dark.png#gh-dark-mode-only)
+
+The numbers at the top show how many services are **Running**, **Stopped**, **Start when needed** and **Need attention**. Click one to show only those.
 
 This table provides key details for each service:
 
 * **Service** – Display name of the service.
 * **Status** – Indicates if the service is active (running) or inactive.
-* **Version** – Reserved for the service's current version; not populated in the current release.
 * **Real Name** – Internal service name or container name (e.g., admin for OpenAdmin).
 * **Type** – Identifies whether the service is a `system` process or a `docker` container (shown in the table as "container").
-* **Port** – Reserved for the ports used by the service; not populated in the current release.
 * **Monitoring** – Shows whether the service is actively being monitored and logged.
-* **Action** – Options to start, stop, or restart the service.
+* **Actions** – Start, stop or restart the service, and **Logs** to open its log.
 
 When a start, stop or restart fails, the notice says in one sentence what went wrong, for the common cases: an old container that other containers still depend on, a name or IP address that is still taken, a port in use, a full disk, an image that can't be pulled or a missing container. For a leftover container it includes the command that fixes it, and when another running container holds the service's IP address it names that container so you can stop it. **Show details** opens podman's full output with a **Copy** button.
 

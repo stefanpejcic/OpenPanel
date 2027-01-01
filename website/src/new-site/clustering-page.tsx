@@ -6,7 +6,7 @@ import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import s from "./new-site.module.css";
 import { FleetSweep } from "./fleet-sweep";
-import { Window } from "./flow-kit";
+import { Window, type Panel } from "./flow-kit";
 import { ClusterTerminals } from "./cluster-terminals";
 import { ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
 
@@ -28,6 +28,7 @@ const features = [
         ],
         badges: ["Server menu", "Lists across all servers", "Search everywhere"],
         Visual: ClusterUsers,
+        panel: "ClusterUsers",
         visualAlt: "Users list with accounts from all servers and a Server column and filter",
         link: `${DOCS}all-servers`,
         linkLabel: "Work with all servers",
@@ -44,6 +45,7 @@ const features = [
         ],
         badges: ["Apply on all servers", "Per-server results", "Pause a server"],
         Visual: ClusterApply,
+        panel: "ClusterApply",
         visualAlt: "Settings page with the Apply on all servers box next to Save, and the result on each server",
         link: `${DOCS}all-servers`,
         linkLabel: "Apply settings on all servers",
@@ -61,6 +63,7 @@ const features = [
         ],
         badges: ["Service status per server", "One notification list", "Spam filter of all servers"],
         Visual: ClusterServices,
+        panel: "ClusterServices",
         visualAlt: "Services page with a status column for each server",
         link: `${DOCS}manage-servers`,
         linkLabel: "Manage servers",
@@ -77,11 +80,20 @@ const features = [
         ],
         badges: ["Live move", "No passwords", "Cancel any time"],
         Visual: ClusterMove,
+        panel: "cluster",
         visualAlt: "Move account: the account is copied to another server while its websites stay online, then visitors are forwarded there",
         link: `${DOCS}move-accounts`,
         linkLabel: "Move accounts between servers",
     },
 ];
+
+// the pages of OpenAdmin around the illustrations
+const PANEL: Record<string, Panel> = {
+    cluster: { page: "Multi-server", menu: "dashboard", art: "cluster", admin: true },
+    ClusterUsers: { page: "Users", menu: "users", art: "accounts", admin: true },
+    ClusterApply: { page: "Settings", menu: "settings", art: "settings", admin: true },
+    ClusterServices: { page: "Services", menu: "services", art: "services", admin: true },
+};
 
 const SYNCED = [
     "OpenPanel and OpenAdmin options, like user limits, logs, statistics, apps and the panel template",
@@ -157,7 +169,7 @@ export default function ClusteringPage() {
         <PageShell
             title="Multi-Server Clustering | Manage all your servers from one OpenAdmin | OpenPanel"
             description="OpenPanel Enterprise multi-server clustering: manage users, settings and services of every server from one OpenAdmin, apply settings everywhere, move accounts live between servers and add new servers from the install command. No extra cost."
-            image="/img/blog/multi_server_cover.png"
+            image="/img/og/features/clustering.png"
             activePage="clustering"
             tryIt={false}
         >
@@ -166,7 +178,6 @@ export default function ClusteringPage() {
                 crumb={{ label: "Features", to: "/features/", current: "Multi-server clustering" }}
                 title="Manage all your servers from one OpenAdmin"
                 text="Pick one server as the master and manage users, settings and services of every other server from its OpenAdmin, with one login. Move accounts between servers while they keep running. The price stays the same."
-                wide
             >
                 <PrimaryBtn to="/trial" event="trial_click_clustering_hero" conversion>
                     Start free 30-day trial
@@ -176,7 +187,7 @@ export default function ClusteringPage() {
 
             <section className="pb-8">
                 <Container className="max-w-[1100px]">
-                    <Window alt="Dashboard > Multi-server on the master: totals, the Servers table and a new server joining with the install command">
+                    <Window alt="Dashboard > Multi-server on the master: totals, the Servers table and a new server joining with the install command" panel={PANEL.cluster}>
                         <ClusterOverview />
                     </Window>
                 </Container>
@@ -229,7 +240,7 @@ export default function ClusteringPage() {
                                 </Link>
                             </div>
                             <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                                <Window alt={f.visualAlt} badges={f.badges}>
+                                <Window alt={f.visualAlt} badges={f.badges} panel={PANEL[f.panel]}>
                                     <f.Visual />
                                 </Window>
                             </div>
@@ -255,7 +266,7 @@ export default function ClusteringPage() {
                                 <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Never synced</div>
                                 <div className="mt-5 flex flex-wrap gap-2">
                                     {NEVER.map((n) => (
-                                        <span key={n} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[13px] text-[color:var(--np-ededed)]">
+                                        <span key={n} className="inline-flex items-center gap-1.5 rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[13px] text-[color:var(--np-ededed)]">
                                             <Ico d="M6 6l12 12M18 6L6 18" size={12} className="text-[color:var(--np-6b6b6b)]" />
                                             {n}
                                         </span>
@@ -271,7 +282,7 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="mt-6">
-                        <Window alt="Sync settings with each server, its mode, last sync and differences">
+                        <Window alt="Sync settings with each server, its mode, last sync and differences" panel={PANEL.cluster}>
                             <ClusterSync />
                         </Window>
                     </div>
@@ -294,7 +305,7 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="min-w-0 landing-lg:order-1">
-                        <Window alt="Servers table on the master with each server, its users, load, memory, disk and version, and one server being updated">
+                        <Window alt="Servers table on the master with each server, its users, load, memory, disk and version, and one server being updated" panel={PANEL.cluster}>
                             <ClusterServers />
                         </Window>
                     </div>

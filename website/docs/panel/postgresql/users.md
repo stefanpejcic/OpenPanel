@@ -69,8 +69,8 @@ Built-in PostgreSQL roles (such as `postgres` and the predefined `pg_*` roles) a
 
 Tick the checkbox of one or more users, or the checkbox in the table header to select every user shown by the current search. A bar appears at the bottom of the page with the number selected, a **Clear** link and these actions:
 
-![Two PostgreSQL users selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete](/img/openpanel-screenshots/postgresql/users-bulk.png#gh-light-mode-only)
-![Two PostgreSQL users selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete](/img/openpanel-screenshots/postgresql/users-bulk_dark.png#gh-dark-mode-only)
+![A PostgreSQL user selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete](/img/openpanel-screenshots/postgresql/users-bulk.png#gh-light-mode-only)
+![A PostgreSQL user selected with the bulk actions bar offering Change password, Add to database, Remove from database and Delete](/img/openpanel-screenshots/postgresql/users-bulk_dark.png#gh-dark-mode-only)
 
 | Action | What it does |
 |---|---|

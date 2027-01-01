@@ -60,7 +60,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     {
         title: "Provide details",
         body: (
-            <ul className="m-0 mt-2 pl-5 list-disc flex flex-col gap-1.5 marker:text-[color:var(--np-4a4a4a)]">
+            <ul className="m-0 mt-2 pl-5 list-disc flex flex-col gap-1.5 marker:text-[color:var(--np-6b6b6b)]">
                 <li>Your license key and the destination server IP</li>
                 <li>Source panel name and version</li>
                 <li>Number of accounts to migrate and approximate total disk usage</li>
@@ -137,7 +137,7 @@ export default function MigrationsPage() {
             tryIt={false}
         >
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "Free Migration" }}
+                crumb={{ label: "Solutions", current: "Free Migration" }}
                 title="Free migration to OpenPanel"
                 text="Send us access to your current server and our team moves your websites, databases, email and DNS to OpenPanel at no extra cost. Your old server keeps serving traffic until you switch."
                 note="Included with annual Enterprise licenses · Effective date: October 2026"
@@ -240,7 +240,7 @@ export default function MigrationsPage() {
                 <ol className="list-none m-0 p-0">
                     {STEPS.map((st, i) => (
                         <li key={st.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-7 first:pt-0 first:border-t-0">
-                            <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-4a4a4a)] w-10")}>{i + 1}</span>
+                            <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-6b6b6b)] w-10")}>{i + 1}</span>
                             <div>
                                 <h3 className="m-0 text-[19px] font-normal text-[color:var(--np-ededed)]">{st.title}</h3>
                                 <div className="mt-2 text-[15px] leading-[24px] text-[color:var(--np-a1a1a1)]">{st.body}</div>

@@ -1,8 +1,3 @@
-.docs-wrapper:root,
-.blog-wrapper:root {
-    --primary-font-sans: "Inter Variable", "Inter";
-}
-
 /* Firefox */
 .scrollbar-slim {
     scrollbar-width: thin;

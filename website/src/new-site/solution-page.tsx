@@ -9,7 +9,7 @@ import {
     type SolutionFaq,
     type SolutionPageProps,
 } from "@site/src/refine-theme/solutions-page";
-import { CenterCta, Container, ExtArrow, Faq, FeatureAccordion, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { CenterCta, Container, ExtArrow, Faq, FeatureAccordion, I, Ico, HeroText, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 import { SolutionStats, type Stat } from "./solution-stats";
 import { DeskScene, DeskScreen, DeskStill, type StoryId } from "./desk-scene";
 import { DoingItWrong, type DoingItWrongProps } from "./doing-it-wrong";
@@ -76,9 +76,10 @@ const StepLink = ({ to }: { to: string }) => (
     </Link>
 );
 
-// The drawing at the top of the page: it pins under the header, scrolling zooms from the room into the monitor, then the
-// text comes in on the left and its steps open one by one. Which of the two versions shows is up to the css (.desk)
-const Story = ({ story, title, text, items, also }: SolutionSteps) => {
+// The first screen of the page, dark and as high as the one of the homepage: the title on the left, the room on the right.
+// It pins under the header, scrolling zooms from the room into the monitor and the steps take the place of the title.
+// On narrow and low screens the css (.desk) leaves the title with a still picture, the steps are a list under it
+const Story = ({ story, title, text, items, also, children }: React.PropsWithChildren<SolutionSteps>) => {
     const outer = useRef<HTMLDivElement>(null);
     const pos = useRef(-INTRO);
     const [at, setAt] = useState({ active: 0, fill: 0, shown: false });
@@ -89,7 +90,7 @@ const Story = ({ story, title, text, items, also }: SolutionSteps) => {
             const p = Math.min((68 - el.getBoundingClientRect().top) / STEP - INTRO, items.length - OUTRO);
             pos.current = Math.max(p, -INTRO);
             const active = Math.max(Math.floor(p), 0);
-            setAt({ active, fill: Math.max(p - active, 0), shown: p > -0.14 });
+            setAt({ active, fill: Math.max(p - active, 0), shown: p > -0.26 });
         };
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
@@ -104,11 +105,17 @@ const Story = ({ story, title, text, items, also }: SolutionSteps) => {
     };
 
     return (
-        <div id="stack" className="scroll-mt-[68px]">
-            <div ref={outer} className={s.desk} style={{ height: `calc(100vh - 68px + ${(INTRO + items.length - OUTRO) * STEP}px)` }}>
-                <div className={s.deskPin}>
+        <>
+            <div ref={outer} className={s.desk} style={{ "--desk-scroll": `${(INTRO + items.length - OUTRO) * STEP}px`, "--desk-first": `${INTRO * STEP + 60}px` } as React.CSSProperties}>
+                <section className={clsx("op-night op-first", s.deskPin)}>
                     <DeskScene story={story} pos={pos} />
-                    <Container className="relative h-full flex items-center pointer-events-none">
+                    <Container className="relative pointer-events-none">
+                        <div className={clsx(s.deskTitle, "pt-10 landing-md:pt-14 landing-lg:pt-[72px] transition-[opacity,transform,visibility] duration-300", at.shown && s.deskGone)}>{children}</div>
+                        <div className={clsx(s.deskStill, "mx-auto max-w-[620px] pt-10 pb-4")}>
+                            <DeskStill story={story} />
+                        </div>
+                    </Container>
+                    <Container className={clsx(s.deskSteps, "h-full items-center pointer-events-none")}>
                         <div className={clsx("w-[470px] transition-[opacity,transform,visibility] duration-500", at.shown ? "pointer-events-auto" : "invisible opacity-0 translate-y-4")}>
                             <h2 className={clsx(s.display, "m-0 text-[44px]")}>{title}</h2>
                             <p className="mt-5 mb-8 text-[15.5px] leading-[24px] text-[color:var(--np-a1a1a1)]">{text}</p>
@@ -142,13 +149,11 @@ const Story = ({ story, title, text, items, also }: SolutionSteps) => {
                             </div>
                         </div>
                     </Container>
-                </div>
+                </section>
+                <div id="stack" className={clsx(s.deskFirst, "scroll-mt-[68px]")} />
             </div>
 
             <div className={s.deskFlat}>
-                <Container className="max-w-[760px]">
-                    <DeskStill story={story} />
-                </Container>
                 <FeatureAccordion
                     title={title}
                     text={text}
@@ -168,7 +173,7 @@ const Story = ({ story, title, text, items, also }: SolutionSteps) => {
                     actions={<Also also={also} />}
                 />
             </div>
-        </div>
+        </>
     );
 };
 
@@ -209,7 +214,7 @@ export const SolutionBillingStrip = () => (
                         key={item.to}
                         to={item.to}
                         {...(item.to.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="flex flex-col items-center justify-center gap-3 rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors px-4 py-7 text-center text-[16px] !text-[color:var(--np-ededed)] !no-underline"
+                        className="flex flex-col items-center justify-center gap-3 rounded-[18px] bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors px-4 py-7 text-center text-[16px] !text-[color:var(--np-ededed)] !no-underline"
                     >
                         <span className="flex h-[32px] items-center">
                             {item.wordmark ? (
@@ -263,14 +268,14 @@ export const SolutionPage = (props: PageProps) => {
         <PageShell title={p.metaTitle} description={p.metaDescription} image={`/img/og/solutions/${p.slug}.png`} tryIt={false}>
             <FaqSchema faq={p.faq} />
 
-            <InnerHero crumb={{ label: "OpenPanel", to: "/", current: p.eyebrow.replace(/^OpenPanel f/, "F") }} title={p.heroTitle} text={p.heroText} wide="full">
-                <PrimaryBtn to="/trial" event={`trial_click_hero_${p.eventPrefix}`} conversion>
-                    Start free 30-day trial
-                </PrimaryBtn>
-                <SecondaryBtn to="#stack">See everything that&apos;s included</SecondaryBtn>
-            </InnerHero>
-
-            <Story {...p.steps} />
+            <Story {...p.steps}>
+                <HeroText crumb={{ label: "Solutions", current: p.eyebrow.replace(/^OpenPanel f/, "F") }} title={p.heroTitle} text={p.heroText}>
+                    <PrimaryBtn to="/trial" event={`trial_click_hero_${p.eventPrefix}`} conversion>
+                        Start free 30-day trial
+                    </PrimaryBtn>
+                    <SecondaryBtn to="#stack">See everything that&apos;s included</SecondaryBtn>
+                </HeroText>
+            </Story>
 
             <SolutionStats items={p.stats} />
 
@@ -281,7 +286,7 @@ export const SolutionPage = (props: PageProps) => {
                     <SectionTitle className="m-0">{p.columnsTitle}</SectionTitle>
                     <div className="mt-12 grid gap-4 grid-cols-1 landing-md:grid-cols-3">
                         {p.columns.map((c, i) => (
-                            <div key={c.title} className="flex flex-col rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8">
+                            <div key={c.title} className="flex flex-col rounded-[18px] bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8">
                                 <span className={clsx(s.display, "block text-[40px] leading-none text-[color:var(--np-3a3a3a)]")}>{String(i + 1).padStart(2, "0")}</span>
                                 <h3 className="mt-8 mb-0 text-[19px] font-normal text-[color:var(--np-ededed)]">{c.title}</h3>
                                 {c.text.split("\n").map((line) => (
@@ -304,8 +309,8 @@ export const SolutionPage = (props: PageProps) => {
                 <Container>
                     <SectionTitle className="m-0">{p.compareTitle}</SectionTitle>
                     <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
-                    <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)]">
-                        <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[12px] landing-sm:text-[13px] uppercase tracking-[0.1em] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                    <div className="mt-12 rounded-[18px] bg-[color:var(--np-0a0a0a)]">
+                        <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[13px] landing-sm:text-[13px] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                             <span>What you need</span>
                             <span>Typical panel</span>
                             <span className="text-[color:var(--np-ededed)]">OpenPanel</span>

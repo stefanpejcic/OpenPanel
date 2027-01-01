@@ -150,15 +150,8 @@ export const OldCommonHeader = ({ trackProgress }: Props) => {
                                         window.gtag("event", "trial_click_header");
                                     }
                                 }}
-                                className={clsx(
-                                    "rounded-3xl",
-                                    "!text-gray-0 dark:!text-gray-900",
-                                    "bg-refine-blue dark:bg-refine-cyan-alt",
-                                    "transition-[filter] duration-150 ease-in-out",
-                                    "hover:brightness-110 hover:!no-underline",
-                                    "py-2 px-5",
-                                    "text-sm font-semibold whitespace-nowrap",
-                                )}
+                                data-btn="primary"
+                                data-size="sm"
                             >
                                 Start free trial
                             </Link>

@@ -13,7 +13,7 @@ export const PleskIntroContent = (_props: { className?: string }) => (
             icon: ICON_PRICE,
             body: (
                 <>
-                    Plesk licenses run 13-55€/month per account, and prices
+                    Plesk licenses run €13-55 per month per account, and prices
                     have kept climbing - up 26% in 2026 alone, with annual
                     billing discontinued in favor of monthly-only pricing.
                     OpenPanel is a{" "}

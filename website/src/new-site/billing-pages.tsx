@@ -3,7 +3,8 @@ import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { data as moduleData } from "@site/src/components/refine-week/data";
-import { Container, ExtArrow, I, Ico, InnerHero, Logo, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { Container, Dot, ExtArrow, I, Ico, InnerHero, Logo, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { BillingArt } from "./security-art";
 import s from "./new-site.module.css";
 
 type Key = "whmcs" | "fossbilling" | "blesta" | "clientexec" | "wisecp";
@@ -40,105 +41,46 @@ const OPS: Record<Key, string[]> = {
 // everything any module can do, for the /billing overview
 const ALL_OPS = Array.from(new Set(Object.values(OPS).flat()));
 
-// sliding row of chips, same marquee as the one-click apps on /enterprise
-const OpsMarquee = ({ ops }: { ops: string[] }) => (
-    <div className={s.marquee}>
-        {[0, 1].map((copy) => (
-            <div key={copy} className={s.marqueeTrack} aria-hidden={copy === 1}>
-                {ops.map((l) => (
-                    <span key={l} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)] whitespace-nowrap">
-                        <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                        {l}
-                    </span>
-                ))}
-            </div>
-        ))}
-    </div>
-);
+const APPS: { name: string; logo?: string; wordmark?: string }[] = [...MODULES.map((m) => ({ name: m.name, logo: LOGOS[m.key], wordmark: WORDMARKS[m.key] })), { name: CLIENTFENCE.name, logo: CLIENTFENCE.logo }];
 
-// billing app -> OpenAdmin API -> OpenPanel account
-// one billing app's logo and name, as in the flow box and the cards
-const BillName = ({ name, logo, wordmark, h = 22 }: { name: string; logo?: string; wordmark?: string; h?: number }) =>
-    wordmark ? (
-        <img src={wordmark} alt={name} width={Math.round(h * 4.1)} height={h + 4} className={clsx(s.wordmarkLight, "w-auto")} style={{ height: h + 4 }} />
-    ) : (
-        <>
-            {logo && <img src={logo} alt="" width={h} height={h} className="w-auto shrink-0" style={{ height: h }} />}
-            {name}
-        </>
-    );
-
-// "Your billing" on /features/billing/, then every supported app in turn, each sliding in from the top while the last one slides out below
-const BillingCycle = () => {
-    // starts on "Your billing", then each app, then back to it
-    const apps: { name: string; logo?: string; wordmark?: string }[] = [{ name: "Your billing" }, ...MODULES.map((m) => ({ name: m.name, logo: LOGOS[m.key], wordmark: WORDMARKS[m.key] })), { name: CLIENTFENCE.name, logo: CLIENTFENCE.logo, wordmark: undefined }];
+// every supported app in turn on the drawing of /features/billing/
+const AllApps = () => {
     const [i, setI] = useState(0);
-    const [prev, setPrev] = useState<number | null>(null);
     useEffect(() => {
-        const t = setInterval(() => {
-            setI((cur) => {
-                setPrev(cur);
-                return (cur + 1) % apps.length;
-            });
-        }, 2200);
+        const t = setInterval(() => setI((cur) => (cur + 1) % APPS.length), 2600);
         return () => clearInterval(t);
-    }, [apps.length]);
-    return (
-        <span className="relative block w-full h-[30px] overflow-hidden">
-            <span className="sr-only">Your billing app</span>
-            {prev !== null && (
-                <span key={`out-${prev}-${i}`} aria-hidden="true" className={clsx(s.billOut, "absolute inset-0 flex items-center justify-center gap-2")}>
-                    <BillName {...apps[prev]} />
-                </span>
-            )}
-            <span key={`in-${i}`} aria-hidden="true" className={clsx(prev !== null && s.billIn, "absolute inset-0 flex items-center justify-center gap-2")}>
-                <BillName {...apps[i]} />
-            </span>
-        </span>
-    );
+    }, []);
+    return <BillingArt {...APPS[i]} />;
 };
 
-const FlowMock = ({ name, logo, wordmark, ops, note = "Runs automatically when an order is paid, overdue or cancelled." }: { name: React.ReactNode; logo?: string; wordmark?: string; ops: string[]; note?: string }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 landing-sm:p-10">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 landing-sm:gap-6">
-            <div className="rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-111)] px-4 py-5 text-center">
-                <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Billing</div>
-                <div className="mt-2 flex items-center justify-center gap-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">
-                    {wordmark ? (
-                        <img src={wordmark} alt={typeof name === "string" ? name : ""} width={115} height={28} className={clsx(s.wordmarkLight, "h-[24px] landing-sm:h-[28px] w-auto")} />
-                    ) : (
-                        <>
-                            {logo && <img src={logo} alt="" width={22} height={22} className="h-[22px] w-auto shrink-0" />}
-                            {name}
-                        </>
-                    )}
+// the drawing with everything the module does next to it
+const Flow = ({ art, ops, title, note }: { art: React.ReactNode; ops: string[]; title: string; note: string }) => (
+    <section className="pb-20">
+        <Container>
+            <div className="op-night grid grid-cols-[minmax(0,1fr)] landing-lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center overflow-hidden rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]">
+                <div className="landing-sm:p-6">{art}</div>
+                <div className="p-6 pt-2 landing-sm:p-10 landing-lg:pl-4">
+                    <h2 className="m-0 text-[22px] leading-8 font-medium text-[color:var(--np-ededed)]">{title}</h2>
+                    <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-x-6 gap-y-3 p-0 landing-sm:grid-cols-2">
+                        {ops.map((l) => (
+                            <li key={l} className="flex items-start gap-2.5 text-[14.5px] leading-6 text-[color:var(--np-a1a1a1)]">
+                                <Ico d={I.check} size={14} className="mt-[5px] shrink-0 text-[color:var(--np-3ecf72)]" />
+                                {l}
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="mt-7 mb-0 text-[13px] leading-5 text-[color:var(--np-8a8a8a)]">{note}</p>
                 </div>
             </div>
-            <div className="flex flex-col items-center gap-1.5 text-[color:var(--np-6b6b6b)]">
-                <span className="font-mono text-[11px] landing-sm:text-[12px]">API :2087</span>
-                <span className="block w-12 landing-sm:w-24 h-px bg-[color:var(--np-3a3a3a)] relative">
-                    <span className="absolute -right-0.5 -top-[3px] w-0 h-0 border-y-[3.5px] border-y-transparent border-l-[6px] border-l-[color:var(--np-3a3a3a)]" />
-                </span>
-            </div>
-            <div className="rounded-md border border-solid border-[color:var(--np-3a3a3a)] bg-[color:var(--np-161616)] px-4 py-5 text-center">
-                <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Server</div>
-                <div className="mt-2 flex items-center justify-center gap-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">
-                    <Logo size={18} className="text-[color:var(--np-ededed)]" /> OpenPanel
-                </div>
-            </div>
-        </div>
-        <div className="mt-8 -mx-6 landing-sm:-mx-10">
-            <OpsMarquee ops={ops} />
-        </div>
-        <p className="mt-6 mb-0 text-center text-[13px] text-[color:var(--np-6b6b6b)]">{note}</p>
-    </div>
+        </Container>
+    </section>
 );
 
 const Card = ({ name, text, to, external, logo, wordmark }: { name: string; text: string; to: string; external?: boolean; logo?: string; wordmark?: string }) => (
     <Link
         to={to}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[170px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
+        className="group rounded-[18px] bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[170px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
     >
         <span className="flex items-center gap-2 min-h-[30px] text-[20px] text-[color:var(--np-ededed)]">
             {wordmark ? (
@@ -179,11 +121,7 @@ export const BillingPage = () => (
             <SecondaryBtn to="/docs/admin/api/">OpenAdmin API</SecondaryBtn>
         </InnerHero>
 
-        <section className="pb-20">
-            <Container className="max-w-[820px]">
-                <FlowMock name={<BillingCycle />} ops={ALL_OPS} note="Not every module supports every action, each module page lists its own." />
-            </Container>
-        </section>
+        <Flow art={<AllApps />} ops={ALL_OPS} title="What the modules do" note="Not every module supports every action, each module page lists its own." />
 
         <section className="py-20 landing-lg:py-28">
             <Container>
@@ -216,12 +154,10 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                 crumb={{ label: "Billing", to: "/features/billing/", current: m.name }}
                 title={
                     <>
-                        {m.name} module for <span className="landing-lg:whitespace-nowrap">OpenPanel Enterprise Edition</span>
+                        {m.name} module for <span className="landing-lg:whitespace-nowrap">OpenPanel Enterprise Edition<Dot /></span>
                     </>
                 }
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-none"
                 text={`Set up ${m.name} and OpenPanel account provisioning in about 5 minutes.`}
-                textClassName="max-w-none"
             >
                 <PrimaryBtn to={m.docs} event={`billing_docs_${key}`}>
                     Read the setup guide
@@ -231,11 +167,7 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                 </SecondaryBtn>
             </InnerHero>
 
-            <section className="pb-20">
-                <Container className="max-w-[820px]">
-                    <FlowMock name={m.name} logo={LOGOS[key]} wordmark={WORDMARKS[key]} ops={OPS[key]} />
-                </Container>
-            </section>
+            <Flow art={<BillingArt name={m.name} logo={LOGOS[key]} wordmark={WORDMARKS[key]} />} ops={OPS[key]} title={`What the ${m.name} module does`} note="Runs automatically when an order is paid, overdue or cancelled." />
 
             <section className="py-20 landing-lg:py-28">
                 <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
@@ -248,7 +180,7 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                     <ol className="list-none m-0 p-0">
                         {d.timeline.map((step, i) => (
                             <li key={step.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-8 first:pt-0 first:border-t-0">
-                                <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-4a4a4a)] w-10")}>{i + 1}</span>
+                                <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-6b6b6b)] w-10")}>{i + 1}</span>
                                 <div>
                                     <h3 className="m-0 text-[20px] font-normal text-[color:var(--np-ededed)]">{step.title}</h3>
                                     <p

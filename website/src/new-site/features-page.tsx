@@ -3,8 +3,7 @@ import clsx from "clsx";
 import Link from "@docusaurus/Link";
 
 import { CATEGORIES, FEATURES, type Edition, type Feature } from "./features-data";
-import { LandingHeroAnimation } from "../refine-theme/landing-hero-animation";
-import { Container, HeroLines, I, Ico, Logo, PageShell, PrimaryBtn, SecondaryBtn } from "./ui";
+import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn } from "./ui";
 import s from "./new-site.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -15,7 +14,7 @@ const FeatureRow = ({ f }: { f: Feature }) => {
     const Icon = f.icon;
     return (
         <div className="flex gap-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-5">
-            <span className="shrink-0 w-9 h-9 rounded-md bg-[color:var(--np-111)] flex items-center justify-center overflow-hidden grayscale">
+            <span className="shrink-0 w-9 h-9 rounded-[11px] bg-[color:var(--np-111)] flex items-center justify-center overflow-hidden grayscale">
                 {Icon ? <Icon className="w-5 h-5" /> : <span className="text-[13px] font-semibold text-[color:var(--np-a1a1a1)]">{f.name[0]}</span>}
             </span>
             <div className="min-w-0">
@@ -23,7 +22,7 @@ const FeatureRow = ({ f }: { f: Feature }) => {
                     <span className="text-[15px] text-[color:var(--np-ededed)]">{f.name}</span>
                     <span
                         className={clsx(
-                            "rounded-full border border-solid px-2 py-0.5 text-[11px] leading-[14px]",
+                            "rounded-[5px] border border-solid px-2 py-0.5 text-[11px] leading-[14px]",
                             f.enterprise ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-262626)] text-[color:var(--np-8a8a8a)]",
                         )}
                     >
@@ -88,7 +87,7 @@ const Catalogue = () => {
                                 type="button"
                                 onClick={() => setEdition(e.id)}
                                 className={clsx(
-                                    "cursor-pointer border-0 rounded-full px-4 py-1.5 text-[13px] transition-colors",
+                                    "cursor-pointer border-0 rounded-[8px] px-4 py-1.5 text-[13px] transition-colors",
                                     edition === e.id ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-transparent text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-fff)]",
                                 )}
                             >
@@ -96,7 +95,7 @@ const Catalogue = () => {
                             </button>
                         ))}
                     </div>
-                    <label className="ml-auto flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-2 w-full landing-sm:w-[240px]">
+                    <label className="ml-auto op-search flex items-center gap-2 border border-solid border-[color:var(--np-262626)] px-3.5 py-2 w-full landing-sm:w-[240px]">
                         <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[color:var(--np-6b6b6b)]" />
                         <input
                             ref={search}
@@ -173,32 +172,16 @@ export default function FeaturesPage() {
             activePage="features"
             closer="Seen enough?"
         >
-            <section className="relative overflow-x-clip">
-                <HeroLines />
-                <Container className="relative pt-16 landing-lg:pt-14 pb-16 grid items-center gap-12 landing-lg:grid-cols-[minmax(0,1fr)_auto]">
-                    <div>
-                        <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
-                            <Logo size={14} className="text-[color:var(--np-a1a1a1)]" />
-                            <Link to="/" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)]">OpenPanel</Link>
-                            <span>/</span>
-                            <span className="text-[color:var(--np-ededed)]">Features</span>
-                        </div>
-                        <h1 className={clsx(s.display, "m-0 text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>Features</h1>
-                        <p className="mt-6 mb-0 max-w-[480px] text-[17px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-                            Each account has its own web server, database, PHP and resource limits, in separate containers. Below is the full list, grouped by area.
-                        </p>
-                        <div className="mt-9 flex flex-wrap gap-2">
-                            <PrimaryBtn to="/trial" event="trial_click_features" conversion>
-                                Get Started
-                            </PrimaryBtn>
-                            <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
-                        </div>
-                    </div>
-                    <div className="hidden landing-lg:block landing-lg:-mr-14">
-                        <LandingHeroAnimation />
-                    </div>
-                </Container>
-            </section>
+            <InnerHero
+                crumb={{ label: "OpenPanel", to: "/", current: "Features" }}
+                title="Features"
+                text="Each account has its own web server, database, PHP and resource limits, in separate containers. Below is the full list, grouped by area."
+            >
+                <PrimaryBtn to="/trial" event="trial_click_features" conversion>
+                    Get Started
+                </PrimaryBtn>
+                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+            </InnerHero>
 
             <Catalogue />
         </PageShell>

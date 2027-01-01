@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { amber, Box, Btn, dim, Field, green, Head, ink, line, Meter, mid, pad, red, Show, Tabs, Tag, typeText, useLoop, wait, wideOnly } from "./flow-kit";
+import { amber, Box, Btn, Card, dim, Field, green, Head, ink, line, Meter, mid, MiniWeb, red, Show, Tabs, Tag, typeText, useLoop, wait, wideOnly } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const TABS = ["Containers", "Terminal", "Logs", "Software versions"];
@@ -20,11 +20,11 @@ const PRESETS: [string, string, string, string][] = [
 ];
 
 const Part = ({ n, title, right, children }: { n: number; title: string; right?: React.ReactNode; children: React.ReactNode }) => (
-    <div className={clsx("border-b py-4", pad, line)}>
-        <div className={clsx("flex h-[26px] items-center gap-2.5 text-[13.5px]", ink)}>
-            <span className={clsx("w-5 h-5 rounded bg-[color:var(--np-1c1c1c)] text-[11px] flex items-center justify-center", mid)}>{n}</span>
+    <div className={clsx("px-4 py-4", n > 1 && clsx("border-t", line))}>
+        <div className={clsx("flex h-[28px] items-center gap-2.5 text-[14px] font-semibold tracking-[-0.02em]", ink)}>
+            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[color:var(--np-ededed)] text-[11.5px] text-[color:var(--np-000)]">{n}</span>
             {title}
-            <span className="ml-auto">{right}</span>
+            <span className="ml-auto font-normal tracking-normal">{right}</span>
         </div>
         <div className="mt-2.5">{children}</div>
     </div>
@@ -70,7 +70,8 @@ export const ContainerForm = () => {
     const named = image === IMAGE;
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={TABS} active="Containers" />
+            <Head title="New service" sub="Run any image next to your websites." />
+            <Card className="m-3">
             <Part n={1} title="Image and name">
                 <div className="relative grid grid-cols-2 gap-3">
                     <Field label="Docker image" active={typing}>
@@ -78,9 +79,9 @@ export const ContainerForm = () => {
                     </Field>
                     <Field label="Name">{named ? "redis" : ""}</Field>
                     {typing && image.length > 1 && (
-                        <div className="absolute z-10 left-0 top-full mt-1 w-[calc(50%-6px)] rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] p-1 shadow-2xl">
+                        <div className="absolute z-10 left-0 top-full mt-1 w-[calc(50%-6px)] rounded-[11px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] p-1 shadow-2xl">
                             {SUGGEST.map((x, i) => (
-                                <div key={x} className={clsx("truncate rounded px-2 py-1.5 font-mono text-[11.5px]", i === 0 ? clsx("bg-[color:var(--np-1c1c1c)]", ink) : mid)}>
+                                <div key={x} className={clsx("truncate rounded-[8px] px-2 py-1.5 font-mono text-[11.5px]", i === 0 ? clsx("bg-[color:var(--np-1c1c1c)]", ink) : mid)}>
                                     {x}
                                 </div>
                             ))}
@@ -92,9 +93,9 @@ export const ContainerForm = () => {
                 n={2}
                 title="Resources"
                 right={
-                    <span className="flex rounded-md bg-[color:var(--np-161616)] p-0.5 text-[11.5px] leading-[16px]">
+                    <span className="flex rounded-[9px] bg-[color:var(--np-161616)] p-0.5 text-[11.5px] leading-[16px]">
                         {PRESETS.map(([p], i) => (
-                            <span key={p} className={clsx("rounded px-2 py-1 transition-colors", i === preset ? clsx("bg-[color:var(--np-050505)]", ink) : dim)}>
+                            <span key={p} className={clsx("rounded-[7px] px-2 py-1 transition-colors", i === preset ? clsx("bg-[color:var(--np-050505)]", ink) : dim)}>
                                 {p}
                             </span>
                         ))}
@@ -112,7 +113,7 @@ export const ContainerForm = () => {
                     {["www", "db", "default"].map((x, i) => {
                         const on = i === 0 && step >= 1;
                         return (
-                            <span key={x} className={clsx("flex h-[34px] items-center gap-2 rounded-md border border-solid px-3 transition-colors", on ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-111)]" : "border-[color:var(--np-262626)]", ink)}>
+                            <span key={x} className={clsx("flex h-[36px] items-center gap-2 rounded-[9px] border border-solid px-3 transition-colors", on ? "border-[color:var(--np-ededed)]" : "border-[color:var(--np-262626)]", ink)}>
                                 <Box on={on} /> {x}
                             </span>
                         );
@@ -120,20 +121,21 @@ export const ContainerForm = () => {
                 </div>
             </Part>
             <Part n={4} title="Storage">
-                <Show on={step >= 2} className="flex h-[34px] items-center gap-2 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 font-mono text-[12px]">
+                <Show on={step >= 2} className="flex h-[36px] items-center gap-2 rounded-[9px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 font-mono text-[12px]">
                     <span className={ink}>redis_data</span>
                     <Ico d={I.right} size={12} className={dim} />
                     <span className={mid}>/data</span>
                     <span className={clsx("ml-auto font-sans text-[11.5px]", wideOnly, dim)}>New volume</span>
                 </Show>
             </Part>
-            <div className={clsx("flex items-center justify-between gap-4 py-4", pad)}>
+            <div className={clsx("flex items-center justify-between gap-4 border-t px-4 py-3.5", line)}>
                 <Show on={step >= 3} className={clsx("flex items-center gap-2 text-[12.5px]", created ? green : dim)}>
                     <Ico d={created ? I.check : "M3 12h4l3-8 4 16 3-8h4"} size={13} className="shrink-0" />
                     {created ? "Created, reach it at redis:6379" : "Health check: redis-cli ping"}
                 </Show>
                 <Btn press={press}>Create container</Btn>
             </div>
+            </Card>
         </div>
     );
 };
@@ -141,9 +143,9 @@ export const ContainerForm = () => {
 /* --- an app on a domain ------------------------------------------------ */
 
 const SITES = [
-    { group: "WordPress", name: "blog.shop.com", to: "PHP 8.5", icon: I.globe },
-    { group: "Node.js containers", name: "app.shop.com", to: "nodejsapp:3000", icon: I.box },
-    { group: "Docker containers", name: "status.shop.com", to: "uptimekuma:3001", icon: I.box },
+    { group: "WordPress", name: "blog.shop.com", to: "PHP 8.5" },
+    { group: "Node.js container", name: "app.shop.com", to: "nodejsapp:3000" },
+    { group: "Docker container", name: "status.shop.com", to: "uptimekuma:3001" },
 ];
 const HOPS: [string, string][] = [
     ["status.shop.com", "Domain"],
@@ -174,33 +176,33 @@ export const ContainerDomain = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={["Sites", "WordPress", "Install app", "Git"]} active="Sites" />
-            <Head title="Site manager" sub="Websites and container apps in one list.">
-                <Btn>+ New site</Btn>
+            <Head title="Websites" sub="Websites and container apps in one list.">
+                <Btn>New website</Btn>
             </Head>
+            <Card className="m-3 overflow-hidden">
             {SITES.map((x, i) => (
                 <div key={x.name} className={clsx(i > 0 && "border-t", line)}>
                     <Show on={i < 2 || added}>
-                        <div className={clsx("bg-[color:var(--np-111)] py-1.5 text-[11.5px]", pad, mid)}>{x.group}</div>
-                        <div className={clsx("flex items-center gap-3 py-3", pad)}>
-                            <span className={clsx("w-7 h-7 shrink-0 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center", mid)}>
-                                <Ico d={x.icon} size={14} />
-                            </span>
+                        <div className="flex items-center gap-3.5 px-4 py-3">
+                            <MiniWeb className="h-[38px] w-[58px]" />
                             <span className="min-w-0 flex-1">
-                                <span className={clsx("block truncate leading-[18px]", ink)}>{x.name}</span>
-                                <span className={clsx("block truncate font-mono text-[11px] leading-[15px]", dim)}>{x.to}</span>
+                                <span className={clsx("block truncate font-semibold leading-[18px]", ink)}>{x.name}</span>
+                                <span className={clsx("block truncate text-[12px] leading-[17px]", dim)}>
+                                    {x.group}, <span className="font-mono text-[11px]">{x.to}</span>
+                                </span>
                             </span>
                             <Tag tone="ok">Running</Tag>
                         </div>
                     </Show>
                 </div>
             ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-5", pad, line)}>
+            </Card>
+            <Card className="mx-3 mb-3 px-4 py-4">
                 <div className="grid grid-cols-1 landing-sm:grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)_16px_minmax(0,1.1fr)] items-center gap-2">
                     {HOPS.map(([v, k], i) => (
                         <React.Fragment key={k}>
                             {i > 0 && <Ico d={I.right} size={14} className={clsx("mx-auto rotate-90 landing-sm:rotate-0 transition-colors duration-300", hop > i ? green : dim)} />}
-                            <span className={clsx("block min-w-0 rounded-md border border-solid px-3 py-2 transition-colors duration-300", hop > i ? "border-[color:var(--np-3ecf72)]" : "border-[color:var(--np-262626)]")}>
+                            <span className={clsx("block min-w-0 rounded-[11px] border border-solid px-3 py-2 transition-colors duration-300", hop > i ? "border-[color:var(--np-3ecf72)]" : "border-[color:var(--np-262626)]")}>
                                 <span className={clsx("block text-[11px] leading-[15px]", dim)}>{k}</span>
                                 <span className={clsx("block truncate font-mono text-[11.5px] leading-[17px]", ink)}>{v}</span>
                             </span>
@@ -218,7 +220,7 @@ export const ContainerDomain = () => {
                         </Show>
                     ))}
                 </div>
-            </div>
+            </Card>
         </div>
     );
 };
@@ -269,11 +271,12 @@ export const ContainerTable = () => {
     const raised = cores === 1 && !edit;
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={TABS} active="Containers" />
-            <Head title="Containers" sub="Running containers: 4/4">
-                <Btn>+ New service</Btn>
+            <Head title="Containers" sub="4 of 4 containers are running">
+                <Btn>New service</Btn>
             </Head>
-            <div className={clsx(conGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Tabs items={TABS} active="Containers" />
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(conGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span>Name</span>
                 <span>CPU usage</span>
                 <span className={wideOnly}>Memory usage</span>
@@ -285,9 +288,9 @@ export const ContainerTable = () => {
                 const pct = hot && raised ? r.cpu[t] / 2 : r.cpu[t];
                 const alloc = hot ? cores : r.cores;
                 return (
-                    <div key={r.name} className={clsx(conGrid, "border-t py-3 transition-colors duration-300", pad, line, hot && edit && "bg-[color:var(--np-111)]")}>
+                    <div key={r.name} className={clsx(conGrid, "border-t px-4 py-3 transition-colors duration-300", line, hot && edit && "bg-[color:var(--np-111)]")}>
                         <span className="min-w-0">
-                            <span className={clsx("block leading-[18px]", ink)}>{r.name}</span>
+                            <span className={clsx("block font-semibold leading-[18px]", ink)}>{r.name}</span>
                             <span className={clsx("block truncate font-mono text-[11px] leading-[15px]", dim)}>{r.image}</span>
                         </span>
                         <span>
@@ -295,7 +298,7 @@ export const ContainerTable = () => {
                                 {Math.round(pct)}%
                                 <span
                                     className={clsx(
-                                        "rounded px-1.5 py-0.5 transition-colors",
+                                        "rounded-[6px] px-1.5 py-0.5 transition-colors",
                                         hot && edit ? clsx("border border-solid border-[color:var(--np-4a4a4a)]", ink) : dim,
                                         hot && press && "ring-2 ring-[color:var(--np-3ecf72)]",
                                     )}
@@ -303,23 +306,24 @@ export const ContainerTable = () => {
                                     {alloc} {alloc === 1 ? "core" : "cores"}
                                 </span>
                             </span>
-                            <Meter pct={pct} tone={pct > 90 ? "#f59e2b" : undefined} className="mt-1" />
+                            <Meter pct={pct} tone={pct > 90 ? "var(--op-amber)" : undefined} className="mt-1" />
                         </span>
                         <span className={wideOnly}>
                             <span className={clsx("flex h-[22px] items-center text-[11.5px] tabular-nums", mid)}>{r.ram}% of 1 GB</span>
                             <Meter pct={r.ram} className="mt-1" />
                         </span>
-                        <Tag tone="ok">Enabled</Tag>
+                        <Tag tone="ok">Running</Tag>
                     </div>
                 );
             })}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4 font-mono text-[12px] leading-[20px]", pad, line)}>
-                <div className={clsx("mb-2 font-sans text-[11px] uppercase tracking-[0.14em]", dim)}>Terminal · worker</div>
-                <Show on={term >= 1} className={ink}>
-                    <span className={dim}># </span>uptime -p
+            </Card>
+            <div className="op-night mx-3 mb-3 !rounded-[16px] px-4 py-3.5 font-mono text-[12px] leading-[20px]">
+                <div className="mb-1.5 font-sans text-[13px] font-semibold tracking-[-0.02em]">Terminal, worker</div>
+                <Show on={term >= 1}>
+                    <span className="text-[#8a8a8a]"># </span>uptime -p
                 </Show>
-                <Show on={term >= 2} className={mid}>
-                    up 12 days <span className={dim}>· 1 core now, without a restart</span>
+                <Show on={term >= 2} className="text-[#b3b3b3]">
+                    up 12 days <span className="text-[#8a8a8a]">1 core now, without a restart</span>
                 </Show>
             </div>
         </div>
@@ -359,38 +363,40 @@ export const ContainerIsolation = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Web server type" sub="Each account picks and runs its own.">
-                <span className="flex rounded-md bg-[color:var(--np-161616)] p-0.5 text-[11.5px] leading-[16px]">
+            <Head title="Web server" sub="Each account picks and runs its own.">
+                <span className="inline-flex rounded-[9px] bg-[#2a2a2a] p-0.5 text-[12px] leading-[16px]">
                     {ACCOUNTS.map((a, i) => (
-                        <span key={a.user} className={clsx("rounded px-2.5 py-1 transition-colors", i === acc ? clsx("bg-[color:var(--np-050505)]", ink) : dim)}>
+                        <span key={a.user} className={clsx("rounded-[7px] px-2.5 py-1 transition-colors", i === acc ? "bg-white font-semibold text-black" : "text-[#a1a1a1]")}>
                             {a.user}
                         </span>
                     ))}
                 </span>
             </Head>
+            <Card className="m-3 overflow-hidden">
             {WEBSERVERS.map(([name, text], i) => {
                 const on = ACCOUNTS[acc].web === i;
                 return (
-                    <div key={name} className={clsx("flex items-center gap-3 py-2.5 transition-colors duration-300", pad, i > 0 && "border-t", line, on && "bg-[color:var(--np-111)]")}>
+                    <div key={name} className={clsx("flex items-center gap-3 px-4 py-2.5 transition-colors duration-300", i > 0 && "border-t", line, on && "bg-[color:var(--np-111)]")}>
                         <span className={clsx("w-3.5 h-3.5 shrink-0 rounded-full border border-solid flex items-center justify-center", on ? "border-[color:var(--np-ededed)]" : "border-[color:var(--np-4a4a4a)]")}>
                             {on && <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--np-ededed)]" />}
                         </span>
-                        <span className={clsx("w-[104px] shrink-0", on ? ink : mid)}>{name}</span>
+                        <span className={clsx("w-[104px] shrink-0 font-medium", on ? ink : mid)}>{name}</span>
                         <span className={clsx("min-w-0 flex-1 truncate text-[12px]", dim)}>{text}</span>
                         {on && <Tag>Current</Tag>}
                     </div>
                 );
             })}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-5", pad, line)}>
-                <div className="grid grid-cols-2 gap-4">
+            </Card>
+            <div className="mx-3 mb-3">
+                <div className="grid grid-cols-2 gap-3">
                     {ACCOUNTS.map((a, i) => (
                         <div
                             key={a.user}
-                            className={clsx("rounded-md border border-dashed p-3 transition-colors duration-500", i === 1 && attack === 2 ? "border-[color:var(--np-3ecf72)]" : i === 0 && attack ? "border-[#e5484d]" : "border-[color:var(--np-3a3a3a)]")}
+                            className={clsx("rounded-[16px] border border-solid bg-[color:var(--np-0a0a0a)] p-3.5 transition-colors duration-500", i === 1 && attack === 2 ? "border-[color:var(--np-3ecf72)]" : i === 0 && attack ? "border-[color:var(--op-red)]" : "border-[color:var(--np-line)]")}
                         >
-                            <div className={clsx("flex items-center justify-between text-[11.5px]", mid)}>
+                            <div className={clsx("flex items-center justify-between text-[13px] font-semibold", ink)}>
                                 {a.user}
-                                <span className={clsx(wideOnly, dim)}>rootless Podman</span>
+                                <span className={clsx(wideOnly, "text-[11.5px] font-normal", dim)}>rootless Podman</span>
                             </div>
                             <div className="mt-2.5 grid landing-sm:grid-cols-2 gap-1.5 font-mono text-[11.5px] leading-[16px]">
                                 {a.stack.map((c, k) => {
@@ -399,7 +405,7 @@ export const ContainerIsolation = () => {
                                         <span
                                             key={c}
                                             className={clsx(
-                                                "rounded px-2 py-1.5 transition-colors duration-300",
+                                                "rounded-[8px] px-2 py-1.5 transition-colors duration-300",
                                                 bad ? clsx("bg-[color-mix(in_srgb,#e5484d_15%,transparent)]", red) : clsx("bg-[color:var(--np-161616)]", ink),
                                             )}
                                         >
@@ -411,7 +417,7 @@ export const ContainerIsolation = () => {
                         </div>
                     ))}
                 </div>
-                <div className="mt-3 grid min-h-[36px] text-[12.5px] leading-[18px]">
+                <div className="mt-3 grid min-h-[36px] px-1 text-[12.5px] leading-[18px]">
                     <Show on={attack === 0} className={clsx("[grid-area:1/1]", dim)}>
                         Own containers, own networks, own limits
                     </Show>
@@ -465,12 +471,9 @@ export const ContainerLimits = () => {
     const saved = limit === 3;
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Edit plan 'Standard plan'" sub="Hard limits, shared by all containers of the account.">
-                <Btn press={press} className="hidden landing-sm:inline-block">
-                    Save changes
-                </Btn>
-            </Head>
-            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-3 gap-3 py-4", pad)}>
+            <Head title="Standard plan" sub="Hard limits, shared by all containers of the account." />
+            <Card className="m-3">
+            <div className="grid grid-cols-2 landing-sm:grid-cols-3 gap-3 p-4">
                 <Field label="CPU cores" active={typing}>
                     {cpu}
                 </Field>
@@ -480,15 +483,17 @@ export const ContainerLimits = () => {
                 <Field label="Inodes">1000000</Field>
                 <Field label="Websites">10</Field>
             </div>
-            <div className={clsx("border-t py-3 text-[12.5px]", pad, line)}>
+            <div className={clsx("flex items-center justify-between gap-4 border-t px-4 py-3 text-[12.5px]", line)}>
                 <Show on={saved} className={clsx("flex items-center gap-2", green)}>
-                    <Ico d={I.check} size={13} className="shrink-0" /> Applied to every account on the plan at once
+                    <Ico d={I.check} size={13} className="shrink-0" /> Applied to every account at once
                 </Show>
+                <Btn press={press}>Save changes</Btn>
             </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
-                <div className={clsx("flex justify-between text-[11.5px]", dim)}>
+            </Card>
+            <Card className="mx-3 mb-3 px-4 py-4">
+                <div className={clsx("flex items-baseline justify-between text-[14px] font-semibold tracking-[-0.02em]", ink)}>
                     CPU used right now
-                    <span className="tabular-nums">limit {limit} cores</span>
+                    <span className={clsx("text-[12px] font-normal tracking-normal tabular-nums", dim)}>limit {limit} cores</span>
                 </div>
                 {USAGE.map((u, i) => {
                     const want = i === 0 && !busy ? 0.7 : u.want;
@@ -502,14 +507,14 @@ export const ContainerLimits = () => {
                                 <span className={clsx("ml-auto tabular-nums", capped ? amber : mid)}>{used.toFixed(1)} cores</span>
                             </div>
                             <span className="relative block">
-                                <Meter pct={(used / 4) * 100} tone={capped ? "#f59e2b" : undefined} className="mt-1.5 !h-1.5" />
+                                <Meter pct={(used / 4) * 100} tone={capped ? "var(--op-amber)" : undefined} className="mt-1.5 !h-1.5" />
                                 <span className="absolute -top-1 h-3.5 w-px bg-[color:var(--np-ededed)] transition-[left] duration-700" style={{ left: `${(limit / 4) * 100}%` }} />
                             </span>
                         </div>
                     );
                 })}
                 <div className={clsx("mt-4 text-[12.5px] leading-[18px]", mid)}>One busy app stops at its own limit, the other accounts keep their speed.</div>
-            </div>
+            </Card>
         </div>
     );
 };

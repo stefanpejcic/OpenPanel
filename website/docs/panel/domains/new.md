@@ -13,7 +13,7 @@ Optionally, you can specify a custom **Document root (folder)** - the folder whe
 
 While the domain is being added, the **Add domain** button shows *Adding...* and a notice asks you to wait. When it's done you see *Domain name &lt;domain&gt; added successfully.* and the form is cleared for the next domain.
 
-OpenPanel also writes a detailed log of every step, but it's hidden by default. Click **Show details** at the top right of the page to see it, and **Hide details** to close it again. Your browser remembers the choice, so if you leave the log open it's shown the next time you add a domain.
+OpenPanel also writes a detailed log of every step, but it's hidden by default. Click **Show details** in the page header to see it, and **Hide details** to close it again. Your browser remembers the choice, so if you leave the log open it's shown the next time you add a domain.
 
 If something goes wrong, the log opens by itself, a notice says *Error adding domain name &lt;domain&gt;*, and the button changes to **Retry**. The log also opens by itself when a step only finished with a warning.
 

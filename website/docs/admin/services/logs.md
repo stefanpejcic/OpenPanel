@@ -19,6 +19,8 @@ After selecting a log file, two new buttons appear under the log content:
 - *Delete* - will empty the file contents
 - *Download* - will download the entire log file to your browser.
 
+Above the log you can filter its lines, **Wrap** long ones and **Copy** the content. **Show earlier lines** loads more of the file, and **Newest** jumps to its end.
+
 
 ## Settings
 

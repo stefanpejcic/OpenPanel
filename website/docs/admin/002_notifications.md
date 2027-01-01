@@ -9,7 +9,7 @@ Notifications are accessible via the 'Notifications' menu item in OpenAdmin.
 ![Notifications page with the list on the left and the opened notifications on the right](/img/openadmin-screenshots/002_notifications-list.png#gh-light-mode-only)
 ![Notifications page with the list on the left and the opened notifications on the right](/img/openadmin-screenshots/002_notifications-list_dark.png#gh-dark-mode-only)
 
-On the left is a short list of all notifications, on the right all of them are open, one under another. The list marks the one you are looking at while you scroll or move the mouse. Click one in the list to jump to it, then use the up and down arrow keys. On phones only the opened ones are shown.
+On the left is a short list of all notifications, on the right the one you picked is open. Click one in the list, or use **Previous**, **Next** and the arrow keys. The **Delete** key deletes the open notification, or the ones you selected, press it twice to confirm. On phones all of them are open, one under another.
 
 ## What a notification shows
 
@@ -70,7 +70,7 @@ Alerts from before version 2.1.3 don't have this information. See [`opencli sent
 
 ## Acknowledging a notification
 
-Click **Acknowledge** on an unread notification, or keep the mouse on it for 3 seconds, in the list or on the right. A line under it in the list shows how much time is left. Moving the mouse away cancels it, clicking or copying text does not, and **Undo** marks the notification as unread again. **Acknowledge all** does it for every unread notification.
+Opening a notification acknowledges it. The **arrow keys** go through the list and acknowledge the one you stop on. You can also click **Acknowledge**, or keep the mouse on an unread notification for 3 seconds, in the list or on the right. A line under it in the list shows how much time is left. Moving the mouse away cancels it, clicking or copying text does not, and **Undo** marks the notification as unread again. **Acknowledge all** does it for every unread notification.
 
 A *critical* or *warning* notification about a problem that lasts, like a full disk or a stopped service, is also muted for 24 hours. While the problem is still there, only its count and last seen time change, without a new notification or email. It's reported sooner if it becomes *critical*, if the usage grows by 5% or more, or if it comes back after it was resolved. Click **Snoozed until …** on it to end this earlier.
 

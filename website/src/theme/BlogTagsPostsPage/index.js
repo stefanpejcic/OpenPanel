@@ -8,7 +8,6 @@ import {
     usePluralForm,
 } from "@docusaurus/theme-common";
 import SearchMetadata from "@theme/SearchMetadata";
-import Link from "@docusaurus/Link";
 
 import { BlogListView } from "@site/src/new-site/blog";
 
@@ -57,7 +56,7 @@ function BlogTagsPostsPageContent({ tag, items }) {
         <BlogListView
             items={items}
             featureFirst={false}
-            crumb={<Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">Blog</Link>}
+            crumb={{ label: "Blog", to: "/blog/", current: tag.label }}
             title={tag.label}
             text={`${tag.count} ${tag.count === 1 ? "post" : "posts"} tagged with ${tag.label}.`}
         />

@@ -10,8 +10,8 @@ Gavran is available when your hosting provider has enabled it, and it can be use
 
 ## Open Gavran
 
-![Gavran link in the MySQL page tabs, next to phpMyAdmin](/img/openpanel-screenshots/mysql/gavran-tab.png#gh-light-mode-only)
-![Gavran link in the MySQL page tabs, next to phpMyAdmin](/img/openpanel-screenshots/mysql/gavran-tab_dark.png#gh-dark-mode-only)
+![Gavran link in the list of MySQL pages, next to phpMyAdmin](/img/openpanel-screenshots/mysql/gavran-tab.png#gh-light-mode-only)
+![Gavran link in the list of MySQL pages, next to phpMyAdmin](/img/openpanel-screenshots/mysql/gavran-tab_dark.png#gh-dark-mode-only)
 
 - For MySQL and MariaDB, go to **MySQL > Gavran**.
 - For PostgreSQL, go to **PostgreSQL > Gavran**.

@@ -90,7 +90,7 @@ export const WpVulnStats = () => {
                                                 className={clsx(
                                                     "block aspect-square rounded-full transition-[background-color,transform] duration-300",
                                                     !on && "bg-[color:var(--np-1c1c1c)] scale-75",
-                                                    on && noFix[i] && "bg-[#e5484d]",
+                                                    on && noFix[i] && "bg-[color:var(--op-red)]",
                                                     on && !noFix[i] && "bg-[color:var(--np-a1a1a1)]",
                                                 )}
                                             />
@@ -107,7 +107,7 @@ export const WpVulnStats = () => {
                             New vulnerability
                         </span>
                         <span className="flex items-center gap-2">
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#e5484d]" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--op-red)]" />
                             No fix available when published (46%)
                         </span>
                     </div>

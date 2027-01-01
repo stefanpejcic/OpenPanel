@@ -6,23 +6,35 @@ sidebar_position: 1
 
 The OpenPanel interface is the central hub of your user account, providing access to all available tools, usage information, and notifications.
 
-The dashboard has two views, switched with the **Overview** and **Tools** buttons at the top of the page:
+The dashboard has two views, switched with **Overview** and **Tools** in the top bar:
 
-- **Overview** (the default): plan usage, your websites, resource usage, quick actions and the 2FA, Information and How-to widgets.
+- **Overview** (the default): what needs your attention, plan usage, your websites, resource usage, quick actions and the 2FA, General information and How-to sections.
 - **Tools**: every feature available on your plan, grouped in sections.
 
 The panel remembers the view you used last.
 
+This page describes the dashboard of the [Graphite](/docs/panel/dashboard/themes/#graphite) theme. Other themes have the same sections, arranged differently and without the sentence at the top.
+
 When your hosting provider offers an upgrade plan, the dashboard also has an [**Upgrade now**](/docs/panel/dashboard/upgrade/) tab that compares your plan with the upgrade plan.
 
-![OpenPanel dashboard Overview with plan usage, websites, usage and quick actions](/img/openpanel-screenshots/dashboard/dashboard-window.png#gh-light-mode-only)
-![OpenPanel dashboard Overview with plan usage, websites, usage and quick actions](/img/openpanel-screenshots/dashboard/dashboard-window_dark.png#gh-dark-mode-only)
+![OpenPanel dashboard Overview with a sentence about the account, plan usage, websites and the right column with two-factor authentication and general information](/img/openpanel-screenshots/dashboard/dashboard-window.png#gh-light-mode-only)
+![OpenPanel dashboard Overview with a sentence about the account, plan usage, websites and the right column with two-factor authentication and general information](/img/openpanel-screenshots/dashboard/dashboard-window_dark.png#gh-dark-mode-only)
 
 ## Overview
 
+### What needs your attention
+
+The dark header says the most important thing about your account in one sentence, with a button to the page where you can fix it. For example, the disk is almost full, a website or the database is stopped, a certificate couldn't renew, malware was found, a scheduled task keeps failing or there is no recent backup.
+
+- On a new account it shows the next step: add a domain, then install a website.
+- When nothing needs your attention it says **Everything is running**.
+- Suggestions, like turning on 2FA or moving to a newer PHP version, have **Not now**, which hides that one for a month in this browser.
+
+Only what your plan includes is mentioned.
+
 ### Plan usage
 
-A row of tiles shows how many websites, domains, databases, email accounts and FTP accounts you use out of your plan's limit, or **Unlimited** when there is no limit. Only items enabled on your plan are shown.
+The numbers at the bottom of the header show how many websites, domains, databases, email accounts and FTP accounts you use out of your plan's limit, or **Unlimited** when there is no limit. Only items enabled on your plan are shown. **Disk** and **Memory** are next to them.
 
 If your plan has the Emails feature and an hourly email limit, **Emails this hour** shows how many emails you sent out of that limit. It turns yellow at 80% and red once the limit is reached, hover it to see when it resets. Read more in [Hourly limit](/docs/panel/emails/#hourly-limit).
 
@@ -30,7 +42,7 @@ Click a number to open that page. **Emails this hour** opens [Track delivery](/d
 
 ### Add a domain or website
 
-**Add domain** and **New website**, below your username, open a short form without leaving the dashboard:
+**Add domain** and **New website**, in the header, open a short form without leaving the dashboard:
 
 ![New website form open on the dashboard, with WordPress, Git and AI to choose from](/img/openpanel-screenshots/dashboard/dashboard-new-website.png#gh-light-mode-only)
 ![New website form open on the dashboard, with WordPress, Git and AI to choose from](/img/openpanel-screenshots/dashboard/dashboard-new-website_dark.png#gh-dark-mode-only)
@@ -65,7 +77,7 @@ Shortcuts to the tools you are most likely to need, such as File manager, phpMyA
 
 All features available on your plan, grouped in sections like Websites, Domains, Email, Files and Databases.
 
-Use the two buttons at the top right to choose how the tools are shown:
+Use the two buttons next to **View** to choose how the tools are shown:
 
 - **Details**: each tool with a short description.
 - **Columns**: only the names, in columns, so more of them fit on the screen.
@@ -100,10 +112,10 @@ Once a day, when yesterday's [Daily summary](/docs/panel/statistics/daily_summar
 
 ## Two-Factor Authentication
 
-This widget shows whether [Two-Factor Authentication](/docs/panel/security/2fa/) is enabled for your account. If it isn't, click **Enable 2FA** to set it up. If it is, the switch says **Click to disable 2FA**.
+This section shows whether [Two-Factor Authentication](/docs/panel/security/2fa/) is enabled for your account. If it isn't, click **Enable 2FA** to set it up. If it is, the switch says **Click to disable 2FA**.
 
-![Two-Factor Authentication widget showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa.png#gh-light-mode-only)
-![Two-Factor Authentication widget showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa_dark.png#gh-dark-mode-only)
+![Two-factor authentication section showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa.png#gh-light-mode-only)
+![Two-factor authentication section showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa_dark.png#gh-dark-mode-only)
 
 ## Information
 
@@ -115,22 +127,22 @@ The **General information** section shows your account, plan and the addresses y
 - Last login IP address, with a link to your login history
 - Nameservers (if configured), with a copy button
 
-![Information widget with the username, plan, IP address and last login IP address](/img/openpanel-screenshots/dashboard/dashboard-information.png#gh-light-mode-only)
-![Information widget with the username, plan, IP address and last login IP address](/img/openpanel-screenshots/dashboard/dashboard-information_dark.png#gh-dark-mode-only)
+![General information section with the username, plan, IP address, last login IP address and nameservers](/img/openpanel-screenshots/dashboard/dashboard-information.png#gh-light-mode-only)
+![General information section with the username, plan, IP address, last login IP address and nameservers](/img/openpanel-screenshots/dashboard/dashboard-information_dark.png#gh-dark-mode-only)
 
 ## How-to Guides
 
 If enabled by the Administrator, the **General how-to** section will display links to Knowledge Base articles configured by your hosting provider, or to the official OpenPanel documentation by default.
 
-![General How-to widget with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto.png#gh-light-mode-only)
-![General How-to widget with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto_dark.png#gh-dark-mode-only)
+![General how-to section with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto.png#gh-light-mode-only)
+![General how-to section with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto_dark.png#gh-dark-mode-only)
 
 ## Favorites
 
-When [Favorites feature](/docs/admin/settings/modules/#favorites) is enabled by Administrator, users can bookmark up to 10 pages from the OpenPanel interface. These pages will appear in the sidebar menu. You can also add a page with the star next to it on the [Tools](#tools) view. To add a page to favorites, simply left-click the star icon in the top-right corner of any page. To remove a page, right-click the same icon.
+When [Favorites feature](/docs/admin/settings/modules/#favorites) is enabled by Administrator, users can bookmark up to 10 pages from the OpenPanel interface. These pages will appear in the sidebar menu. You can also add a page with the star next to it on the [Tools](#tools) view. To add a page to favorites, left-click the star icon at the right end of the top bar. To remove a page, right-click the same icon.
 
-![Star icon in the top-right corner of the page header, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites.png#gh-light-mode-only)
-![Star icon in the top-right corner of the page header, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites_dark.png#gh-dark-mode-only)
+![Star icon at the right end of the top bar, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites.png#gh-light-mode-only)
+![Star icon at the right end of the top bar, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites_dark.png#gh-dark-mode-only)
 
 Saved pages are listed under **Favorites** at the top of the sidebar:
 
@@ -139,7 +151,7 @@ Saved pages are listed under **Favorites** at the top of the sidebar:
 
 ## Services
 
-A service badge with the service name and its status is shown in the top-right corner of the header, but only on pages that manage a container, such as MySQL, Redis or Cron Jobs. Other pages don't show it.
+A service badge with the service name and its status is shown in the top bar, but only on pages that manage a container, such as MySQL, Redis or Cron Jobs. Other pages don't show it.
 
 Hover over the service name to see live information about its container:
 
@@ -153,22 +165,22 @@ Hover over the service name to see live information about its container:
 
 If the Services feature is allowed on your plan, a **Manage** link next to the badge opens the service's page. If only the Docker feature is allowed, **Manage** opens the service on the [Containers](/docs/panel/containers/) page instead.
 
-![Service badge in the page header with its tooltip showing the container name and resource usage](/img/openpanel-screenshots/dashboard/dashboard-service.png#gh-light-mode-only)
-![Service badge in the page header with its tooltip showing the container name and resource usage](/img/openpanel-screenshots/dashboard/dashboard-service_dark.png#gh-dark-mode-only)
+![Service badge in the top bar with its tooltip showing the container name and resource usage](/img/openpanel-screenshots/dashboard/dashboard-service.png#gh-light-mode-only)
+![Service badge in the top bar with its tooltip showing the container name and resource usage](/img/openpanel-screenshots/dashboard/dashboard-service_dark.png#gh-dark-mode-only)
 
 ## Search
 
-Click the magnifying glass icon in the top-right corner of the header to open the search box. It searches across pages/features, files and folders, websites, domains, email accounts, FTP accounts, containers, services, cron jobs, and MySQL/PostgreSQL databases and users. Results are limited to what's enabled on your plan, some entity types (databases, domains, emails, FTP, containers, services, websites, cron jobs) additionally require an Enterprise license.
+Click **Search** in the top bar or press **Ctrl + K** to open the search. Before you type it offers common actions, like **New domain**, **New website** and **File manager**. Use **↑** and **↓** to move, **Enter** to open a result and **Esc** to close it. It searches across pages/features, files and folders, websites, domains, email accounts, FTP accounts, containers, services, cron jobs, and MySQL/PostgreSQL databases and users. Results are limited to what's enabled on your plan, some entity types (databases, domains, emails, FTP, containers, services, websites, cron jobs) additionally require an Enterprise license.
 
-![Search box opened from the magnifying glass icon in the header, with results for mysql](/img/openpanel-screenshots/dashboard/dashboard-search.png#gh-light-mode-only)
-![Search box opened from the magnifying glass icon in the header, with results for mysql](/img/openpanel-screenshots/dashboard/dashboard-search_dark.png#gh-dark-mode-only)
+![Search opened from the top bar, with results for mysql](/img/openpanel-screenshots/dashboard/dashboard-search.png#gh-light-mode-only)
+![Search opened from the top bar, with results for mysql](/img/openpanel-screenshots/dashboard/dashboard-search_dark.png#gh-dark-mode-only)
 
 ## AI Assistant
 
-When the AI Assistant is enabled by your hosting provider, an **AI** button is shown in the top-right corner of the header, next to the search icon. Click it to open the assistant on the right side of the page. It's available on every page, so you can keep it open while you follow its steps.
+When the AI Assistant is enabled by your hosting provider, an **AI** button is shown in the top bar, next to **Search**. Click it to open the assistant on the right side of the page. It's available on every page, so you can keep it open while you follow its steps.
 
-![AI button in the page header, next to the search icon and the favorites star](/img/openpanel-screenshots/dashboard/dashboard-ai-button.png#gh-light-mode-only)
-![AI button in the page header, next to the search icon and the favorites star](/img/openpanel-screenshots/dashboard/dashboard-ai-button_dark.png#gh-dark-mode-only)
+![AI button in the top bar, between Search and the favorites star](/img/openpanel-screenshots/dashboard/dashboard-ai-button.png#gh-light-mode-only)
+![AI button in the top bar, between Search and the favorites star](/img/openpanel-screenshots/dashboard/dashboard-ai-button_dark.png#gh-dark-mode-only)
 
 Ask a question in your own words, for example *How do I add a new domain?* or *Why does my website show a 502 error?*, and press **Enter** to send it. Use **Shift + Enter** for a new line. When the chat is empty, a few example questions are shown that you can click.
 
@@ -207,6 +219,14 @@ Buttons at the top of the assistant:
 ![AI Assistant info panel with what the assistant can do, questions used this month and the always allowed actions with Remove buttons](/img/openpanel-screenshots/dashboard/dashboard-ai-info_dark.png#gh-dark-mode-only)
 
 The conversation is kept in your browser while the tab is open, so it stays when you move between pages and is cleared when you close the tab.
+
+## Messages
+
+Results of your actions show as messages at the bottom right of the page. A message goes away after 5 seconds, or stays while your mouse is over it. Newer messages are in front of older ones, point at them to see all of them.
+
+## On a phone
+
+A bar at the bottom of the screen has **Dashboard**, the first two areas of the menu (for example **Websites** and **Domains**), **Search** and **Menu**. **Menu** opens the whole sidebar.
 
 ## Getting Started Tour
 

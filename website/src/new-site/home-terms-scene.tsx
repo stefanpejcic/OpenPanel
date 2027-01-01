@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 
 import { BrandMark, BRANDS } from "./brand-logos";
-import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
+import { along, clamp, ease, iso, mix, path, Prism, pts, rect, Led, Slots, WallText, Well, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
 import { LICENSE_COSTS } from "./license-costs";
@@ -21,16 +21,29 @@ export const UNITS = ["websites", "mailboxes", "backups"];
 const UNIT_H = 46;
 export const ServerUnit = ({ name, i }: { name: string; i: number }) => {
     const z = i * (UNIT_H + 6);
+    // four disks on the front of every unit, as in the big server of the hero
+    const disks = [0, 1, 2, 3].map((k) => ({ x: 22 + k * 21, full: [0.8, 0.55, 0.7, 0.35][(k + i) % 4] }));
+    const plate = (x: number, z0: number, z1: number) => path([[x, 110, z0], [x + 16, 110, z0], [x + 16, 110, z1], [x, 110, z1]], true);
     return (
         <g>
             <Prism base={rect(-110, -110, 220, 220, 10)} z={z} h={UNIT_H} />
-            <WallText at={[-92, 110, z + 18]} wall="left" size={15}>
+            <WallText at={[-94, 110, z + 17]} wall="left" size={15} className={s.scInk}>
                 {name}
             </WallText>
-            {[0, 1, 2].map((k) => (
-                <path key={k} className={s.scLine} d={path([[110, 92, z + 13 + k * 10], [110, -30, z + 13 + k * 10]])} />
+            {disks.map((d) => (
+                <React.Fragment key={d.x}>
+                    <path className={s.scWell} d={plate(d.x, z + 8, z + 38)} />
+                    <path className={s.scLit} d={plate(d.x, z + 8, z + 8 + 30 * d.full)} />
+                </React.Fragment>
             ))}
-            <path data-led={i} className={s.scLed} d={path([[110, -52, z + 14], [110, -68, z + 14], [110, -68, z + 30], [110, -52, z + 30]], true)} />
+            <Slots lines={Array.from({ length: 11 }, (_, k) => [[110, 88 - k * 11, z + 11], [110, 88 - k * 11, z + 35]])} />
+            <Led at={[110, -64, z + 23]} wall="right" part={String(i)} />
+            {i === UNITS.length - 1 && (
+                <>
+                    <Well x={-84} y={-84} z={z + UNIT_H} w={168} d={168} />
+                    <Slots lines={Array.from({ length: 9 }, (_, k) => [[-64 + k * 16, -62, z + UNIT_H], [-64 + k * 16, 62, z + UNIT_H]])} />
+                </>
+            )}
         </g>
     );
 };
@@ -130,6 +143,7 @@ const Accounts = () => (
         {Array.from({ length: ROWS * COLS }, (_, i) => (
             <g key={i} data-cell={i} opacity={0}>
                 <Prism base={rect(FX + (i % COLS) * CELL, FY + Math.floor(i / COLS) * CELL, 60, 60, 8)} z={0} h={26} />
+                <Well x={FX + (i % COLS) * CELL + 12} y={FY + Math.floor(i / COLS) * CELL + 12} z={26} w={36} d={36} />
             </g>
         ))}
     </>

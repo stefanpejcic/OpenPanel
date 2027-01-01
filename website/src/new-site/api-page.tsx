@@ -113,9 +113,9 @@ const groupTags = (api: ApiId, tags: Tag[]): Group[] => {
 /* ------------------------------------------------------------------ */
 
 const METHOD_COLOR: Record<string, string> = {
-    GET: "text-[color:var(--np-3ecf72)]",
-    POST: "text-[color:var(--np-4aa8ff)]",
-    DELETE: "text-[#e5484d]",
+    GET: "text-[color:var(--np-a1a1a1)]",
+    POST: "text-[color:var(--np-3ecf72)]",
+    DELETE: "text-[color:var(--op-red)]",
 };
 
 const curlFor = (base: string, op: Op, login: boolean) =>
@@ -128,8 +128,8 @@ const curlFor = (base: string, op: Op, login: boolean) =>
 const Code = ({ code }: { code: string }) => {
     const { copied, copy } = useCopy(code, "api_example_copy");
     return (
-        <div className="relative rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)]">
-            <pre className="m-0 overflow-x-auto rounded-md bg-transparent p-4 pr-12 font-mono text-[12.5px] leading-[20px] text-[color:var(--np-d4d4d4)]">{code}</pre>
+        <div className="relative rounded-[11px] border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)]">
+            <pre className="m-0 overflow-x-auto rounded-[11px] bg-transparent p-4 pr-12 font-mono text-[12.5px] leading-[20px] text-[color:var(--np-d4d4d4)]">{code}</pre>
             <button
                 type="button"
                 onClick={copy}
@@ -153,7 +153,7 @@ const Fields = ({ title, fields }: { title: string; fields: Field[] }) => (
                 <li key={f.n} className="m-0 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-2 text-[13px] leading-[20px] break-words">
                     <span className="font-mono text-[color:var(--np-ededed)]">{f.n}</span>
                     <span className="ml-2 font-mono text-[12px] text-[color:var(--np-8a8a8a)]">{f.t}</span>
-                    {f.r && <span className="ml-2 text-[12px] text-[#f5a524]">required</span>}
+                    {f.r && <span className="ml-2 text-[12px] text-[color:var(--op-amber)]">required</span>}
                     {f.d && <span className="block text-[color:var(--np-a1a1a1)]">{f.d}</span>}
                 </li>
             ))}
@@ -173,7 +173,7 @@ const Endpoint = ({ api, op }: { api: ApiId; op: Op }) => {
                 onClick={() => setOpen(!open)}
                 className="grid w-full cursor-pointer grid-cols-[58px_minmax(0,1fr)] gap-x-2 border-0 bg-transparent px-4 py-2.5 text-left hover:bg-[color:var(--np-0d0d0d)] transition-colors"
             >
-                <span className={clsx("font-mono text-[12px] leading-[20px]", METHOD_COLOR[op.m] ?? "text-[#f5a524]")}>{op.m}</span>
+                <span className={clsx("font-mono text-[12px] leading-[20px]", METHOD_COLOR[op.m] ?? "text-[color:var(--op-amber)]")}>{op.m}</span>
                 <span className="min-w-0">
                     <span className="block break-all font-mono text-[13px] leading-[20px] text-[color:var(--np-ededed)]">{op.p}</span>
                     <span className={clsx("block text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]", !open && "truncate")}>{op.s}</span>
@@ -289,7 +289,7 @@ const Menu = ({ groups }: { groups: Record<ApiId, Group[]> }) => {
             href={`#${id}`}
             aria-current={active === id ? "location" : undefined}
             className={clsx(
-                "flex items-center justify-between gap-2 rounded-md px-2 !no-underline transition-colors",
+                "flex items-center justify-between gap-2 rounded-[11px] px-2 !no-underline transition-colors",
                 head ? "h-9 text-[14.5px]" : "h-8 text-[13.5px]",
                 active === id ? "bg-[color:var(--np-141414)]" : "hover:bg-[color:var(--np-0d0d0d)]",
                 active === id || head ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]",
@@ -393,7 +393,6 @@ export default function ApiPage({ endpoints }: { endpoints: Endpoints }) {
                     </>
                 }
                 text={`${round}+ endpoints for hosting accounts, websites, email, databases, security and the server itself. Find the one you need and copy a ready curl request.`}
-                wide
             >
                 <PrimaryBtn to="#openpanel">OpenPanel API</PrimaryBtn>
                 <SecondaryBtn to="#openadmin">OpenAdmin API</SecondaryBtn>
@@ -409,7 +408,7 @@ export default function ApiPage({ endpoints }: { endpoints: Endpoints }) {
                             onChange={(e) => setQ(e.target.value)}
                             placeholder="Search endpoints, e.g. backups or POST domains"
                             aria-label="Search endpoints"
-                            className="w-full rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3.5 py-3 text-[15px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-6b6b6b)]"
+                            className="w-full rounded-[11px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3.5 py-3 text-[15px] text-[color:var(--np-ededed)] outline-none focus:border-[color:var(--np-4a4a4a)] placeholder:text-[color:var(--np-6b6b6b)]"
                         />
                         <div role="status" className="sr-only">
                             {searching ? `${found} endpoints found` : ""}
@@ -432,7 +431,7 @@ export default function ApiPage({ endpoints }: { endpoints: Endpoints }) {
                                             {g.label}
                                             <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{g.count}</span>
                                         </h3>
-                                        <div className="overflow-hidden rounded-lg border border-solid border-[color:var(--np-1c1c1c)]">
+                                        <div className="overflow-hidden rounded-[18px] border border-solid border-[color:var(--np-1c1c1c)]">
                                             {g.tags.map((t) => (
                                                 <TagBox key={`${t.name}-${searching}`} api={api} tag={t} searching={searching} />
                                             ))}

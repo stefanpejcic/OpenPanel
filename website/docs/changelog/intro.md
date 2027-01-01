@@ -5,7 +5,7 @@
 | Version| Release date | 
 |---|---|
 |__[1.7.67](/docs/changelog/1.7.67)__|  |
-|__[2.1.4](/docs/changelog/2.1.4)__|  |
+|__[2.2.0](/docs/changelog/2.2.0)__|  |
 
 ### Latest
 

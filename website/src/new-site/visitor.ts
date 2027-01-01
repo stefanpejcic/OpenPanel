@@ -24,7 +24,7 @@ export const useCountry = () => {
         cloudflareTrace().then((t) => {
             // there's no Cloudflare on localhost, any country shows how it looks, or the one in ?country=jp
             const local = () => new URLSearchParams(window.location.search).get("country") || sampleCountry();
-            if (on) setCountry(t.country || (window.location.hostname === "localhost" ? local() : ""));
+            if (on) setCountry(t.country || (["localhost", "127.0.0.1"].includes(window.location.hostname) ? local() : ""));
         });
         return () => {
             on = false;

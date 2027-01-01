@@ -101,14 +101,14 @@ Customize locales:
 The **`favorites`** module allows users to *pin* items in their sidebar menu for quick navigation.
 
 When enabled:
-* Users can add pages to favorites with **left-click** on ⭐ icon in top-right corner of the page.
-* Users can remove pages from favorites with **right-click** on ⭐ icon in top-right corner of the page.
+* Users can add pages to favorites with **left-click** on ⭐ icon in the top bar.
+* Users can remove pages from favorites with **right-click** on ⭐ icon in the top bar.
 * Users can access favorites from sidebar menu.
 * Users can access the [**Account > Favorites** page](/docs/panel/account/favorites/).
 
 When disabled:
 * Users can not access the *Account > Favorites* page to manage favorites.
-* Users do not see favorites in the sidebar nor the ⭐ icon in top-right corner of pages.
+* Users do not see favorites in the sidebar nor the ⭐ icon in the top bar.
 
 Customize favorites:
 * To **control the total number of favorites for user** (default is 10) use [`favorites_items` config](https://dev.openpanel.com/cli/config.html#favorites-items).
@@ -1640,7 +1640,7 @@ When disabled:
 The **`ai_assistant`** module adds an AI chat assistant to OpenPanel that answers questions using the OpenPanel documentation, the user's plan features and the page they are on.
 
 When enabled:
-* An [**AI** button](/docs/panel/dashboard/dashboard#ai-assistant) is shown in the header next to the search icon, on every page.
+* An [**AI** button](/docs/panel/dashboard/dashboard#ai-assistant) is shown in the top bar next to **Search**, on every page.
 * If allowed in settings, the assistant can also look things up or make changes in the user's account, after the user approves each action.
 
 When disabled:

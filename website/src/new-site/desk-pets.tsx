@@ -18,10 +18,10 @@ type Animal = { size: number; body: number; neck: number; head: number; nose: nu
 
 // a black and white Staffordshire terrier: broad chest and head, short muzzle, ears up with a folded tip, a white neck with
 // black spots, white front legs
-const DOG: Animal = { size: 1, body: 35, neck: 27, head: 33, nose: 20, leg: 12.5, tail: 6.5, ears: "floppy", color: "#303035", dark: "#303035" };
-const CAT: Animal = { size: 0.95, body: 31, neck: 23, head: 30, nose: 11, leg: 10.5, tail: 10, ears: "pointed", color: "#eda862", dark: "#eda862", tabby: true };
-const [STRIPE, WHITE, PINK] = ["#c4723a", "#fff6ea", "#ee9d92"];
-const COLLAR = "#a9c0d2";
+const DOG: Animal = { size: 1, body: 35, neck: 27, head: 33, nose: 20, leg: 12.5, tail: 6.5, ears: "floppy", color: "#393939", dark: "#393939" };
+const CAT: Animal = { size: 0.95, body: 31, neck: 23, head: 30, nose: 11, leg: 10.5, tail: 10, ears: "pointed", color: "#909090", dark: "#909090", tabby: true };
+const [STRIPE, WHITE, PINK] = ["#707070", "#bcbcbc", "#909090"];
+const COLLAR = "#949494";
 
 const STAND: Pose = {
     hip: [-30, 0, 52],
@@ -451,7 +451,7 @@ const frameOf = (animal: Animal, day: Key[], time: number, woke = 0): Frame => {
     const toes = (foot: P3): Line[] => {
         const l = animal.leg / 2;
         const d = eye[0] > 0.1 ? [-1, 1].map((e) => `M${on([foot[0] + l * 0.55, foot[1] + e * l * 0.35, foot[2] - l * 0.15])}L${on([foot[0] + l * 0.85, foot[1] + e * l * 0.35, foot[2] - l * 0.6])}`).join("") : "";
-        return [{ d, w: 0.9, color: "#a2907c" }];
+        return [{ d, w: 0.9, color: "#7a7a7a" }];
     };
     // the thigh and the shoulder, a soft line on the side that we see
     const muscle = (c: P3, radius: number, from: number, to: number): Line[] => {
@@ -461,7 +461,7 @@ const frameOf = (animal: Animal, day: Key[], time: number, woke = 0): Frame => {
             const g = ((from + ((to - from) * i) / 8) * Math.PI) / 180;
             seen.push(on([c[0] + Math.cos(g) * radius, side * animal.body * 0.42, c[2] + Math.sin(g) * radius]));
         }
-        return [{ d: Math.abs(eye[1]) > 0.3 ? `M${seen.join("L")}` : "", w: 1.3, color: animal.tabby ? "#d08c4a" : "#66666e" }];
+        return [{ d: Math.abs(eye[1]) > 0.3 ? `M${seen.join("L")}` : "", w: 1.3, color: animal.tabby ? "#7e7e7e" : "#5d5d5d" }];
     };
     // the neck: a point in its middle, or on its skin (degrees from the nape), empty on the side that we don't see
     const neck = (k: number) => mix3(chest, head, k);
@@ -599,12 +599,12 @@ export const Pet = ({ name }: { name: PetName }) => {
             <path data-ears="" d={ears} style={{ fill: animal.dark, stroke: "var(--sc-line)" }} />
             <>
                 <path data-extra="inner" d={extra.inner} style={{ fill: PINK, stroke: "none" }} />
-                <path data-extra="iris" d={extra.iris} style={{ fill: animal.tabby ? "#9bd45f" : "#c98544", stroke: animal.tabby ? "#4c3520" : "#1b1b1d", strokeWidth: 0.8 }} />
+                <path data-extra="iris" d={extra.iris} style={{ fill: animal.tabby ? "#2e9e75" : "#7a7a7a", stroke: animal.tabby ? "#3f3f3f" : "#2b2b2b", strokeWidth: 0.8 }} />
                 <path data-extra="pink" d={extra.pink} style={{ fill: PINK, stroke: "none" }} />
-                <path data-extra="mouth" d={extra.mouth} style={{ fill: "none", stroke: "#5b4436", strokeWidth: 0.9 }} />
+                <path data-extra="mouth" d={extra.mouth} style={{ fill: "none", stroke: "#494949", strokeWidth: 0.9 }} />
                 <path data-extra="whiskers" d={extra.whiskers} style={{ fill: "none", stroke: "var(--sc-line)", strokeWidth: 0.7 }} />
             </>
-            <path data-face="" d={face} style={{ fill: animal.tabby ? "#2b1d12" : "#1b1b1d", stroke: "none" }} />
+            <path data-face="" d={face} style={{ fill: animal.tabby ? "#2e2e2e" : "#2b2b2b", stroke: "none" }} />
             <path data-extra="glint" d={extra.glint} style={{ fill: "#fff", stroke: "none" }} />
             {[0, 1, 2].map((i) => (
                 <text key={i} data-z={i} fontSize={13 + i * 4} opacity={0} style={{ fill: "var(--np-8a8a8a)", fontWeight: 600 }}>
@@ -630,14 +630,14 @@ const Dish = ({ at, w, color, rim, children }: { at: P3; w: number; color: strin
 };
 const Food = ({ w }: { w: number }) => (
     <>
-        <path d={`M${-w + 4},-9Q-5,-21 ${w - 4},-9Q0,-2 ${-w + 4},-9Z`} style={{ fill: "#8a5a3c", stroke: "none" }} />
+        <path d={`M${-w + 4},-9Q-5,-21 ${w - 4},-9Q0,-2 ${-w + 4},-9Z`} style={{ fill: "#5c5c5c", stroke: "none" }} />
         {[
             [-7, -12],
             [0, -14],
             [6, -11],
             [-1, -9],
         ].map(([a, b]) => (
-            <circle key={a} cx={a} cy={b} r={2.2} style={{ fill: "#a9744f", stroke: "none" }} />
+            <circle key={a} cx={a} cy={b} r={2.2} style={{ fill: "#6d6d6d", stroke: "none" }} />
         ))}
     </>
 );
@@ -645,19 +645,19 @@ export const Bowl = ({ name }: { name: PetName }) => (
     <g data-bowl="" opacity={0}>
         {name === "dog" ? (
             <>
-                <Dish at={WATER} w={21} color="#f4f3f0" rim="#2b2b30">
-                    <ellipse cy={-9.5} rx={17.5} ry={8} style={{ fill: "#9cc9e8", stroke: "none" }} />
+                <Dish at={WATER} w={21} color="#b9b9b9" rim="#363636">
+                    <ellipse cy={-9.5} rx={17.5} ry={8} style={{ fill: "#979797", stroke: "none" }} />
                     <ellipse data-ripple="" cy={-9.5} rx={9} ry={4} style={{ fill: "none", stroke: "#fff" }} opacity={0} />
-                    <path d="M0,1q5,6 0,9q-5,-3 0,-9Z" style={{ fill: "#2b2b30", stroke: "none" }} />
+                    <path d="M0,1q5,6 0,9q-5,-3 0,-9Z" style={{ fill: "#363636", stroke: "none" }} />
                 </Dish>
-                <Dish at={BOWLS.dog} w={21} color="#2b2b30" rim="#f4f3f0">
+                <Dish at={BOWLS.dog} w={21} color="#363636" rim="#b9b9b9">
                     <Food w={21} />
                     <path d="M-6,6h12" style={{ fill: "none", stroke: "#fff", strokeWidth: 3 }} />
                     {[-7, 7].flatMap((a) => [-1.7, 1.7].map((b) => <circle key={`${a}${b}`} cx={a} cy={6 + b} r={2} style={{ fill: "#fff", stroke: "none" }} />))}
                 </Dish>
             </>
         ) : (
-            <Dish at={BOWLS.cat} w={17} color="#6ea3d8" rim="#4f86bd">
+            <Dish at={BOWLS.cat} w={17} color="#7e7e7e" rim="#6b6b6b">
                 <Food w={17} />
                 <path d="M-7,5q5,-5 10,0l4,-3v6l-4,-3q-5,5 -10,0Z" style={{ fill: "#fff", stroke: "none" }} />
             </Dish>
@@ -673,18 +673,18 @@ const bedAt = () => {
 };
 export const Bed = () => (
     <g transform={bedAt()}>
-        <path d="M-64,-16V0A64,35 0 0 0 64,0V-16Z" style={{ fill: "#8397b5", stroke: "var(--sc-line)" }} />
-        <ellipse cy={-16} rx={64} ry={35} style={{ fill: "#9db0cb", stroke: "var(--sc-line)" }} />
-        <ellipse cy={-14} rx={50} ry={27} style={{ fill: "#f0e8da", stroke: "var(--sc-line)" }} />
-        <path d="M-30,-12q14,8 30,6M8,-22q14,-1 24,6" style={{ fill: "none", stroke: "#d5c9b4", strokeWidth: 1.4 }} />
+        <path d="M-64,-16V0A64,35 0 0 0 64,0V-16Z" style={{ fill: "#7b7b7b", stroke: "var(--sc-line)" }} />
+        <ellipse cy={-16} rx={64} ry={35} style={{ fill: "#8b8b8b", stroke: "var(--sc-line)" }} />
+        <ellipse cy={-14} rx={50} ry={27} style={{ fill: "#b3b3b3", stroke: "var(--sc-line)" }} />
+        <path d="M-30,-12q14,8 30,6M8,-22q14,-1 24,6" style={{ fill: "none", stroke: "#9f9f9f", strokeWidth: 1.4 }} />
     </g>
 );
 export const BedFront = () => {
     const night = useNight();
     return (
         <g data-bed="" transform={bedAt()} opacity={night ? 1 : 0}>
-            <path d={FRONT} style={{ fill: "#8397b5", stroke: "none" }} />
-            <path d="M-64,-16A64,35 0 0 0 64,-16L50,-14A50,27 0 0 1 -50,-14Z" style={{ fill: "#9db0cb", stroke: "none" }} />
+            <path d={FRONT} style={{ fill: "#7b7b7b", stroke: "none" }} />
+            <path d="M-64,-16A64,35 0 0 0 64,-16L50,-14A50,27 0 0 1 -50,-14Z" style={{ fill: "#8b8b8b", stroke: "none" }} />
             <path d="M-64,-16V0A64,35 0 0 0 64,0V-16A64,35 0 0 1 -64,-16M-50,-14A50,27 0 0 0 50,-14" style={{ fill: "none", stroke: "var(--sc-line)" }} />
         </g>
     );

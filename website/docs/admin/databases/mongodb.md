@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # MongoDB databases
 
-The MongoDB tab lists the MongoDB databases of every user on the server.
+The MongoDB page lists the MongoDB databases of every user on the server.
 
 Use **Databases > MongoDB** to access it.
 
@@ -22,4 +22,4 @@ MongoDB doesn't keep database names in a form that can be read from its files, s
 
 The `admin`, `local` and `config` databases are not listed. Users who have MongoDB but whose service is stopped are listed above the table under **Not running**. Their service is not started to list the databases. Users whose service didn't answer are listed with the error.
 
-Resellers can open this tab too, and only see the databases of their own users.
+Resellers can open this page too, and only see the databases of their own users.

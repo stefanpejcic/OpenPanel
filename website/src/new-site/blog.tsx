@@ -8,7 +8,7 @@ import { usePluginData } from "@docusaurus/useGlobalData";
 import { useLocation } from "@docusaurus/router";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
-import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor, ogSrcSet, PinnedFinalCta } from "./ui";
+import { Container, FinalCta, Footer, Header, I, Ico, InnerHero, ogImageFor, ogSrcSet, PinnedFinalCta } from "./ui";
 import s from "./new-site.module.css";
 import { SideBanner } from "./blog-banners";
 
@@ -76,7 +76,7 @@ const FeaturedCard = ({ m }: { m: PostMeta }) => (
     <Link to={m.permalink} className="group grid gap-8 landing-lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] landing-lg:gap-14 items-center !no-underline">
         <Cover m={m} eager sizes="(min-width: 1024px) 720px, 100vw" />
         <div>
-            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">{m.frontMatter?.is_featured ? "Featured" : "Latest"}</span>
+            <span className="inline-flex rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">{m.frontMatter?.is_featured ? "Featured" : "Latest"}</span>
             <h2 className={clsx(s.display, "mt-5 mb-0 text-[32px] landing-sm:text-[40px] leading-[1.08] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-[6px] decoration-2")}>
                 {m.title}
             </h2>
@@ -142,7 +142,7 @@ const PostGrid = ({ posts }: { posts: PostMeta[] }) => {
                     <button
                         type="button"
                         onClick={showMore}
-                        className="cursor-pointer rounded-full border border-solid border-[color:var(--np-262626)] bg-transparent px-5 py-2 text-[14px] text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)] hover:border-[color:var(--np-444)] transition-colors"
+                        data-btn="soft"
                     >
                         Show more posts
                     </button>
@@ -166,13 +166,13 @@ export const BlogListView = ({
     items,
     title = "Blog",
     text = "Guides, release notes and how-tos for running a hosting business on OpenPanel.",
-    crumb,
+    crumb = { label: "OpenPanel", to: "/", current: "Blog" },
     featureFirst = true,
 }: {
     items: ListItem[];
     title?: React.ReactNode;
     text?: React.ReactNode;
-    crumb?: React.ReactNode;
+    crumb?: { label: string; to: string; current?: string };
     featureFirst?: boolean;
 }) => {
     const posts = items.map((i) => i.content.metadata);
@@ -182,22 +182,68 @@ export const BlogListView = ({
 
     return (
         <Frame closer="Done reading?">
-            <Container className="pt-20 landing-lg:pt-28">
-                {crumb && <div className="mb-5 text-[14px] text-[color:var(--np-8a8a8a)]">{crumb}</div>}
-                <h1 className={clsx(s.display, "m-0 text-[48px] landing-sm:text-[72px]")}>{title}</h1>
-                <p className="mt-5 mb-0 text-[17px] leading-[28px] text-[color:var(--np-a1a1a1)]">{text}</p>
-            </Container>
+            <InnerHero crumb={crumb} title={title} text={text} />
             {lead && (
-                <Container className="pt-14 landing-lg:pt-20">
+                <Container>
                     <FeaturedCard m={lead} />
                 </Container>
             )}
-            <Container className="pt-16 landing-lg:pt-24 pb-28">
+            <Container className={clsx("pb-28", lead && "pt-16 landing-lg:pt-24")}>
                 <PostGrid posts={rest} />
             </Container>
         </Frame>
     );
 };
+
+// /blog/archive/: every post, newest first, a list for each year
+export const BlogArchiveView = ({ posts }: { posts: { metadata: PostMeta & { date: string } }[] }) => {
+    const all = posts.map((p) => p.metadata).sort((a, b) => b.date.localeCompare(a.date));
+    const years = [...new Set(all.map((m) => m.date.slice(0, 4)))];
+    return (
+        <Frame closer="Done reading?">
+            <InnerHero crumb={{ label: "Blog", to: "/blog/", current: "Archive" }} title="Archive" text="Every post, newest first." />
+            <Container className="pb-28">
+                {years.map((year) => (
+                    <section key={year} className="mt-14 grid landing-md:grid-cols-[160px_1fr] gap-x-10 gap-y-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] pt-6">
+                        <h2 className="m-0 text-[22px] leading-8 font-medium text-[color:var(--np-ededed)]">{year}</h2>
+                        <ul className="m-0 p-0 list-none">
+                            {all
+                                .filter((m) => m.date.startsWith(year))
+                                .map((m) => (
+                                    <li key={m.permalink}>
+                                        <Link to={m.permalink} className="flex gap-5 py-2 text-[16px] leading-6 !text-[color:var(--np-ededed)] hover:underline">
+                                            <span className="w-14 shrink-0 text-[14px] text-[color:var(--np-8a8a8a)]">
+                                                {new Date(m.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+                                            </span>
+                                            {m.title}
+                                        </Link>
+                                    </li>
+                                ))}
+                        </ul>
+                    </section>
+                ))}
+            </Container>
+        </Frame>
+    );
+};
+
+// /blog/tags/: every tag with the number of its posts, the most used first
+export const BlogTagsView = ({ tags }: { tags: { label: string; permalink: string; count: number }[] }) => (
+    <Frame closer="Done reading?">
+        <InnerHero crumb={{ label: "Blog", to: "/blog/", current: "Tags" }} title="Tags" text="Posts by topic, the most used first." />
+        <Container className="pb-28">
+            <div className="flex flex-wrap gap-2.5">
+                {[...tags]
+                    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+                    .map((t) => (
+                        <Link key={t.permalink} to={t.permalink} data-btn="soft" data-size="sm" className="gap-2">
+                            {t.label} <span className="text-[color:var(--np-8a8a8a)]">{t.count}</span>
+                        </Link>
+                    ))}
+            </div>
+        </Container>
+    </Frame>
+);
 
 type Toc = { value: string; id: string; level: number }[];
 
@@ -260,13 +306,41 @@ const Share = ({ url, title }: { url: string; title: string }) => {
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] hover:border-[color:var(--np-444)] !no-underline transition-colors"
+                    data-btn="soft"
+                    data-size="sm"
                 >
                     {l.label}
                 </a>
             ))}
         </div>
     );
+};
+
+// the drawing of a post, by the first of these words in its address or tags
+const POST_ART: [RegExp, string][] = [
+    [/new-design|theme|brand/, "brand"],
+    [/wordpress|wp-|website/, "websites"],
+    [/mysql|mariadb|postgres|mongo|database|phpmyadmin|gavran/, "databases"],
+    [/mail|dkim|spf|dmarc|smtp|golub/, "emails"],
+    [/backup|restore|snapshot/, "backups"],
+    [/migrat|cpanel|plesk|import/, "migration"],
+    [/tor-|onion/, "tor"],
+    [/waf|malware|cve|secur|firewall|ssh|attack|brute|snuffleupagus|2fa|passkey/, "security"],
+    [/cluster|multi-server/, "cluster"],
+    [/dns|domain|ssl|certificate|caddy/, "domains"],
+    [/php/, "php"],
+    [/redis|cache|varnish|memcached/, "cache"],
+    [/cron/, "cron"],
+    [/billing|whmcs|price|reseller/, "billing"],
+    [/api|webhook/, "api"],
+    [/ai-|mcp|claude|gpt/, "assistant"],
+    [/docker|podman|container/, "containers"],
+    [/terminal|cli|bash/, "terminal"],
+    [/release|version|changelog/, "releases"],
+];
+const postArt = (m: PostMeta) => {
+    const find = (text: string) => POST_ART.find(([re]) => re.test(text))?.[1];
+    return find(m.permalink.toLowerCase()) ?? find((m.tags ?? []).map((t) => t.label.toLowerCase()).join(" ")) ?? "server";
 };
 
 export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
@@ -284,29 +358,16 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
             {/* modal turned off for now, BlogModal in blog-banners.tsx is ready to be put back here */}
             {/* <BlogModal /> */}
             <article>
-                <Container className="pt-16 landing-lg:pt-24">
-                    <div className="flex items-center gap-2 text-[14px]">
-                        <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                            Blog
-                        </Link>
-                        {metadata.tags?.[0] && (
-                            <>
-                                <span className="text-[color:var(--np-4a4a4a)]">/</span>
-                                <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                                    {metadata.tags[0].label}
-                                </Link>
-                            </>
-                        )}
-                    </div>
-                    <h1 className={clsx(s.display, "!mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
-                        {metadata.title}
-                    </h1>
-                    {metadata.description && (
-                        <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
-                    )}
-                    <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                <InnerHero
+                    long
+                    crumb={{ label: "Blog", to: "/blog/", current: metadata.tags?.[0]?.label ?? "Post" }}
+                    title={metadata.title}
+                    text={metadata.description}
+                    art={<img src={`/img/art/${postArt(metadata)}.svg`} alt="" width={400} height={320} className="h-[260px] landing-lg:h-[320px] w-full object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]" />}
+                >
+                    <div className="flex w-full flex-wrap items-center gap-x-10 gap-y-5">
                         <div className="flex items-center gap-3">
-                            {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
+                            {author?.imageURL && <img src={author.imageURL} alt="" width={36} height={36} className="w-9 h-9 rounded-full object-cover" />}
                             <div>
                                 {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
                                 <Meta m={metadata} className="mt-0.5" />
@@ -314,13 +375,14 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
                         </div>
                         <Share url={url} title={metadata.title} />
                     </div>
-                </Container>
+                </InnerHero>
 
-                <Container className="pt-12 landing-lg:pt-16 pb-24 landing-lg:grid landing-lg:grid-cols-[minmax(0,760px)_minmax(0,1fr)] landing-lg:gap-20">
+                <Container className="pb-24 landing-lg:grid landing-lg:grid-cols-[minmax(0,760px)_minmax(0,1fr)] landing-lg:gap-20">
                     <div className="min-w-0">
                         <div id={blogPostContainerID} className={clsx("markdown", s.prose, s.post)} itemProp="articleBody">
                             <MDXContent>{children}</MDXContent>
                         </div>
+                        <SideBanner under />
                     </div>
                     {/* right column: "On this page", then the sales banner under it */}
                     <aside className="hidden landing-lg:block">
@@ -342,7 +404,8 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
                                 <Link
                                     key={t.permalink}
                                     to={t.permalink}
-                                    className="rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline"
+                                    data-btn="soft"
+                                    data-size="sm"
                                 >
                                     {t.label}
                                 </Link>

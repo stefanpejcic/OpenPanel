@@ -40,8 +40,6 @@ export const CookieBanner = () => {
         setOpen(false);
     };
 
-    const btn = "cursor-pointer rounded-full px-4 py-2 text-[13.5px] leading-none font-medium border border-solid transition-colors";
-
     return (
         <div
             role="dialog"
@@ -49,7 +47,7 @@ export const CookieBanner = () => {
             aria-label="Cookie consent"
             className={clsx(
                 "fixed z-[1000] bottom-4 left-4 right-4 landing-sm:left-auto landing-sm:max-w-[420px]",
-                "rounded-xl border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] shadow-2xl",
+                "op-menu",
                 "p-5",
             )}
         >
@@ -63,14 +61,14 @@ export const CookieBanner = () => {
                 <button
                     type="button"
                     onClick={() => choose(false)}
-                    className={clsx(btn, "bg-transparent border-[color:var(--np-333)] text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]")}
+                    data-btn="soft"
                 >
                     Reject
                 </button>
                 <button
                     type="button"
                     onClick={() => choose(true)}
-                    className={clsx(btn, "bg-[color:var(--np-ededed)] border-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]")}
+                    data-btn="primary" data-size="md"
                 >
                     Accept
                 </button>
@@ -83,7 +81,7 @@ export const CookieSettingsButton = () => (
     <button
         type="button"
         onClick={openCookieSettings}
-        className="mb-5 cursor-pointer rounded-full px-4 py-2 text-[14px] leading-none font-medium border border-solid border-[color:var(--np-333)] bg-transparent text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] transition-colors"
+        data-btn="soft" className="mb-5"
     >
         Change cookie settings
     </button>

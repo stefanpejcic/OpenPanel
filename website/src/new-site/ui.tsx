@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import { usePluginData } from "@docusaurus/useGlobalData";
-import { useLocation } from "@docusaurus/router";
+import { useHistory, useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
@@ -21,11 +21,17 @@ import {
     AstralInternetIcon,
 } from "@site/src/components/landing/icons";
 
+import ART from "../data/art.json";
+import { SceneDefs } from "./container-scene";
+import { ServerArt } from "./server";
 import s from "./new-site.module.css";
 
 /* ================================================================== */
 /* data                                                                */
 /* ================================================================== */
+
+// the same file the css asks for, with the build's hash in its name
+const GEIST: string = require("@site/static/fonts/geist.woff2").default;
 
 export const INSTALL_CMD = "bash <(curl -sSL https://openpanel.org)";
 
@@ -129,6 +135,7 @@ export const track = (event: string) => {
     }
 };
 
+// buttons: data-btn primary, secondary (an underlined link) and soft (with a border), data-size sm; how they look is in src/css/graphite.css
 // conversion: trial/purchase click-throughs also fire the Google Ads conversion,
 // holding navigation until the ping is sent (see gtagReportConversion). They open
 // in the same tab: Link would open the external my.openpanel.com checkout in a new
@@ -141,43 +148,35 @@ const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversio
     }
 };
 
-export const PrimaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
+export const PrimaryBtn = ({ to, children, className, event, conversion, newTab, size }: { to: string; children: React.ReactNode; className?: string; size?: "sm"; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
+        data-btn="primary"
+        data-size={size}
         {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
-        className={clsx(
-            "inline-flex items-center justify-center rounded-full",
-            "bg-[color:var(--np-ededed)] !text-[color:var(--np-000)] font-medium",
-            "px-5 py-3 text-[15px] leading-none",
-            "transition-colors hover:bg-[color:var(--np-fff)]",
-            className,
-        )}
+        className={className}
     >
         {children}
     </Link>
 );
 
-export const SecondaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
+export const SecondaryBtn = ({ to, children, className, event, conversion, newTab, size }: { to: string; children: React.ReactNode; className?: string; size?: "sm"; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
+        data-btn="secondary"
+        data-size={size}
         {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
-        className={clsx(
-            "inline-flex items-center justify-center rounded-full",
-            "bg-[color:var(--np-141414)] !text-[color:var(--np-ededed)] font-medium",
-            "px-5 py-3 text-[15px] leading-none",
-            "transition-colors hover:bg-[color:var(--np-1f1f1f)]",
-            className,
-        )}
+        className={className}
     >
         {children}
     </Link>
 );
 
 // the only two buttons on the homepage: PageShell's `free` puts them in the header, the mobile menu and the closing section too
-export const InstallFreeBtn = ({ place, className, children = "Install free" }: { place: string; className?: string; children?: React.ReactNode }) => (
-    <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className}>
+export const InstallFreeBtn = ({ place, className, size, children = "Install free" }: { place: string; className?: string; size?: "sm"; children?: React.ReactNode }) => (
+    <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className} size={size}>
         {children}
     </PrimaryBtn>
 );
@@ -299,43 +298,54 @@ export const BrandLogo = ({ size }: { size: number }) => {
 
 export const SIDEBAR = [I.home, I.users, I.globe, I.db, I.mail, I.shield, I.term, I.gear];
 
-export const AppWindow = ({ active = 0, children, className, fade = true }: { active?: number; children: React.ReactNode; className?: string; fade?: boolean }) => (
-    <div className={clsx(s.window, fade && s.fadeBottom, className)}>
-        <div className="flex gap-2 px-4 pt-4 pb-2">
-            {[0, 1, 2].map((i) => (
-                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[color:var(--np-2a2a2a)]" />
-            ))}
+// the panel around a screen: the black menu and top bar with the page set into them, the same frame as Window in flow-kit.tsx
+export const AppWindow = ({ active = 0, page, children, className }: { active?: number; page?: string; children: React.ReactNode; className?: string }) => (
+    <div className={clsx("op-shell overflow-hidden !rounded-[18px] p-1.5 flex flex-col", className)}>
+        <div aria-hidden="true" className="flex items-center gap-3 h-10 pl-2.5 pr-1.5 mb-1.5 text-[13px] font-medium">
+            <span className="flex w-5 landing-sm:mr-2.5 justify-center text-white">
+                <BrandLogo size={20} />
+            </span>
+            {page && (
+                <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate">{page}</span>
+                    <Ico d="M6 9l6 6 6-6" size={12} className="shrink-0 text-[color:var(--np-8a8a8a)]" />
+                </span>
+            )}
+            <span className="ml-auto flex h-7 items-center gap-2 rounded-[9px] bg-[color:var(--np-111)] px-2.5 text-[12px] font-normal text-[color:var(--np-a1a1a1)]">
+                <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={12} />
+                <span className="hidden landing-sm:block">Search</span>
+            </span>
         </div>
-        <div className="flex">
-            <div className="hidden landing-sm:flex flex-col gap-[22px] pt-5 pb-10 px-6 text-[color:var(--np-8a8a8a)] border-0 border-r border-solid border-[color:var(--np-161616)] relative">
+        <div className="flex flex-1">
+            <div aria-hidden="true" className="hidden landing-sm:flex w-11 shrink-0 flex-col items-center gap-1 pr-1.5">
                 {SIDEBAR.map((d, i) => (
-                    <div key={i} className={clsx("relative", i === active && "text-[color:var(--np-ededed)]")}>
-                        {i === active && <span className="absolute -left-6 top-0 h-full w-[2px] bg-[color:var(--np-ededed)]" />}
-                        <Ico d={d} />
-                    </div>
+                    <span key={i} className={clsx("flex h-8 w-8 items-center justify-center rounded-[9px]", i === active ? "bg-[#2a2a2a] text-white" : "text-[color:var(--np-8a8a8a)]")}>
+                        <Ico d={d} size={15} />
+                    </span>
                 ))}
             </div>
-            <div className="flex-1 min-w-0 px-6 landing-md:px-10 py-5">{children}</div>
+            <div className="op-sheet flex-1 min-w-0 !rounded-[14px] p-3">{children}</div>
         </div>
     </div>
 );
 
-export const Chip = ({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "green" | "amber" | "neutral" | "blue" }) => (
+// what works is a green dot, a problem is amber, the rest is a word in a box
+export const Chip = ({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "green" | "amber" | "neutral" }) => (
     <span
         className={clsx(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] leading-none",
-            tone === "green" && "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]",
-            tone === "amber" && "bg-[color:var(--np-2a1a08)] text-[#f59e2b]",
-            tone === "blue" && "bg-[color:var(--np-0a1c2e)] text-[color:var(--np-4aa8ff)]",
-            tone === "neutral" && "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]",
+            "inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium leading-none",
+            tone === "neutral" ? "rounded-[7px] bg-[color:var(--np-161616)] px-2 py-[5px] text-[color:var(--np-a1a1a1)]" : "py-[5px]",
+            tone === "green" && "text-[color:var(--np-ededed)]",
+            tone === "amber" && "text-[color:var(--op-amber)]",
         )}
     >
+        {tone !== "neutral" && <span className={clsx("h-1.5 w-1.5 shrink-0 rounded-full", tone === "green" ? "bg-[color:var(--np-3ecf72)]" : "bg-current")} />}
         {children}
     </span>
 );
 
 export const OutlineChip = ({ children }: { children: React.ReactNode }) => (
-    <span className="inline-flex items-center rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2 text-[17px] text-[color:var(--np-ededed)] leading-none">
+    <span className="inline-flex items-center rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2 text-[17px] text-[color:var(--np-ededed)] leading-none">
         {children}
     </span>
 );
@@ -382,7 +392,7 @@ export const AgentPromptButton = () => {
             type="button"
             onClick={copy}
             title="Copy a prompt that tells your AI agent (Claude Code, Codex, Cursor...) to install OpenPanel on your server"
-            className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] pl-2 pr-4 py-2 text-[color:var(--np-ededed)] text-[15px] transition-colors"
+            className="cursor-pointer inline-flex items-center gap-2.5 rounded-[5px] bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] pl-2 pr-4 py-2 text-[color:var(--np-ededed)] text-[15px] transition-colors"
         >
             <AgentMarks />
             {copied ? "Prompt copied, paste it into your agent" : "Let your agent install OpenPanel"}
@@ -397,57 +407,15 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
+// art: its drawing in static/img/menu.svg. highlight: on a dark card
 // stack: the group goes under the previous one in the same column instead of a column of its own
-type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; stack?: boolean; highlight?: boolean };
+type NavLink = { label: string; to: string; desc?: string; badge?: string; art?: string; group?: string; stack?: boolean; highlight?: boolean };
 
-// line icons (24px grid, one path each) for the dropdown menu items
+// line icons (24px grid, one path each)
 export const NI = {
-    features: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
     ai: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z M18.5 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z",
-    servers: "M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01",
-    community: "M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20a6 6 0 0 1 12 0 M16 5.5a3 3 0 0 1 0 5.5 M18 14.5a6 6 0 0 1 3 5.5",
-    mobile: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2",
-    // Android robot head
-    android: "M4 18a8 8 0 0 1 16 0z M7.5 8.5L5.5 5 M16.5 8.5L18.5 5 M9 14h.01 M15 14h.01",
-    demo: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8.5l5 3.5-5 3.5z",
-    providers: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M3.5 9h17 M3.5 15h17 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18",
-    agencies: "M4 8h16v11H4z M9 8V5h6v3 M4 13h16",
-    migration: "M4 8h14l-3-3 M20 16H6l3 3",
-    licences: "M15 4a5 5 0 1 1-4.6 7L4 17.5V20h2.5v-2h2v-2h2l1.1-1.1A5 5 0 0 1 15 4z M16.5 7.5h.01",
-    blog: "M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4",
-    guides: "M5 5a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2z M5 19V5 M9 7h6",
-    changelog: "M4 6h9 M4 12h5 M4 18h5 M17 11a5 5 0 1 0 0 10a5 5 0 0 0 0-10z M17 14v2l1.5 1",
-    roadmap: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
-    support: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H5a1 1 0 0 1-1-1z M20 14h-3v5h2a1 1 0 0 0 1-1z",
-    security: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
-    // WordPress "W" logo (Simple Icons, CC0), drawn filled
     wordpress: "M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0",
-    containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
-    cache: "M13 2L4 14h7l-1 8 9-12h-7z",
-    cli: "M4 5h16v14H4z M8 10l2.5 2L8 14 M13 14.5h3",
-    api: "M8 5c-2 0-3 1-3 3v1.5c0 1.5-1 2.5-2 2.5 1 0 2 1 2 2.5V16c0 2 1 3 3 3 M16 5c2 0 3 1 3 3v1.5c0 1.5 1 2.5 2 2.5-1 0-2 1-2 2.5V16c0 2-1 3-3 3 M9.5 12h.01 M12 12h.01 M14.5 12h.01",
-    mail: "M3 6h18v12H3z M3 7l9 6 9-6",
-    transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-    plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
-    apps: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M17 14v6 M14 17h6",
-    themes: "M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3h-1.8a1.5 1.5 0 0 0-1.1 2.5 1.5 1.5 0 0 1-1.1 2.5z M7.5 11.5h.01 M10.5 7.5h.01 M15.5 8.5h.01",
 };
-// speed of the running dashed outline on a highlighted menu item
-const dashRate = (el: HTMLElement, rate: number) =>
-    el.querySelector(".np-nav-dash rect")?.getAnimations().forEach((a) => (a.playbackRate = rate));
-
-// brand color of each panel we compare to (sampled from their logos), a left edge on hover in the menu and on the homepage
-export const PANEL_COLORS: Record<string, string> = {
-    "/cpanel-alternative/": "#ff6c2c",
-    "/plesk-alternative/": "#53bce6",
-    "/directadmin-alternative/": "#30b0e0",
-    "/cyberpanel-alternative/": "#f05a1e",
-    "/enhance-alternative/": "#00b4d8",
-};
-export const panelEdge = (to: string): React.CSSProperties | undefined => (PANEL_COLORS[to] ? ({ "--pc": PANEL_COLORS[to] } as React.CSSProperties) : undefined);
-
-// icon value that draws the OpenPanel logo instead of a path from NI
-const NAV_LOGO = "openpanel-logo";
 
 type NavItem =
     | { label: string; to: string; strong?: boolean } // strong: brighter than the other links
@@ -463,16 +431,16 @@ export const NAV: NavItem[] = [
         label: "Product",
         all: { label: "View all features", to: "/features/" },
         items: [
-            { group: "Features", label: "WordPress Manager", icon: NI.wordpress, to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
-            { group: "Features", label: "Docker Containers", icon: NI.containers, to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
-            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with SPF, DKIM, DMARC checks." },
-            { group: "Features", label: "Security & PHP Patches", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
-            { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
-            { group: "Features", label: "App Installers", icon: NI.apps, to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
-            { group: "Features", label: "Caching", icon: NI.cache, to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
-            { group: "Features", label: "OpenCLI", icon: NI.cli, to: "/features/cli/", desc: "Every click in the panel, also a command." },
-            { group: "Features", label: "REST API", icon: NI.api, to: "/features/api/", badge: "Enterprise", desc: "Every endpoint of both panels, on one page." },
-            { group: "Features", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
+            { group: "Features", label: "WordPress Manager", art: "window", to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
+            { group: "Features", label: "Docker Containers", art: "container", to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
+            { group: "Features", label: "Email", art: "envelope", to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with SPF, DKIM, DMARC checks." },
+            { group: "Features", label: "Security & PHP Patches", art: "padlock", to: "/features/security/", desc: "Ten layers of protection, built in." },
+            { group: "Features", label: "Multi-Server", art: "servers", to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
+            { group: "Features", label: "App Installers", art: "parcel", to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
+            { group: "Features", label: "Caching", art: "bolt", to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
+            { group: "Features", label: "OpenCLI", art: "prompt", to: "/features/cli/", desc: "Every click in the panel, also a command." },
+            { group: "Features", label: "REST API", art: "plug", to: "/features/api/", badge: "Enterprise", desc: "Every endpoint of both panels, on one page." },
+            { group: "Features", label: "Mobile App", art: "phone", to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -490,10 +458,10 @@ export const NAV: NavItem[] = [
     {
         label: "Solutions",
         items: [
-            { label: "For Hosting Providers", icon: NI.providers, to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
-            { label: "For Agencies", icon: NI.agencies, to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
-            { label: "Free Migration", icon: NI.migration, to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
-            { label: "NOC Partner Licences", icon: NI.licences, to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
+            { label: "For Hosting Providers", art: "rack", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
+            { label: "For Agencies", art: "briefcase", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
+            { label: "Free Migration", art: "truck", to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
+            { label: "NOC Partner Licences", art: "tag", to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
         ],
         side: [
             {
@@ -528,16 +496,16 @@ export const NAV: NavItem[] = [
     {
         label: "Resources",
         items: [
-            { group: "Learn & support", label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
-            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/category/introduction/", desc: "Step-by-step guides for common tasks." },
-            { group: "Learn & support", label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
-            { group: "Learn & support", label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
-            { group: "Learn & support", label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
-            { group: "Learn & support", label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
-            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
-            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
-            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
-            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
+            { group: "Learn & support", label: "Blog", art: "pencil", to: "/blog", desc: "Guides and news about Linux hosting." },
+            { group: "Learn & support", label: "How-to Guides", art: "book", to: "/docs/category/introduction/", desc: "Step-by-step guides for common tasks." },
+            { group: "Learn & support", label: "Changelog", art: "page", to: "/changelog/", desc: "Every release, documented as it ships." },
+            { group: "Learn & support", label: "Roadmap", art: "pin", to: "/roadmap/", desc: "What we're building next." },
+            { group: "Learn & support", label: "Transparency", art: "lens", to: "/transparency/", desc: "How we build, test and ship, in public." },
+            { group: "Learn & support", label: "Support", art: "ring", to: "/support/", desc: "Tickets, community help and bug reports." },
+            { group: "Marketplace", label: "Plugins", art: "puzzle", to: "/plugins/", desc: "New pages for the user panel." },
+            { group: "Marketplace", label: "Themes", art: "roller", to: "/themes/", desc: "A new look for the user panel." },
+            { group: "Get started", stack: true, label: "Community Edition", art: "gift", to: "/community/", desc: "Free, for your own VPS." },
+            { group: "Get started", label: "Live Demo", art: "play", to: "/demo/", highlight: true, desc: "Try it in your browser." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
@@ -554,14 +522,11 @@ export const ExtArrow = ({ to, className, always }: { to: string; className?: st
         </svg>
     ) : null;
 
-// small pill next to a menu item, same look as the edition chips on /features
+// quiet label next to a menu item or a feature
 export const NavBadge = ({ text }: { text?: string }) =>
     text ? (
-        <span className="ml-2 inline-block rounded-full bg-[color:var(--np-ededed)] px-2 py-[1px] align-[1px] text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">{text}</span>
+        <span className="ml-2 inline-block rounded-[5px] px-1.5 align-[1px] text-[11px] leading-[17px] font-medium text-[color:var(--np-8a8a8a)] shadow-[inset_0_0_0_1px_var(--np-262626)]">{text}</span>
     ) : null;
-
-// hover accent per submenu item, cycling colors (same palette as golubmail.com's menu)
-const HOVER_COLORS = ["#00add8", "#34d399", "#a78bfa", "#f97316"];
 
 const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; onClick: () => void }) => {
     // phases: 0 typing, 1 approval asked, 2 Approve pressed, 3 done
@@ -608,9 +573,9 @@ const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; on
         <Link
             to={ask.to}
             onClick={onClick}
-            className="group w-[290px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] p-5 flex flex-col !no-underline hover:bg-[color:var(--np-0d0d0d)] transition-colors"
+            className="op-night group w-[290px] m-2 ml-0 p-5 hidden landing-lg:flex flex-col !no-underline"
         >
-            <span className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors">
+            <span className="flex items-center gap-2 text-[12.5px] text-[color:var(--np-a1a1a1)]">
                 <Ico d={NI.ai} size={13} />
                 Just ask
             </span>
@@ -649,13 +614,13 @@ const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; on
                         <>
                             <span
                                 className={clsx(
-                                    "rounded-full bg-[color:var(--np-ededed)] px-3 py-1 text-[11.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
+                                    "rounded-[8px] bg-[color:var(--np-ededed)] px-3 py-1 text-[11.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
                                     phase === 2 && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0f0f0f)]",
                                 )}
                             >
                                 Approve
                             </span>
-                            <span className="rounded-full bg-[color:var(--np-1c1c1c)] px-3 py-1 text-[11.5px] text-[color:var(--np-ededed)]">Cancel</span>
+                            <span className="rounded-[8px] bg-[color:var(--np-1c1c1c)] px-3 py-1 text-[11.5px] text-[color:var(--np-ededed)]">Cancel</span>
                         </>
                     )}
                 </span>
@@ -670,171 +635,120 @@ const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; on
 
 type DropItem = Extract<NavItem, { items: NavLink[] }>;
 
-// what one menu shows, all menus share the panel in DesktopNav
-const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close: () => void }) => (
-    <>
-                    <div className="flex">
-                        {/* items with a group go in titled columns, long lists without one in two columns */}
-                        {(() => {
-                            const renderItem = (it: NavLink, i: number) => (
-                                <Link
-                                    key={it.label}
-                                    to={it.to}
-                                    {...ext(it.to)}
-                                    onClick={() => close()}
-                                    // the dashes run faster on hover; playbackRate keeps them from jumping
-                                    onPointerEnter={it.highlight ? (e) => dashRate(e.currentTarget, 3) : undefined}
-                                    onPointerLeave={it.highlight ? (e) => dashRate(e.currentTarget, 1) : undefined}
-                                    className={clsx(
-                                        "group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[color:var(--np-141414)] transition-colors",
-                                    )}
-                                    style={{ "--hc": HOVER_COLORS[i % HOVER_COLORS.length] } as React.CSSProperties}
-                                >
-                                    {it.highlight && (
-                                        // dashed outline that runs around the item, so the demo stands out in the menu
-                                        <svg aria-hidden="true" className="np-nav-dash absolute inset-0 w-full h-full pointer-events-none overflow-visible">
-                                            <rect x="0.5" y="0.5" rx="6" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} />
-                                        </svg>
-                                    )}
-                                    {it.icon && (
-                                        // icon takes the item's hover color
-                                        <span aria-hidden="true" className={clsx("mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:border-[color:var(--np-333)] transition-colors", it.icon !== NAV_LOGO && "group-hover:text-[var(--hc)]")}>
-                                            {it.icon === NAV_LOGO ? (
-                                                // our logo, kept grey on hover
-                                                <OpenPanelLogoIcon width={16} height={16} />
-                                            ) : (
-                                                <Ico d={it.icon} size={it.icon === NI.wordpress ? 15 : 16} filled={it.icon === NI.wordpress} />
-                                            )}
-                                        </span>
-                                    )}
-                                    <span className="block min-w-0">
-                                        <span className="block text-[14px] !text-[color:var(--np-ededed)]">
-                                            {it.label}
-                                            <NavBadge text={it.badge} />
-                                            <ExtArrow to={it.to} className="group-hover:text-[color:var(--np-ededed)]" />
-                                        </span>
-                                        <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]">{it.desc}</span>
-                                    </span>
-                                </Link>
-                            );
-                            const allLink = item.all && (
-                                <Link
-                                    to={item.all.to}
-                                    onClick={() => close()}
-                                    className="group mt-2 mx-3 mb-1 self-start inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-1.5 text-[13px] !text-[color:var(--np-ededed)] !no-underline hover:border-[color:var(--np-444)] hover:bg-[color:var(--np-141414)] transition-colors"
-                                >
-                                    {item.all.label}
-                                    <span aria-hidden="true" className="text-[color:var(--np-8a8a8a)] transition-transform group-hover:translate-x-0.5">&rarr;</span>
-                                </Link>
-                            );
-                            const groups = Array.from(new Set(item.items.map((it) => it.group).filter(Boolean))) as string[];
-                            // a group marked stack shares the column of the group before it
-                            const columns: string[][] = [];
-                            for (const g of groups) {
-                                if (columns.length && item.items.some((it) => it.group === g && it.stack)) columns[columns.length - 1].push(g);
-                                else columns.push([g]);
-                            }
-                            // a long group on its own is laid out in two columns under its title
-                            const wide = groups.length === 1 && item.items.length > 6;
-                            if (groups.length) {
-                                return (
-                                    <div className="p-2 flex">
-                                        {columns.map((col, ci) => (
-                                            <div key={col[0]} className={clsx("flex flex-col", wide ? "w-[704px]" : ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
-                                            {col.map((g, gi) => (
-                                            <React.Fragment key={g}>
-                                                <div className={clsx("flex items-center justify-between px-3 pt-2.5 pb-1", gi > 0 && "mt-2")}>
-                                                    <span className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{g}</span>
-                                                    {ci === 0 && gi === 0 && item.all && (
-                                                        <Link
-                                                            to={item.all.to}
-                                                            onClick={() => close()}
-                                                            className="group inline-flex items-center gap-1 text-[12px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline transition-colors"
-                                                        >
-                                                            {item.all.label}
-                                                            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-                                                        </Link>
-                                                    )}
-                                                </div>
-                                                <div
-                                                    className={clsx(wide ? "grid grid-flow-col grid-cols-2 content-start" : "flex flex-col")}
-                                                    style={wide ? { gridTemplateRows: `repeat(${Math.ceil(item.items.length / 2)}, auto)` } : undefined}
-                                                >
-                                                    {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
-                                                </div>
-                                            </React.Fragment>
-                                            ))}
-                                            </div>
-                                        ))}
-                                    </div>
-                                );
-                            }
-                            const two = item.items.length > 6;
-                            return (
-                                <div className={clsx("p-2 flex flex-col", two ? "w-[720px]" : item.side ? "w-[380px]" : "w-[400px]")}>
-                                    <div
-                                        className={clsx(two && "grid grid-flow-col content-start")}
-                                        style={two ? { gridTemplateRows: `repeat(${Math.ceil(item.items.length / 2)}, auto)` } : undefined}
-                                    >
-                                        {item.items.map(renderItem)}
-                                    </div>
-                                    {allLink}
-                                </div>
-                            );
-                        })()}
-                        {item.side && (
-                            <div className="w-[220px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] p-5 flex flex-col gap-7">
-                                {item.side.map((g) => (
-                                    <div key={g.title}>
-                                        {g.to ? (
-                                            <Link to={g.to} onClick={() => close()} className="group block text-[11px] uppercase tracking-[0.14em] !text-[color:var(--np-6b6b6b)] hover:!text-[color:var(--np-fff)] mb-3">
-                                                {g.title} <span className="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-                                            </Link>
-                                        ) : (
-                                            <div className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-3">{g.title}</div>
-                                        )}
-                                        <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
-                                            {g.links.map((l) => (
-                                                <Link
-                                                    key={l.to}
-                                                    to={l.to}
-                                                    {...ext(l.to)}
-                                                    onClick={() => close()}
-                                                    style={panelEdge(l.to)}
-                                                    className={clsx(
-                                                        "text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]",
-                                                        PANEL_COLORS[l.to] && "-ml-2.5 pl-2.5 transition-shadow hover:shadow-[inset_2px_0_0_var(--pc)]",
-                                                    )}
-                                                >
-                                                    {l.label}
-                                                    <ExtArrow to={l.to} />
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                        {item.ask && <NavAskCard ask={item.ask} active={open} onClick={() => close()} />}
-                    </div>
-                    <Link
-                        to={item.cta.to}
-                        {...ext(item.cta.to)}
-                        onClick={() => close()}
-                        className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] px-5 py-3.5 text-[14px] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-141414)]"
-                    >
-                        <span>
-                            <span className="font-medium">{item.cta.label}</span>
-                            {item.cta.text && <span className="text-[color:var(--np-8a8a8a)]"> &middot; {item.cta.text}</span>}
-                        </span>
-                        {isExternal(item.cta.to) ? (
-                            <ExtArrow to={item.cta.to} className="!text-[color:var(--np-8a8a8a)] group-hover:!text-[color:var(--np-fff)]" />
-                        ) : (
-                            <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-                        )}
-                    </Link>
-    </>
+const MENU_TITLE = "text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]";
+const Arrow = () => <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">&rarr;</span>;
+
+// the small drawing of a link, a symbol of static/img/menu.svg made to be seen at this size
+const MenuArt = ({ it, className }: { it: NavLink; className?: string }) => (
+    <svg aria-hidden="true" className={clsx("op-menu-art", className)}>
+        <use href={`/img/menu.svg#${it.art}`} />
+    </svg>
 );
+
+const MenuLink = ({ it, art, close }: { it: NavLink; art: boolean; close: () => void }) => (
+    <Link to={it.to} {...ext(it.to)} onClick={close} className="op-menu-item flex items-center gap-3.5 px-3 py-2">
+        {art ? <MenuArt it={it} /> : <span className="op-menu-art" />}
+        <span className="block min-w-0">
+            <span className="block text-[14.5px] leading-[20px] font-medium tracking-[-0.01em] !text-[color:var(--np-ededed)]">
+                {it.label}
+                <NavBadge text={it.badge} />
+                <ExtArrow to={it.to} />
+            </span>
+            <span className="block text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]">{it.desc}</span>
+        </span>
+    </Link>
+);
+
+// what one menu shows, all menus share the panel in DesktopNav. art: the drawings load when a menu opens for the first time
+const NavPanel = ({ item, open, art, close }: { item: DropItem; open: boolean; art: boolean; close: () => void }) => {
+    const groups = Array.from(new Set(item.items.map((it) => it.group ?? "")));
+    // a group marked stack shares the column of the group before it
+    const columns: string[][] = [];
+    for (const g of groups) {
+        if (columns.length && item.items.some((it) => (it.group ?? "") === g && it.stack)) columns[columns.length - 1].push(g);
+        else columns.push([g]);
+    }
+    const wide = groups.length === 1 && item.items.length > 6; // one long group: two columns under its title
+    return (
+        <>
+            <div className="flex">
+                <div className="flex gap-2 p-2">
+                    {columns.map((col) => (
+                        <div key={col[0]} className={clsx("flex flex-col", wide ? "w-[752px]" : "w-[364px]")}>
+                            {col.map((g, gi) => {
+                                const links = item.items.filter((it) => (it.group ?? "") === g);
+                                return (
+                                    <React.Fragment key={g}>
+                                        {g && (
+                                            <div className={clsx("flex items-center justify-between px-3 pt-2.5 pb-1.5", gi > 0 && "mt-3")}>
+                                                <span className={MENU_TITLE}>{g}</span>
+                                                {item.all && (
+                                                    <Link to={item.all.to} onClick={close} className="group text-[12.5px] !text-[color:var(--np-ededed)]">
+                                                        {item.all.label} <Arrow />
+                                                    </Link>
+                                                )}
+                                            </div>
+                                        )}
+                                        <div className={clsx(wide && "grid grid-flow-col grid-cols-2 gap-x-2")} style={wide ? { gridTemplateRows: `repeat(${Math.ceil(links.length / 2)}, auto)` } : undefined}>
+                                            {links.map((it) =>
+                                                it.highlight ? (
+                                                    <Link key={it.label} to={it.to} onClick={close} className="op-night op-menu-item group mt-2 flex items-center gap-4 p-4">
+                                                        <span className="block flex-1">
+                                                            <span className="block text-[17px] font-semibold tracking-[-0.03em] text-[color:var(--np-ededed)]">
+                                                                {it.label}
+                                                                <Dot />
+                                                            </span>
+                                                            <span className="mt-0.5 block text-[12.5px] leading-[18px] text-[color:var(--np-a1a1a1)]">
+                                                                {it.desc} <Arrow />
+                                                            </span>
+                                                        </span>
+                                                        {art && <MenuArt it={it} className="!h-16 !w-16" />}
+                                                    </Link>
+                                                ) : (
+                                                    <MenuLink key={it.label} it={it} art={art} close={close} />
+                                                ),
+                                            )}
+                                        </div>
+                                    </React.Fragment>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </div>
+                {item.side && (
+                    <div className="flex w-[250px] flex-col gap-6 py-[18px] pl-4 pr-6">
+                        {item.side.map((g) => (
+                            <div key={g.title}>
+                                {g.to ? (
+                                    <Link to={g.to} onClick={close} className={clsx("group block", MENU_TITLE, "hover:!text-[color:var(--np-ededed)]")}>
+                                        {g.title} <Arrow />
+                                    </Link>
+                                ) : (
+                                    <div className={MENU_TITLE}>{g.title}</div>
+                                )}
+                                <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2">
+                                    {g.links.map((l) => (
+                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={close} className="text-[14px] leading-[20px] !text-[color:var(--np-ededed)] decoration-[color:var(--green)] decoration-2 underline-offset-4 hover:!underline">
+                                            {l.label}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {item.ask && <NavAskCard ask={item.ask} active={open} onClick={close} />}
+            </div>
+            <Link to={item.cta.to} {...ext(item.cta.to)} onClick={close} className="group mx-5 flex items-center justify-between gap-6 py-3.5 text-[13.5px] !text-[color:var(--np-ededed)] shadow-[0_-1px_0_var(--np-line)]">
+                <span>
+                    <span className="font-medium">{item.cta.label}</span>
+                    {item.cta.text && <span className="ml-2 text-[color:var(--np-8a8a8a)]">{item.cta.text}</span>}
+                </span>
+                {isExternal(item.cta.to) ? <ExtArrow to={item.cta.to} /> : <Arrow />}
+            </Link>
+        </>
+    );
+};
 
 // one panel for every menu: moving to the next menu slides and resizes it to that menu instead of closing one and opening the other
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -882,14 +796,44 @@ const DesktopNav = () => {
 
     useEffect(() => {
         if (!active) return;
-        const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+        const esc = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            // back to the button the menu belongs to, when the keyboard was in the menu
+            if (panels.current[active]?.contains(document.activeElement)) btns.current[active]?.focus();
+            close();
+        };
         window.addEventListener("keydown", esc);
         return () => window.removeEventListener("keydown", esc);
     }, [active]);
 
+    // Tab or the down arrow goes from the button into its menu, Shift+Tab from the first link back to the button
+    const keys = (label: string) => (e: React.KeyboardEvent) => {
+        if (e.key !== "ArrowDown" && !(e.key === "Tab" && !e.shiftKey && active === label)) return;
+        e.preventDefault();
+        open(label);
+        requestAnimationFrame(() => requestAnimationFrame(() => panels.current[label]?.querySelector("a")?.focus()));
+    };
+    const back = (label: string) => (e: React.KeyboardEvent) => {
+        const p = panels.current[label];
+        if (e.key !== "Tab" || !p) return;
+        const links = p.querySelectorAll("a");
+        if (e.shiftKey && document.activeElement === links[0]) {
+            e.preventDefault();
+            btns.current[label]?.focus();
+        } else if (!e.shiftKey && document.activeElement === links[links.length - 1]) {
+            // on to what comes after this menu in the header
+            const next = btns.current[label]?.nextElementSibling;
+            close();
+            if (next instanceof HTMLElement && next.matches("a, button")) {
+                e.preventDefault();
+                next.focus();
+            }
+        }
+    };
+
     const ease = "cubic-bezier(0.32, 0.72, 0, 1)";
     return (
-        <nav ref={nav} aria-label="Main" className="relative hidden landing-md:flex items-center gap-7" onMouseLeave={hide}>
+        <nav ref={nav} aria-label="Main" className="relative hidden landing-md:flex items-center gap-7" onMouseLeave={hide} onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node) && close()}>
             {NAV.map((item) =>
                 "items" in item ? (
                     <button
@@ -897,6 +841,7 @@ const DesktopNav = () => {
                         ref={(el) => (btns.current[item.label] = el)}
                         type="button"
                         onMouseEnter={() => open(item.label)}
+                        onKeyDown={keys(item.label)}
                         onClick={() => (active === item.label ? close() : open(item.label))}
                         aria-expanded={active === item.label}
                         aria-controls={`nav-${item.label.toLowerCase()}`}
@@ -917,7 +862,7 @@ const DesktopNav = () => {
                 ),
             )}
             <div
-                className={clsx("absolute top-full pt-4 transition-[opacity,transform] duration-150", active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none")}
+                className={clsx("absolute top-full pt-3 transition-[opacity,transform] duration-150", active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none")}
                 style={{
                     left: box?.left ?? 0,
                     transition: moving ? `left 320ms ${ease}, opacity 150ms, transform 150ms` : undefined,
@@ -925,7 +870,7 @@ const DesktopNav = () => {
                 onMouseEnter={() => timer.current && clearTimeout(timer.current)}
             >
                 <div
-                    className="relative rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] shadow-2xl overflow-hidden"
+                    className="op-menu relative overflow-hidden"
                     style={{
                         width: box?.width,
                         height: box?.height,
@@ -943,7 +888,8 @@ const DesktopNav = () => {
                                 id={`nav-${m.label.toLowerCase()}`}
                                 ref={(el) => (panels.current[m.label] = el)}
                                 aria-hidden={!on || !active}
-                                {...(!on && { inert: "" })}
+                                onKeyDown={back(m.label)}
+                                {...(!(on && active) && { inert: "" })}
                                 className={clsx("absolute top-0 left-0 w-max", on ? "opacity-100" : "opacity-0 pointer-events-none")}
                                 style={{
                                     transform: `translateX(${shift}px)`,
@@ -951,7 +897,7 @@ const DesktopNav = () => {
                                     transition: moving ? (on ? `opacity 200ms ease 90ms, transform 320ms ${ease}` : `opacity 90ms ease, transform 320ms ${ease}`) : "none",
                                 }}
                             >
-                                <NavPanel item={m} open={on && !!active} close={close} />
+                                <NavPanel item={m} open={on && !!active} art={!!last} close={close} />
                             </div>
                         );
                     })}
@@ -961,67 +907,87 @@ const DesktopNav = () => {
     );
 };
 
-const MobileMenu = ({ open, onClose, free }: { open: boolean; onClose: () => void; free?: boolean }) => (
-    <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-[color:var(--np-000)] overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
-        <Container className="py-6 flex flex-col gap-8">
-            {NAV.map((item) =>
-                "items" in item ? (
-                    <div key={item.label}>
-                        <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)] mb-3">{item.label}</div>
-                        <div className="flex flex-col gap-3">
-                            {item.items.map((it) => (
-                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
-                                    {it.label}
-                                    <NavBadge text={it.badge} />
-                                    <ExtArrow to={it.to} />
+// Phones: the menus fold out one at a time, with the same drawings and texts
+const MobileMenu = ({ open, onClose, free }: { open: boolean; onClose: () => void; free?: boolean }) => {
+    const [at, setAt] = useState("Product");
+    const [art, setArt] = useState(false);
+    useEffect(() => {
+        if (!open) return;
+        setArt(true);
+        const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+        window.addEventListener("keydown", esc);
+        return () => window.removeEventListener("keydown", esc);
+    }, [open]);
+    const row = "flex w-full items-center justify-between border-0 bg-transparent px-0 py-4 text-left text-[22px] leading-[28px] font-semibold tracking-[-0.035em] !text-[color:var(--np-ededed)]";
+    return (
+        <div
+            id="mobile-menu"
+            {...(!open && { inert: "" })}
+            className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-[color:var(--np-000)] overflow-y-auto overscroll-contain transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}
+        >
+            <Container className="pt-2 pb-10">
+                {NAV.map((item) => {
+                    if (!("items" in item))
+                        return (
+                            <div key={item.label} className="shadow-[0_1px_0_var(--np-line)]">
+                                <Link to={item.to} onClick={onClose} className={row}>
+                                    {item.label}
                                 </Link>
-                            ))}
-                            {item.ask && (
-                                <Link to={item.ask.to} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
-                                    {item.ask.label}
-                                </Link>
-                            )}
-                            {item.all && (
-                                <Link to={item.all.to} onClick={onClose} className="text-[14px] !text-[color:var(--np-8a8a8a)]">
-                                    {item.all.label} &rarr;
-                                </Link>
-                            )}
-                            {item.side?.map((g) => (
-                                <React.Fragment key={g.title}>
-                                    {g.to ? (
-                                        <Link to={g.to} onClick={onClose} className="mt-3 text-[12px] uppercase tracking-[0.12em] !text-[color:var(--np-6b6b6b)]">
-                                            {g.title} &rarr;
-                                        </Link>
-                                    ) : (
-                                        <div className="mt-3 text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">{g.title}</div>
-                                    )}
-                                    {g.links.map((l) => (
-                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
-                                            {l.label}
-                                            <ExtArrow to={l.to} />
-                                        </Link>
+                            </div>
+                        );
+                    const on = at === item.label;
+                    const links = item.ask ? [...item.items, { label: item.ask.label, to: item.ask.to, desc: item.ask.caption, art: "bubble" }] : item.items;
+                    return (
+                        <div key={item.label} className="shadow-[0_1px_0_var(--np-line)]">
+                            <button type="button" aria-expanded={on} aria-controls={`menu-${item.label}`} onClick={() => setAt(on ? "" : item.label)} className={clsx(row, "cursor-pointer")}>
+                                {item.label}
+                                <Ico d="M6 9l6 6 6-6" size={20} className={clsx("text-[color:var(--np-8a8a8a)] transition-transform duration-200", on && "rotate-180")} />
+                            </button>
+                            <div id={`menu-${item.label}`} hidden={!on} className="pb-5">
+                                <div className="-mx-3">
+                                    {links.map((it) => (
+                                        <MenuLink key={it.label} it={it} art={art} close={onClose} />
                                     ))}
-                                </React.Fragment>
-                            ))}
+                                </div>
+                                {item.side?.map((g) => (
+                                    <div key={g.title} className="mt-5">
+                                        {g.to ? (
+                                            <Link to={g.to} onClick={onClose} className={MENU_TITLE}>
+                                                {g.title} &rarr;
+                                            </Link>
+                                        ) : (
+                                            <div className={MENU_TITLE}>{g.title}</div>
+                                        )}
+                                        <div className="mt-1.5 flex flex-wrap gap-x-5">
+                                            {g.links.map((l) => (
+                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="py-1.5 text-[15.5px] !text-[color:var(--np-ededed)]">
+                                                    {l.label}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                                {item.all && (
+                                    <Link to={item.all.to} onClick={onClose} className="mt-3 inline-block py-1.5 text-[14.5px] font-medium !text-[color:var(--np-ededed)]">
+                                        {item.all.label} &rarr;
+                                    </Link>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ) : (
-                    <Link key={item.label} to={item.to} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
-                        {item.label}
-                    </Link>
-                ),
-            )}
-            <div className="flex flex-wrap gap-2">
-                {free ? <InstallFreeBtn place="menu" /> : <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>}
-                {free ? <LiveDemoBtn place="menu" /> : <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>}
-            </div>
-            <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
-                Log in to your account
-                <ExtArrow to={LOGIN_URL} />
-            </a>
-        </Container>
-    </div>
-);
+                    );
+                })}
+                <div className="mt-7 flex flex-wrap items-center gap-2">
+                    {free ? <InstallFreeBtn place="menu" /> : <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>}
+                    {free ? <LiveDemoBtn place="menu" /> : <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>}
+                </div>
+                <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="mt-6 inline-block text-[15px] !text-[color:var(--np-a1a1a1)]">
+                    Log in to your account
+                    <ExtArrow to={LOGIN_URL} />
+                </a>
+            </Container>
+        </div>
+    );
+};
 
 // Reading progress line under the header (blog posts).
 const ReadProgress = () => {
@@ -1129,22 +1095,24 @@ export const Header = ({ solid = false, trackProgress = false, free = false }: {
                         className="hidden landing-lg:flex items-center gap-1.5 text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]"
                     >
                         <Ico d={I.github} size={16} />
-                        {stars} <span className="text-[#f5c518]">★</span>
+                        {stars} <span className="text-[color:var(--op-amber)]">★</span>
                     </a>
                     <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="hidden landing-lg:block text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]">
                         Log in
                         <ExtArrow to={LOGIN_URL} />
                     </a>
                     {free ? (
-                        <InstallFreeBtn place="header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" />
+                        <InstallFreeBtn place="header" size="sm" />
                     ) : (
-                        <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
+                        <PrimaryBtn to="/trial" event="trial_click_landing_header" size="sm" conversion>
                             Start free trial
                         </PrimaryBtn>
                     )}
                     <button
                         type="button"
                         aria-label="Menu"
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-menu"
                         onClick={() => setMobileOpen((o) => !o)}
                         className="landing-md:hidden cursor-pointer bg-transparent border-0 p-1 text-[color:var(--np-ededed)]"
                     >
@@ -1201,22 +1169,22 @@ export const ArrowCircle = () => (
 // the text and the two cards, also used by the homepage's scroll animated version (home-page.tsx)
 export const FinalCtaIntro = () => (
     <>
-        <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
-        <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
+        <h2 className={clsx(s.display, "max-w-[9em] text-[40px] landing-sm:text-[60px]")}>Try it on your own server<Dot /></h2>
+        <p className="mt-7 mb-0 max-w-[34rem] text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
             Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 domains.
         </p>
-        <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
+        <p className="mt-3 mb-0 max-w-[34rem] text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
             When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.
         </p>
     </>
 );
 
 export const FinalCtaEnterpriseCard = ({ free }: { free?: boolean }) => (
-    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
+    <div className="py-6 flex flex-col justify-between gap-10 min-h-[210px] h-full">
         <div>
             <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
             <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
-                €14.95 per server per month, no matter how many accounts you host.
+                <span className="whitespace-nowrap">€14.95 per server per month</span>, no matter how many accounts you host.
             </p>
         </div>
         {free ? (
@@ -1246,7 +1214,7 @@ export const FinalCtaOr = () => (
 export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
     const { copied, copy } = useCopy();
     return (
-        <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
+        <div className="py-6 flex flex-col justify-between gap-10 min-h-[210px] h-full">
             <div>
                 <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Community</div>
                 <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
@@ -1259,7 +1227,7 @@ export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
                 <button
                     type="button"
                     onClick={copy}
-                    className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
+                    className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-[8px] bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
                 >
                     <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
                     <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
@@ -1272,16 +1240,17 @@ export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
 };
 
 export const FinalCta = () => (
-    <section id="playground" className="pt-48 pb-48" style={{ scrollMarginTop: "6rem" }}>
+    <section id="playground" className="op-night op-stage mt-24 mb-10 py-16" style={{ scrollMarginTop: "6rem" }}>
+        <div className={s.closerArt}>
+            <ServerArt busy />
+        </div>
         <Container>
-            <Reveal>
-                <FinalCtaIntro />
-            </Reveal>
-            <Reveal className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+            <FinalCtaIntro />
+            <div className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
                 <FinalCtaEnterpriseCard />
                 <FinalCtaOr />
                 <FinalCtaCommunityCard />
-            </Reveal>
+            </div>
         </Container>
     </section>
 );
@@ -1325,11 +1294,9 @@ export const PinnedFinalCta = ({ question, free }: { question: React.ReactNode; 
 
     return (
         <section ref={ref} id="playground" className={s.closer} style={{ scrollMarginTop: "6rem" }}>
-            <div className={s.closerStick}>
-                <div aria-hidden="true" className={s.closerMark}>
-                    <div className={s.density}>
-                        <div className={s.mark} style={{ inset: 0 }} />
-                    </div>
+            <div className={clsx("op-night op-stage", s.closerStick)}>
+                <div className={s.closerArt}>
+                    <ServerArt busy />
                 </div>
                 <p aria-hidden="true" className={clsx(s.display, s.closerQuestion, "m-0 text-[44px] landing-lg:text-[72px]")}>
                     {question}
@@ -1466,36 +1433,115 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
 /* ================================================================== */
 
 // Scan-line blocks behind inner page heroes, drifting slowly left/right.
-const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: boolean }[] = [
-    { l: "-2%", t: 70, w: 22, h: 90, d: 9 },
-    { l: "0%", t: 150, w: 16, h: 80, d: 7, r: true },
-    { l: "30%", t: 0, w: 22, h: 60, d: 8 },
-    { l: "44%", t: 120, w: 14, h: 120, d: 6, r: true },
-    { l: "61%", t: -20, w: 14, h: 70, d: 9 },
-    { l: "70%", t: 90, w: 32, h: 110, d: 7, r: true },
-    { l: "86%", t: 10, w: 16, h: 60, d: 8 },
+// the green dot at the end of the big headlines; not after a title that already ends with a sign
+export const Dot = () => <span aria-hidden="true" className="op-dot">.</span>;
+const lastSign = (node: React.ReactNode): string => {
+    if (typeof node === "string" || typeof node === "number") return String(node).trim().slice(-1);
+    if (Array.isArray(node)) return node.map(lastSign).filter(Boolean).pop() ?? "";
+    return React.isValidElement(node) ? (node.type === Dot ? "." : lastSign((node.props as { children?: React.ReactNode }).children)) : "";
+};
+export const Dotted = ({ children }: { children: React.ReactNode }) => (
+    <>
+        {children}
+        {!/[.?!”"]/.test(lastSign(children)) && <Dot />}
+    </>
+);
+
+// the drawing for a page, from src/data/art.json: the longest matching start of the path
+export const artFor = (pathname: string) => {
+    const paths = ART.paths as Record<string, string>;
+    let at = pathname.replace(/\/+$/, "") || "/";
+    while (!paths[at] && at.lastIndexOf("/") > 0) at = at.slice(0, at.lastIndexOf("/"));
+    return `/img/art/${paths[at] ?? paths["/"]}.svg`;
+};
+
+type HeroTextProps = {
+    crumb?: { label: string; to?: string; current?: string }; // without to for a group that has no page
+    title: React.ReactNode;
+    text: React.ReactNode;
+    children?: React.ReactNode;
+    note?: React.ReactNode;
+    badge?: React.ReactNode; // small label above the title, e.g. the edition name
+    byline?: React.ReactNode; // line right under the title, e.g. who is quoted
+    long?: boolean; // the title is a whole sentence, so a bit smaller
+};
+export const HeroText = ({ crumb, title, text, children, note, badge, byline, long }: HeroTextProps) => (
+    <>
+        {crumb ? (
+            <div className="mb-5 flex min-h-5 items-center gap-2 text-[13px] leading-5 text-[color:var(--np-8a8a8a)]">
+                <Logo size={14} className="text-[color:var(--np-a1a1a1)]" />
+                {crumb.to ? <Link to={crumb.to} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)]">{crumb.label}</Link> : <span>{crumb.label}</span>}
+                <span>/</span>
+                <span className="text-[color:var(--np-ededed)]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
+                {badge && <span className="ml-1 font-medium text-[color:var(--np-a1a1a1)]">{badge}</span>}
+            </div>
+        ) : (
+            <div className="min-h-[40px] text-[13px] font-medium text-[color:var(--np-a1a1a1)]">{badge}</div>
+        )}
+        <h1 className={clsx(s.display, long ? "text-[34px] leading-[1.06] landing-sm:text-[44px]" : "text-[40px] landing-sm:text-[54px] landing-lg:text-[60px]")}>
+            <Dotted>{title}</Dotted>
+        </h1>
+        {byline && <div className="mt-6">{byline}</div>}
+        <p className={clsx("mt-5 mb-0 text-[16.5px] leading-[26px] text-[color:var(--np-a1a1a1)] [text-wrap:pretty] [&_br]:hidden", long ? "max-w-[840px]" : "max-w-[600px]")}>{text}</p>
+        {children && <div className="mt-8 flex flex-wrap items-center gap-2">{children}</div>}
+        {note && <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-8a8a8a)]">{note}</p>}
+    </>
+);
+
+// dark in both modes: the title on the left, the drawing of the page on the right
+// the pages that the arrows in the hero go through, in the order of the menu
+const menuOf = (label: string) => NAV.find((n) => n.label === label) as Extract<NavItem, { items: NavLink[] }>;
+const FEATURE_PAGES: { label: string; to: string }[][] = [
+    [
+        ...menuOf("Product").items.map(({ label, to }) => ({ label, to })),
+        { label: "AI & MCP server", to: "/features/ai/" },
+        { label: "Billing", to: "/features/billing/" },
+        { label: "Tor .onion Addresses", to: "/features/tor/" },
+    ],
+    (menuOf("Solutions").side?.find((x) => x.to === "/features/billing/")?.links ?? []).map(({ label, to }) => ({ label, to })),
 ];
 
-export const HeroLines = () => (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] max-h-full overflow-hidden hidden landing-md:block">
-        <div className={s.density}>
-            {HERO_BLOCKS.map((b, i) => (
-                <div
+// previous and next feature, also with the left and right arrow key
+const FeatureArrows = () => {
+    const { pathname } = useLocation();
+    const history = useHistory();
+    const here = pathname.replace(/\/*$/, "/");
+    const list = FEATURE_PAGES.find((l) => l.some((p) => p.to === here));
+    const at = list?.findIndex((p) => p.to === here) ?? 0;
+    const prev = list?.[(at + list.length - 1) % list.length];
+    const next = list?.[(at + 1) % list.length];
+    useEffect(() => {
+        if (!prev || !next) return;
+        const key = (e: KeyboardEvent) => {
+            if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            // these use the arrows themselves, and so does whatever scrolls sideways
+            const el = e.target as HTMLElement;
+            if (el.isContentEditable || el.closest?.("input, textarea, select, video, [role=tablist], [role=slider], [role=dialog], [role=menu], [tabindex='0']")) return;
+            e.preventDefault();
+            history.push((e.key === "ArrowLeft" ? prev : next).to);
+        };
+        window.addEventListener("keydown", key);
+        return () => window.removeEventListener("keydown", key);
+    }, [prev, next, history]);
+    if (!prev || !next) return null;
+    return (
+        <nav aria-label="Other features" className="absolute right-5 landing-sm:right-6 top-[34px] landing-md:top-[50px] landing-lg:top-[64px] z-[2] flex gap-1.5">
+            {[prev, next].map((p, i) => (
+                <Link
                     key={i}
-                    className={clsx(s.stripes, s.drift)}
-                    style={{
-                        left: b.l,
-                        top: b.t,
-                        width: `${b.w}%`,
-                        height: b.h,
-                        animationDuration: `${b.d}s`,
-                        animationDirection: b.r ? "alternate-reverse" : "alternate",
-                    }}
-                />
+                    to={p.to}
+                    aria-label={`${i ? "Next" : "Previous"} feature: ${p.label}`}
+                    className="group relative flex h-9 w-9 items-center justify-center rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] !text-[color:var(--np-a1a1a1)] hover:border-[color:var(--np-4a4a4a)] hover:!text-[color:var(--np-fff)]"
+                >
+                    <Ico d={i ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} size={16} />
+                    <span aria-hidden="true" className="pointer-events-none absolute right-0 top-full mt-2 hidden whitespace-nowrap rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-111)] px-2.5 py-1.5 text-[12.5px] leading-4 text-[color:var(--np-ededed)] group-hover:block group-focus-visible:block">
+                        {p.label}
+                    </span>
+                </Link>
             ))}
-        </div>
-    </div>
-);
+        </nav>
+    );
+};
 
 export const InnerHero = ({
     crumb,
@@ -1503,52 +1549,34 @@ export const InnerHero = ({
     text,
     children,
     note,
-    wide = false,
-    titleClassName,
-    textClassName,
     badge,
     byline,
-    background,
-}: {
-    crumb?: { label: string; to: string; current?: string };
-    title: React.ReactNode;
-    text: React.ReactNode;
-    children?: React.ReactNode;
-    note?: React.ReactNode;
-    wide?: boolean | "full"; // "full": text spans the container
-    titleClassName?: string;
-    textClassName?: string; // overrides the width set by `wide`
-    badge?: React.ReactNode; // small pill above the title, e.g. the edition name
-    byline?: React.ReactNode; // line right under the title, e.g. who is quoted
-    background?: React.ReactNode; // in place of the scan-line blocks
-}) => (
-    <section className="relative">
-        {background ?? <HeroLines />}
-        <Container className="relative pt-20 landing-lg:pt-24 pb-16 text-center flex flex-col items-center">
-            {crumb && (
-                <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
-                    <Logo size={14} className="text-[color:var(--np-a1a1a1)]" />
-                    <Link to={crumb.to} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)]">{crumb.label}</Link>
-                    <span>/</span>
-                    <span className="text-[color:var(--np-ededed)]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
+    long,
+    art,
+}: HeroTextProps & {
+    art?: React.ReactNode; // in place of the drawing from art.json
+}) => {
+    const { pathname } = useLocation();
+    return (
+        <section className="op-night op-first mb-16 landing-lg:mb-20">
+            {/* the line above the title and the title start at the same height on every page */}
+            <Container className="relative flex items-start justify-between gap-12 pt-10 pb-10 landing-md:min-h-[400px] landing-md:pt-14 landing-lg:min-h-[480px] landing-lg:pt-[72px]">
+                <FeatureArrows />
+                <div className={clsx("min-w-0", long ? "flex-1 landing-md:max-w-[860px]" : "landing-md:max-w-[720px] landing-lg:max-w-[768px]")}>
+                    <HeroText {...{ crumb, title, text, children, note, badge, byline, long }} />
                 </div>
-            )}
-            {badge && (
-                <span className="mb-6 inline-flex items-center rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] px-3.5 py-1 text-[13px] leading-[20px] text-[color:var(--np-ededed)]">
-                    {badge}
-                </span>
-            )}
-            <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
-            {byline && <div className="mt-6">{byline}</div>}
-            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[color:var(--np-a1a1a1)]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
-            {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
-            {note && <p className="mt-4 mb-0 text-[12px] text-[color:var(--np-8a8a8a)]">{note}</p>}
-        </Container>
-    </section>
-);
+                <div aria-hidden="true" className={clsx("hidden self-center shrink-0 justify-center", long ? "landing-lg:flex w-[280px]" : "landing-md:flex w-[300px] landing-lg:w-[376px]")}>
+                    {art ?? <img src={artFor(pathname)} alt="" width={400} height={320} className="h-[260px] landing-lg:h-[320px] w-full object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]" />}
+                </div>
+            </Container>
+        </section>
+    );
+};
 
 export const SectionTitle = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <h2 className={clsx(s.display, "text-[36px] landing-sm:text-[56px]", className)}>{children}</h2>
+    <h2 className={clsx(s.display, "text-[36px] landing-sm:text-[54px]", className)}>
+        <Dotted>{children}</Dotted>
+    </h2>
 );
 
 // big title left (sticky on desktop), content right
@@ -1776,7 +1804,7 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
         {chips && (
             <div className="flex flex-wrap justify-center gap-2 mb-8">
                 {chips.map((c) => (
-                    <span key={c} className="rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3.5 py-1.5 text-[13.5px] text-[color:var(--np-ededed)]">
+                    <span key={c} className="rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] px-3.5 py-1.5 text-[13.5px] text-[color:var(--np-ededed)]">
                         {c}
                     </span>
                 ))}
@@ -1790,7 +1818,7 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
 export const CenterCta = ({ title, children, titleClassName = "max-w-[900px]" }: { title: React.ReactNode; children: React.ReactNode; titleClassName?: string }) => (
     <section className="py-24 landing-lg:py-32">
         <Container className="text-center flex flex-col items-center">
-            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] [text-wrap:balance]", titleClassName)}>{title}</h2>
+            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[60px] [text-wrap:balance]", titleClassName)}><Dotted>{title}</Dotted></h2>
             <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>
         </Container>
     </section>
@@ -1800,12 +1828,13 @@ export const CenterCta = ({ title, children, titleClassName = "max-w-[900px]" }:
 export const InstallBar = ({ className, event = "install_copy" }: { className?: string; event?: string }) => {
     const { copied, copy } = useCopy(INSTALL_CMD, event);
     return (
-        <div className={clsx("flex items-center w-[600px] max-w-full rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5", className)}>
-            <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[15px] text-[color:var(--np-8a8a8a)] font-mono">{INSTALL_CMD}</code>
+        <div className={clsx("flex items-center w-[600px] max-w-full rounded-[11px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-000)] pl-3 landing-sm:pl-5 pr-1.5 py-1.5", className)}>
+            <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[12px] landing-sm:text-[15px] text-[color:var(--np-8a8a8a)] font-mono">{INSTALL_CMD}</code>
             <button
                 type="button"
                 onClick={copy}
-                className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[15px] px-6 py-3.5"
+                data-btn="primary"
+                className="shrink-0"
             >
                 {copied ? "Copied!" : "Copy command"}
             </button>
@@ -1891,11 +1920,13 @@ export const PageShell = ({
             <html data-active-page={activePage} />
             <title>{title}</title>
             <meta property="og:title" content={title} />
+            <link rel="preload" href={GEIST} as="font" type="font/woff2" crossOrigin="anonymous" />
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
             <meta property="og:image:type" content="image/png" />
         </Head>
         <div className={s.page}>
+            <SceneDefs />
             <Header free={free} />
             <main>
                 {children}

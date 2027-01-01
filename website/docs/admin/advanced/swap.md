@@ -10,9 +10,9 @@ Step-by-step guide: [How to Add or Resize Swap](/docs/articles/server/how-to-add
 
 ### Current usage
 
-Shows how much RAM and swap is in use, as 100 squares each, one square is 1%. The squares turn yellow from 75% and red from 90%, and a line below says whether that's healthy. Under it is a table of every active swap device (name, type, size, used, priority, from `swapon --show`).
+Shows how much RAM and swap is in use, as 100 squares each, one square is 1%. The squares turn yellow from 80% and red from 95%, and a line below says whether that's healthy. Under it is a table of every active swap device (name, type, size, used, priority, from `swapon --show`).
 
-When swap is more than 90% used, a warning is shown: the server is short on memory, so add RAM, lower memory usage on [Processes](/docs/admin/advanced/processes), or increase swap.
+When swap is 80% used or more, a warning is shown: the server is short on memory, so add RAM, lower memory usage on [Processes](/docs/admin/advanced/processes), or increase swap.
 
 ![Swap page with the current swap usage, the swap size field with Apply, and the Drop Swap button](/img/openadmin-screenshots/advanced/swap-page.png#gh-light-mode-only)
 ![Swap page with the current swap usage, the swap size field with Apply, and the Drop Swap button](/img/openadmin-screenshots/advanced/swap-page_dark.png#gh-dark-mode-only)

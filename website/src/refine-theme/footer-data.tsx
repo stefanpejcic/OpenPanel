@@ -4,7 +4,6 @@ import { FooterGithubIcon } from "./icons/footer-github";
 import { FooterTwitterIcon } from "./icons/footer-twitter";
 import { FooterLinkedinIcon } from "./icons/footer-linkedin";
 import { FooterRedditIcon } from "./icons/footer-reddit";
-import { NewBadgeIcon } from "./icons/popover";
 
 export const menuItems = [
     {
@@ -62,7 +61,6 @@ export const menuItems = [
             {
                 label: "Mobile App",
                 href: "/features/mobile",
-                icon: <NewBadgeIcon />,
             },
             {
                 label: "Live Preview",

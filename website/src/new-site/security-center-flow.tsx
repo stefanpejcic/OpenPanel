@@ -6,7 +6,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { dim, green, ink, line, mid, pad, red, Stack, typeText, useLoop, wait } from "./flow-kit";
+import { Card, dim, Head, ink, line, mid, red, Stack, typeText, useLoop, wait } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const BULB = "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3";
@@ -45,14 +45,14 @@ const AREAS: [string, Area[]][] = [
 ];
 
 const Check = ({ name, tool, now, risk, children }: { name: string; tool?: string; now: string; risk?: boolean; children?: React.ReactNode }) => (
-    <div className={clsx("border-t py-3", pad, line)}>
+    <div className={clsx("border-t px-4 py-3", line)}>
         <div className="flex items-start gap-2.5">
-            <span className={clsx("mt-[3px] w-[13px] h-[13px] shrink-0 rounded-full flex items-center justify-center text-[color:var(--np-0a0a0a)]", risk ? "bg-[#e5484d]" : "bg-[color:var(--np-3ecf72)]")}>
+            <span className={clsx("mt-[3px] w-[13px] h-[13px] shrink-0 rounded-full flex items-center justify-center text-[color:var(--np-0a0a0a)]", risk ? "bg-[color:var(--op-red)]" : "bg-[color:var(--np-3ecf72)]")}>
                 {risk ? <span className="text-[9px] font-bold leading-none">!</span> : <Ico d={I.check} size={9} />}
             </span>
             <span className="min-w-0 flex-1">
-                <span className={clsx("block text-[13px] leading-[19px]", ink)}>
-                    {name} {tool && <span className={clsx("text-[11.5px]", dim)}>{tool}</span>}
+                <span className={clsx("block text-[13px] font-medium leading-[19px]", ink)}>
+                    {name} {tool && <span className={clsx("text-[11.5px] font-normal", dim)}>{tool}</span>}
                 </span>
                 <span className={clsx("block text-[12px] leading-[17px]", mid)}>{now}</span>
             </span>
@@ -74,18 +74,18 @@ const Note = ({ icon, title, children, className }: { icon: string; title: strin
 
 const Pane = ({ icon, name, risk, does, count, page, children }: { icon: string; name: string; risk?: boolean; does: string; count: string; page: string; children: React.ReactNode }) => (
     <div>
-        <div className={clsx("flex items-start gap-3 pt-5 pb-4", pad)}>
-            <span className={clsx("hidden landing-sm:flex w-10 h-10 shrink-0 rounded-lg bg-[color:var(--np-161616)] items-center justify-center", ink)}>
+        <div className={"flex items-start gap-3 px-4 py-4"}>
+            <span className={clsx("hidden landing-sm:flex w-10 h-10 shrink-0 rounded-[11px] bg-[color:var(--np-161616)] items-center justify-center", ink)}>
                 <Ico d={icon} size={18} />
             </span>
             <span className="min-w-0 flex-1">
-                <span className={clsx("block text-[15px] leading-[20px]", ink)}>
-                    {name} <span className={clsx("ml-1 text-[11.5px]", risk ? red : dim)}>{risk ? "At risk" : "OK"}</span>
+                <span className={clsx("block text-[15px] font-semibold leading-[20px] tracking-[-0.02em]", ink)}>
+                    {name} <span className={clsx("ml-1 text-[11.5px] font-normal tracking-normal", risk ? red : dim)}>{risk ? "At risk" : "OK"}</span>
                 </span>
                 <span className={clsx("mt-1 block text-[12px] leading-[17px]", dim)}>{does}</span>
                 <span className={clsx("mt-1 block text-[11.5px]", dim)}>{count}</span>
             </span>
-            <span className={clsx("shrink-0 inline-flex items-center gap-1 rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-2 py-1 text-[11.5px]", ink)}>
+            <span className={clsx("shrink-0 inline-flex items-center gap-1 rounded-[9px] border border-solid border-[color:var(--np-2a2a2a)] px-2.5 py-1 text-[11.5px]", ink)}>
                 {page} <Ico d={I.arrow} size={11} />
             </span>
         </div>
@@ -125,22 +125,9 @@ export const SecurityCenterFlow = () => {
     const sel = view === 2 ? "firewall" : "updates";
     return (
         <div ref={root} className="text-[13px]">
-            <div className={clsx("flex flex-wrap items-center justify-between gap-3 border-b py-4", pad, line)}>
-                <span>
-                    <span className={clsx("block text-[16px] leading-[22px]", ink)}>Security center</span>
-                    <span className={clsx("mt-0.5 block text-[12px] leading-[17px]", dim)}>
-                        Last checked {view ? "just now" : "4 minutes ago"}. <span className={clsx(checking ? clsx(mid, "animate-pulse") : "text-[color:var(--np-4aa8ff)]")}>{checking ? "Checking…" : "Check again"}</span>
-                    </span>
-                </span>
-                <span className="flex rounded-md bg-[color:var(--np-161616)] p-0.5 text-[11.5px] leading-[16px]">
-                    <span className={clsx("rounded bg-[color:var(--np-050505)] px-2.5 py-1", ink)}>
-                        All <span className={dim}>12</span>
-                    </span>
-                    <span className={clsx("px-2.5 py-1 tabular-nums", dim)}>Needs attention {view ? 0 : 1}</span>
-                </span>
-            </div>
-            <div className="landing-sm:grid landing-sm:grid-cols-[186px_minmax(0,1fr)]">
-                <div className={clsx("hidden landing-sm:block border-r px-3 py-4", line)}>
+            <Head title="Security center" sub={checking ? "Checking…" : view ? "Everything is in order, last checked just now" : "1 check needs attention, last checked 4 minutes ago"} />
+            <div className="grid gap-3 p-3 landing-sm:grid-cols-[186px_minmax(0,1fr)]">
+                <Card className="hidden self-start px-2 py-3 landing-sm:block">
                     {AREAS.map(([title, areas], i) => (
                         <div key={title} className={i ? "mt-4" : undefined}>
                             <div className={clsx("px-2 pb-1 text-[11px]", dim)}>{title}</div>
@@ -149,7 +136,7 @@ export const SecurityCenterFlow = () => {
                                 return (
                                     <div
                                         key={a.id}
-                                        className={clsx("flex items-center gap-2 rounded-md px-2 py-[5px] text-[12px] leading-[18px] transition-colors duration-300", sel === a.id ? clsx("bg-[color:var(--np-1c1c1c)]", ink) : mid)}
+                                        className={clsx("flex items-center gap-2 rounded-[9px] px-2 py-[5px] text-[12px] leading-[18px] transition-colors duration-300", sel === a.id ? clsx("bg-[color:var(--np-1c1c1c)]", ink) : mid)}
                                     >
                                         <Ico d={a.icon} size={13} className={clsx("shrink-0", dim)} />
                                         <span className="min-w-0 flex-1 truncate">{a.name}</span>
@@ -159,9 +146,10 @@ export const SecurityCenterFlow = () => {
                             })}
                         </div>
                     ))}
-                </div>
+                </Card>
+                <Card>
                 <Stack active={view}>
-                    <Pane icon={UPLOAD} name="Updates" risk does={UPDATES_DOES} count="1 at risk · 2 OK" page="Updates">
+                    <Pane icon={UPLOAD} name="Updates" risk does={UPDATES_DOES} count="1 at risk, 2 OK" page="Updates">
                         <Check name="Security updates" now="92 packages have a security update pending." risk>
                             <div className="mt-3 grid landing-sm:grid-cols-2 gap-3 landing-sm:pl-[23px]">
                                 <Note icon={INFO} title="Why it matters">
@@ -190,15 +178,16 @@ export const SecurityCenterFlow = () => {
                         <Check name="IP blocklists" tool="CSF" now="Enabled: Spamhaus DROP, DShield." />
                     </Pane>
                 </Stack>
+                </Card>
             </div>
-            <div className={clsx("flex items-center gap-3 border-t bg-[color:var(--np-050505)] py-3.5 font-mono text-[12px] leading-[18px]", pad, line)}>
-                <span className={clsx("min-w-0 flex-1 truncate", ink)}>
-                    <span className={dim}># </span>
+            <div className="op-night mx-3 mb-3 !flex items-center gap-3 !rounded-[13px] px-4 py-3.5 font-mono text-[12px] leading-[18px]">
+                <span className="min-w-0 flex-1 truncate">
+                    <span className="text-[#8a8a8a]"># </span>
                     {cmd}
                     {!view && !checking && <span className="ml-px inline-block w-[7px] h-[14px] align-[-2px] bg-[color:var(--np-6b6b6b)] animate-pulse" />}
                 </span>
                 {(checking || view > 0) && cmd && (
-                    <span className={clsx("shrink-0 inline-flex items-center gap-1.5", green)}>
+                    <span className={clsx("shrink-0 inline-flex items-center gap-1.5 text-[#3ecf72]")}>
                         <Ico d={I.check} size={12} /> updated
                     </span>
                 )}

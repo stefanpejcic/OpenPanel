@@ -75,7 +75,7 @@ When you click **Terminate**, the following happens:
 
 1. A notification appears: _“Terminating PID: xxxx...”_
 2. A `POST` request is sent to the backend with the `PID` to terminate.
-3. Upon success or failure, you’ll receive a follow-up toast with the result.
+3. Upon success or failure, you’ll see a message with the result at the bottom right of the page.
 
 > This interface only shows filtered user-level processes. Internal or system-level maintenance commands (like `/etc/entrypoint.sh` or `ps -eo`) are excluded automatically.
 

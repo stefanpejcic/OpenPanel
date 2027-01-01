@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # System backups
 
-*OpenAdmin > Backups > System* backs up the server's own **configuration**, not website files, databases, or mailbox contents. It's for disaster recovery of the panel and its services, and is only available to Administrators and Users, not Resellers. It has three tabs: **Backups**, **Runs**, and **Settings**.
+*OpenAdmin > Backups > System* backs up the server's own **configuration**, not website files, databases, or mailbox contents. It's for disaster recovery of the panel and its services, and is only available to Administrators and Users, not Resellers. It has three views, listed below **System** in the menu: **Backups**, **Runs**, and **Settings**.
 
 Everything here is driven by `opencli backup`, which archives a curated set of paths under `/etc/openpanel/`, plus `/root/docker-compose.yml` and `/root/.env`, plus the mail server's `compose.yml`, `.env`, and `mailserver.env` (but not mail accounts or DKIM keys). Real user data (site files, databases, mailboxes) and large downloadable assets (CMS installer archives, the GeoIP database, the vendored WAF ruleset, etc.) are deliberately excluded.
 

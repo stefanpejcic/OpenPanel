@@ -96,19 +96,9 @@ export const AskAI = () => {
                             href={href}
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            className={clsx(
-                                "inline-flex items-center gap-2",
-                                "px-3 py-1.5",
-                                "rounded-full",
-                                "border border-solid",
-                                "border-gray-200 dark:border-gray-600",
-                                "text-sm leading-5",
-                                "text-gray-700 dark:text-gray-300",
-                                "hover:no-underline",
-                                "hover:border-gray-400 dark:hover:border-gray-400",
-                                "hover:text-gray-900 dark:hover:text-gray-0",
-                                "transition-colors",
-                            )}
+                            data-btn="soft"
+                            data-size="sm"
+                            className="gap-2"
                         >
                             <Icon className="w-4 h-4" />
                             {label}

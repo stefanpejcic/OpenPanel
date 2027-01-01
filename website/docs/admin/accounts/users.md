@@ -17,7 +17,7 @@ OpenPanel has a single user role named **User** that can only manage their docke
   
   The Users page displays a table with user information and buttons to manage it.
 
-  Above the table, OpenAdmin warns about accounts that hit their plan limits: a red box lists accounts at 100% of a limit, since websites, email or databases on them can fail until the limit is raised, and an orange box lists accounts at 90% or more. Each name opens that user, and long lists are shortened to the first few accounts.
+  Above the table, OpenAdmin warns about accounts that hit their plan limits: a red box lists accounts at 100% of a limit, since websites, email or databases on them can fail until the limit is raised, and an orange box lists accounts at 80% or more. Each name opens that user, and long lists are shortened to the first few accounts.
   
   ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list.png#gh-light-mode-only)
   ![Users page listing OpenPanel accounts with their status, plan, memory, CPU, disk and inodes usage and the Impersonate button](/img/openadmin-screenshots/accounts/users-list_dark.png#gh-dark-mode-only)
@@ -145,8 +145,8 @@ To show a message on a user's dashboard instead, use **Custom message** on the [
 To create a new user, click on the **Create new** button on the Users page. The form is split into sections:
 
 - **Account**: the username, email address (tick **Send welcome email** to send the user their login details) and password. Click **Generate** for a strong password.
-- **Package**: pick the hosting plan. Each card shows the plan's CPU, memory, storage and inodes, open **View all limits** for the rest.
-- **Server options**: open **Advanced** to choose the webserver for the account (and optionally enable Varnish cache), the database type (MySQL or MariaDB), and assign a reseller as the account's owner (Enterprise license only, and only when creating the user as a Super Admin/Admin). Leave it closed to use the server defaults.
+- **Package**: pick the hosting plan. Each card shows the limits of the plan.
+- **Server options**: what the account starts with. The defaults of the server are already picked. Change the webserver (and optionally enable Varnish cache) or the database type (MySQL or MariaDB), and assign a reseller as the account's owner (Enterprise license only, and only when creating the user as a Super Admin/Admin).
 
 Click **Create user** to create the account.
 
@@ -226,12 +226,12 @@ Domains, Websites, Databases, Emails and FTP limits come only from the plan, cha
 ![Overview tab of a user with cards for disk, inodes, CPU, memory, processes, domains, websites, databases, emails and FTP accounts](/img/openadmin-screenshots/accounts/users-stats.png#gh-light-mode-only)
 ![Overview tab of a user with cards for disk, inodes, CPU, memory, processes, domains, websites, databases, emails and FTP accounts](/img/openadmin-screenshots/accounts/users-stats_dark.png#gh-dark-mode-only)
 
-Click **View history** or the **Resource usage** tab to see the user's past resource usage: Date, CPU %, CPU usage, Memory %, Memory usage, Tasks and Warning. Use the search box to filter the rows. **View raw** opens the raw usage log in a new tab, and **Download** saves it as a `.jsonl` file.
+Open the **Resource usage** tab to see the user's past resource usage: Date, CPU %, CPU usage, Memory %, Memory usage, Tasks and Warning. Use the search box to filter the rows. **Raw** shows the log as it is in the file, **Formatted** goes back to the table, and **Download** saves it as a `.jsonl` file.
 
 If the usage stats stopped being collected, the tab says so and shows when the newest data is from. Check that the cron service is running and the `opencli docker-collect_stats` schedule on [Scheduled actions](/docs/admin/advanced/crons/).
 
-![Resource usage tab of a user with the past CPU, memory and tasks, and the View raw and Download buttons](/img/openadmin-screenshots/accounts/users-history.png#gh-light-mode-only)
-![Resource usage tab of a user with the past CPU, memory and tasks, and the View raw and Download buttons](/img/openadmin-screenshots/accounts/users-history_dark.png#gh-dark-mode-only)
+![Resource usage tab of a user with the past CPU, memory and tasks, and the Formatted, Raw and Download buttons](/img/openadmin-screenshots/accounts/users-history.png#gh-light-mode-only)
+![Resource usage tab of a user with the past CPU, memory and tasks, and the Formatted, Raw and Download buttons](/img/openadmin-screenshots/accounts/users-history_dark.png#gh-dark-mode-only)
 
 
 ### Services
@@ -278,8 +278,8 @@ Click an action, confirm it, and it runs on the selected services one after anot
 
 Storage tab displays data from the [podman system df](https://docs.podman.io/en/latest/markdown/podman-system-df.1.html) command run as the user.
 
-- Volumes: the user's files, databases and other data. Click **Local Volumes** in the table or **Volumes (user files)** under the bar to open the [Volumes](#volumes) tab.
-- Containers: changes the user's containers made on top of their images.
+- Volumes: the user's files, databases and other data. Click **Show volumes** to open the [Volumes](#volumes) tab.
+- Containers: changes the user's containers made on top of their images. Click **Show services** to open the [Services](#services) tab.
 - Images: only the images the user pulled themselves. The images every account gets from the server's shared image store belong to root and aren't counted in the user's disk usage.
 
 ![Storage tab with the user volumes, containers and images from docker system df](/img/openadmin-screenshots/accounts/users-storage.png#gh-light-mode-only)
@@ -373,7 +373,7 @@ Suspending an account will immediately disable the user's access to the OpenPane
 
 Users can't log in to their email or FTP accounts or send email, new email still arrives. Unsuspend turns everything on again with the same passwords.
 
-To suspend a user, open the "Suspend" tab on that user's page and type the username to confirm, then click the **Suspend account** button.
+To suspend a user, open the "Suspend" tab on that user's page. It lists what happens to the account. Type the username to confirm, then click the **Suspend account** button.
 
 ![Suspend tab asking to type the username before suspending the account](/img/openadmin-screenshots/accounts/users-suspend.png#gh-light-mode-only)
 ![Suspend tab asking to type the username before suspending the account](/img/openadmin-screenshots/accounts/users-suspend_dark.png#gh-dark-mode-only)
@@ -534,7 +534,7 @@ Email for user stefan updated to stefan@pejcic.rs.
 
 ### Login to OpenPanel
 
-To auto-login to a user's OpenPanel account, click on the **Impersonate** button in the top-right corner of the user's page.
+To auto-login to a user's OpenPanel account, click **Log in as user** at the top of the user's page.
  
 
 ### Delete user
@@ -543,7 +543,7 @@ To auto-login to a user's OpenPanel account, click on the **Impersonate** button
 <Tabs>
   <TabItem value="openadmin-user-delete" label="With OpenAdmin" default>
 
-To delete a user, open the "Delete" tab for that user, type the username to confirm, then click **Delete account permanently**.
+To delete a user, open the "Delete" tab for that user. It lists what is deleted, and **Make a backup first** opens the export. Type the username to confirm, then click **Delete account permanently**.
 
 ![Delete tab asking to type the username before deleting the account permanently](/img/openadmin-screenshots/accounts/users-delete.png#gh-light-mode-only)
 ![Delete tab asking to type the username before deleting the account permanently](/img/openadmin-screenshots/accounts/users-delete_dark.png#gh-dark-mode-only)

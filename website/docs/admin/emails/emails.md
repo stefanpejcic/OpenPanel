@@ -44,7 +44,7 @@ Mailboxes are checked once a day, and sooner after accounts are added, when you 
 
 ## Add an email account
 
-Click **Add email** in the top right to open the form:
+Click **Add email** in the page header to open the form:
 
 - **Email**: the part before the @, and the domain picked from the domains on the server. The domain's owner is shown below it.
 - **Password**: type one, or click **Generate** for a random one and **Show** to see it.

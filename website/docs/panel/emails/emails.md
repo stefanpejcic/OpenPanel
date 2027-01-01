@@ -10,7 +10,7 @@ If the **Emails** module is enabled on the server and your user account has acce
 ![Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons](/img/openpanel-screenshots/emails/emails-list_dark.png#gh-dark-mode-only)
 
 - The total number of email accounts is displayed at the top left.  
-- A search bar is available on the top right for quick filtering, next to a **Status** filter: **All**, **Suspended**, **Has filter** (accounts with an email filter) or **Near quota** (more than 80% of the mailbox quota used).
+- A search bar is available above the list for quick filtering, next to a **Status** filter: **All**, **Suspended**, **Has filter** (accounts with an email filter) or **Near quota** (more than 80% of the mailbox quota used).
 - **Sent this hour**, on the right of the same row, shows how many emails your account sent out of the hourly limit of your plan, and when the count resets. See [Hourly limit](#hourly-limit).
 
 From this interface, you can view all your email accounts and their details:

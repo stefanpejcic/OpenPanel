@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { amber, Btn, Caret, dim, Field, green, Head, ink, line, Meter, mid, pad, red, Show, Steps, Tabs, Tag, typeText, useLoop, wait, wideOnly, type Tone } from "./flow-kit";
+import { amber, Btn, Card, Caret, dim, Field, green, Head, ink, line, Meter, mid, red, Show, Steps, Tabs, Tag, typeText, useLoop, wait, wideOnly, type Tone, foot } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const TABS = ["Accounts", "Aliases", "Filters", "Deliverability", "Import", "Migrate"];
@@ -21,7 +21,7 @@ const accGrid = "grid grid-cols-[minmax(0,1fr)_auto] landing-sm:grid-cols-[minma
 
 const AccRow = ({ email, used, pct, pressed }: { email: string; used: string; pct: number; pressed?: boolean }) => (
     <>
-        <span className={clsx("truncate", ink)}>{email}</span>
+        <span className={clsx("truncate font-semibold", ink)}>{email}</span>
         <span className={wideOnly}>
             <span className={clsx("block text-[11.5px] leading-[16px]", dim)}>{used}</span>
             <Meter pct={pct} className="mt-1" />
@@ -67,8 +67,10 @@ export const EmailAccounts = () => {
 
     return (
         <div ref={root} className="text-[13px]">
+            <Head title="Email accounts" sub="Mailboxes of your domains, with webmail." />
             <Tabs items={TABS} active="Accounts" />
-            <div className={clsx("grid grid-cols-[minmax(0,1fr)_auto] landing-sm:grid-cols-[minmax(0,1fr)_100px_auto] items-end gap-3 border-b py-4", pad, line)}>
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx("grid grid-cols-[minmax(0,1fr)_auto] landing-sm:grid-cols-[minmax(0,1fr)_100px_auto] items-end gap-3 border-b px-4 py-4", line)}>
                 <Field label="Email address" active={typing}>
                     {typed}
                 </Field>
@@ -76,25 +78,26 @@ export const EmailAccounts = () => {
                     2 GB
                 </Field>
                 <Btn press={press === "new"} className="mb-0.5">
-                    + New email
+                    New email
                 </Btn>
             </div>
-            <div className={clsx(accGrid, "py-2.5 text-[11.5px]", pad, dim)}>
-                <span>Account @ domain</span>
+            <div className={clsx(accGrid, "px-4 py-2.5 text-[12px]", dim)}>
+                <span>Account</span>
                 <span className={wideOnly}>Storage used</span>
                 <span />
             </div>
             {ACCOUNTS.map((a) => (
-                <div key={a.email} className={clsx(accGrid, "border-t py-3", pad, line)}>
+                <div key={a.email} className={clsx(accGrid, "border-t px-4 py-3", line)}>
                     <AccRow {...a} />
                 </div>
             ))}
             <div className={clsx("border-t", line)}>
-                <Show on={created} className={clsx(accGrid, "py-3", pad)}>
+                <Show on={created} className={clsx(accGrid, "px-4 py-3")}>
                     <AccRow email={NEW_ACCOUNT} used="0 B of 2.0 GB" pct={0} pressed={press === "webmail"} />
                 </Show>
             </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-3.5", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <Show on={webmail} className={clsx("flex items-center gap-2 text-[12.5px]", green)}>
                     <Ico d={I.check} size={13} className="shrink-0" /> Webmail open for {NEW_ACCOUNT}, no password needed
                 </Show>
@@ -136,17 +139,18 @@ export const EmailDeliverability = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={TABS} active="Deliverability" />
             <Head title="Email deliverability" sub="SPF, DKIM and DMARC records of your domains." />
-            <div className={clsx(delGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Tabs items={TABS} active="Deliverability" />
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(delGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span>Domain</span>
                 <span>SPF</span>
                 <span>DKIM</span>
                 <span>DMARC</span>
             </div>
             {DOMAINS.map((d, r) => (
-                <div key={d.domain} className={clsx(delGrid, "border-t py-3 transition-colors duration-300", pad, line, r === 1 && open && "bg-[color:var(--np-111)]")}>
-                    <span className={clsx("truncate", ink)}>{d.domain}</span>
+                <div key={d.domain} className={clsx(delGrid, "border-t px-4 py-3 transition-colors duration-300", line, r === 1 && open && "bg-[color:var(--np-111)]")}>
+                    <span className={clsx("truncate font-medium", ink)}>{d.domain}</span>
                     {d.st.map((st, c) => {
                         const now = r === 1 && c === 0 && fixed ? "OK" : st;
                         return (
@@ -157,17 +161,18 @@ export const EmailDeliverability = () => {
                     })}
                 </div>
             ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <Show on={open}>
-                    <div className={clsx("flex items-center justify-between text-[12.5px]", ink)}>
-                        studio.io · SPF
-                        <span className={clsx("text-[12px]", fixed ? green : red)}>{fixed ? "Matches" : "Not this server's IP"}</span>
+                    <div className={clsx("flex items-center justify-between text-[14px] font-semibold tracking-[-0.02em]", ink)}>
+                        SPF of studio.io
+                        <span className={clsx("text-[12px] font-medium tracking-normal", fixed ? green : red)}>{fixed ? "Matches" : "Not this server's IP"}</span>
                     </div>
                     {[
                         ["Current", fixed ? "203.0.113.10" : "198.51.100.7", !fixed],
                         ["Expected", "203.0.113.10", false],
                     ].map(([k, ip, bad]) => (
-                        <div key={k as string} className="mt-2.5 flex items-center gap-3 rounded-md border border-solid border-[color:var(--np-1c1c1c)] px-3 py-2 text-[12px]">
+                        <div key={k as string} className="mt-2.5 flex items-center gap-3 rounded-[9px] border border-solid border-[color:var(--np-262626)] px-3 py-2 text-[12px]">
                             <span className={clsx("w-[58px] shrink-0", dim)}>{k}</span>
                             <span className={clsx("flex-1 min-w-0 truncate font-mono text-[11.5px]", mid)}>
                                 v=spf1 ip4:<span className={bad ? red : green}>{ip}</span> ~all
@@ -235,17 +240,19 @@ export const EmailMigrate = () => {
 
     return (
         <div ref={root} className="text-[13px]">
+            <Head title="Migrate mailboxes" sub="Copy mail from any other provider." />
             <Tabs items={TABS} active="Migrate" />
-            <div className={clsx("grid grid-cols-3 gap-3 py-4", pad)}>
+            <Card className="m-3 overflow-hidden">
+            <div className="grid grid-cols-3 gap-3 px-4 py-4">
                 {["Source server", "Destination account", "Test and start"].map((t, i) => (
                     <span key={t}>
                         <span className={clsx("block h-1 rounded-full transition-colors duration-500", i < step ? "bg-[color:var(--np-ededed)]" : "bg-[color:var(--np-1c1c1c)]")} />
-                        <span className={clsx("mt-2 block text-[11px]", dim)}>Step {i + 1}</span>
-                        <span className={clsx("block text-[12.5px] leading-[17px]", i < step ? ink : dim)}>{t}</span>
+                        <span className={clsx("mt-2 block text-[11.5px]", dim)}>Step {i + 1}</span>
+                        <span className={clsx("block text-[12.5px] font-medium leading-[17px]", i < step ? ink : dim)}>{t}</span>
                     </span>
                 ))}
             </div>
-            <div className={clsx("flex flex-wrap items-center gap-2 border-t pt-4", pad, line)}>
+            <div className={clsx("flex flex-wrap items-center gap-2 border-t px-4 pt-4", line)}>
                 <span className={clsx("mr-1 text-[12px]", dim)}>Quick fill</span>
                 {["Gmail", "Outlook", "Yahoo", "iCloud"].map((q) => (
                     <Btn key={q} ghost press={q === "Gmail" && press === "gmail"} className="!px-3 !py-1 !text-[11.5px]">
@@ -253,7 +260,7 @@ export const EmailMigrate = () => {
                     </Btn>
                 ))}
             </div>
-            <div className={clsx("grid landing-sm:grid-cols-2 gap-3 pt-4 pb-5", pad)}>
+            <div className={"grid landing-sm:grid-cols-2 gap-3 px-4 pt-4 pb-5"}>
                 <Field label="IMAP server">{host || <span className={dim}>mail.oldhost.com</span>}</Field>
                 <Field label="Security and port">SSL/TLS, 993</Field>
                 <Field label="Username">{host ? "anna.shop@gmail.com" : ""}</Field>
@@ -261,7 +268,7 @@ export const EmailMigrate = () => {
                     {step >= 2 ? "anna@shop.com" : <span className={dim}>Select an account</span>}
                 </Field>
             </div>
-            <div className={clsx("flex items-start justify-between gap-3 border-t py-4", pad, line)}>
+            <div className={clsx("flex items-start justify-between gap-3 border-t px-4 py-4", line)}>
                 <Steps items={["Source login works", "Destination login works"]} done={tested} />
                 <span className="flex flex-col landing-sm:flex-row gap-2">
                     <Btn ghost press={press === "test"}>
@@ -270,12 +277,13 @@ export const EmailMigrate = () => {
                     <Btn press={press === "start"}>Start migration</Btn>
                 </span>
             </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4 font-mono text-[12px] leading-[22px]", pad, line)}>
+            </Card>
+            <div className={clsx(foot, "text-[12.5px] leading-[22px]")}>
                 {FOLDERS.map(([f, n], i) => (
                     <div key={f} className="flex items-center gap-3">
                         <span className={clsx("w-[76px] shrink-0", i < copied || (busy && i === copied) ? ink : dim)}>{f}</span>
                         <Meter pct={i < copied ? 100 : busy && i === copied ? 60 : 0} className="flex-1" />
-                        <span className={clsx("w-[96px] shrink-0 text-right", i < copied ? green : dim)}>{i < copied ? `${n.toLocaleString("en-US")} copied` : "–"}</span>
+                        <span className={clsx("w-[96px] shrink-0 text-right tabular-nums", i < copied ? green : dim)}>{i < copied ? `${n.toLocaleString("en-US")} copied` : "waiting"}</span>
                     </div>
                 ))}
             </div>
@@ -293,8 +301,8 @@ const MAILS = [
 ];
 
 const Rule = ({ name, when, then }: { name: string; when: [string, string, React.ReactNode]; then: [string, string?] }) => (
-    <div className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] px-4 py-3">
-        <div className={clsx("text-[12.5px]", ink)}>{name}</div>
+    <div className="rounded-[13px] border border-solid border-[color:var(--np-262626)] px-4 py-3">
+        <div className={clsx("text-[13.5px] font-semibold tracking-[-0.01em]", ink)}>{name}</div>
         {[
             ["If", ...when],
             ["Then", ...then],
@@ -302,7 +310,7 @@ const Rule = ({ name, when, then }: { name: string; when: [string, string, React
             <div key={parts[0] as string} className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] leading-[16px]">
                 <span className={clsx("w-9", dim)}>{parts[0]}</span>
                 {parts.slice(1).map((p, i) => (
-                    <span key={i} className={clsx("rounded bg-[color:var(--np-161616)] px-2 py-1 min-h-[24px]", i === 1 && parts[0] === "If" ? mid : ink)}>
+                    <span key={i} className={clsx("rounded-[7px] bg-[color:var(--np-161616)] px-2 py-1 min-h-[24px]", i === 1 && parts[0] === "If" ? mid : ink)}>
                         {p}
                     </span>
                 ))}
@@ -345,11 +353,11 @@ export const EmailFilters = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={TABS} active="Filters" />
-            <Head title="Email filters" sub="Sieve filters for info@shop.com">
+            <Head title="Email filters" sub="Filters for info@shop.com">
                 <Btn press={press}>{saved ? "Saved" : "Save filters"}</Btn>
             </Head>
-            <div className={clsx("flex flex-col gap-3 py-4", pad)}>
+            <Tabs items={TABS} active="Filters" />
+            <Card className="m-3 flex flex-col gap-3 p-3">
                 <Rule
                     name="Invoices"
                     when={[
@@ -364,9 +372,9 @@ export const EmailFilters = () => {
                     then={["Deliver to folder", "Invoices"]}
                 />
                 <Rule name="Prize spam" when={["From", "contains", "prize"]} then={["Discard message"]} />
-            </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
-                <div className={clsx("text-[11px] uppercase tracking-[0.14em]", dim)}>Incoming mail</div>
+            </Card>
+            <div className={clsx(foot)}>
+                <div className={clsx("text-[14px] font-semibold tracking-[-0.02em]", ink)}>Incoming mail</div>
                 <div className="mt-2">
                     {MAILS.map((m, i) => (
                         <Show key={m.subject} on={i < seen} className="flex items-center gap-3 py-1.5">
@@ -410,13 +418,14 @@ export const EmailLimits = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Tabs items={["Accounts", "Queue", "Domain limits", "Deliverability", "Settings"]} active="Domain limits" />
             <Head title="Email rate limits" sub="Hourly send limits per domain, from the owner's plan.">
-                <Btn ghost className="hidden landing-sm:inline-block">
+                <Btn>
                     Restore from plan
                 </Btn>
             </Head>
-            <div className={clsx(limGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Tabs items={["Accounts", "Queue", "Domain limits", "Deliverability", "Settings"]} active="Domain limits" />
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(limGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span>Domain</span>
                 <span className={wideOnly}>Owner</span>
                 <span>Sent this hour</span>
@@ -427,21 +436,22 @@ export const EmailLimits = () => {
                 const pct = (sent / l.limit) * 100;
                 const hit = pct >= 100;
                 return (
-                    <div key={l.domain} className={clsx(limGrid, "border-t py-3", pad, line)}>
-                        <span className={clsx("truncate", ink)}>{l.domain}</span>
+                    <div key={l.domain} className={clsx(limGrid, "border-t px-4 py-3", line)}>
+                        <span className={clsx("truncate font-medium", ink)}>{l.domain}</span>
                         <span className={clsx(wideOnly, dim)}>{l.owner}</span>
                         <span>
                             <span className={clsx("flex h-[20px] items-center justify-between text-[12px] tabular-nums", hit ? red : pct >= 80 ? amber : mid)}>
                                 {sent}
                                 {hit && <Tag tone="bad">Limit hit</Tag>}
                             </span>
-                            <Meter pct={pct} tone={hit ? "#e5484d" : pct >= 80 ? "#f59e2b" : undefined} className="mt-1" />
+                            <Meter pct={pct} tone={hit ? "var(--op-red)" : pct >= 80 ? "var(--op-amber)" : undefined} className="mt-1" />
                         </span>
-                        <span className={clsx("font-mono text-[12px]", mid)}>{l.limit}</span>
+                        <span className={clsx("text-[12.5px] tabular-nums", mid)}>{l.limit}</span>
                     </div>
                 );
             })}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-3.5", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <Show on={t === TICKS} className={clsx("text-[12.5px] leading-[18px]", mid)}>
                     More mail from <span className={ink}>newsletter.io</span> is rejected until the next hour, the other domains keep sending.
                 </Show>

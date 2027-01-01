@@ -1,28 +1,26 @@
-// The drawing on /demo/: the developer of desk-scene.tsx, seen straight from behind at a desk with two monitors. The left one
-// shows OpenPanel and the right one OpenAdmin, each is a link to its live demo with a button on it.
-import React, { useEffect, useRef, useState } from "react";
+// The drawing on /demo/: a desk in the corner with two monitors. The left one shows OpenPanel and the right one OpenAdmin,
+// each is a link to its live demo with a button on it.
+import React, { useState } from "react";
 import clsx from "clsx";
 
-import { clamp, ease, mix, type P2 } from "./container-scene";
+import { C, iso, n1, path, Prism, rect, type P2, type P3 } from "./container-scene";
 import { TIP_ARROW, TipCard } from "./after-install";
-import { DEVELOPER as LOOK } from "./desk-scene";
-import { follow, move } from "./home-scene";
 import { I, Ico, track } from "./ui";
 import { useCountry } from "./visitor";
 import s from "./new-site.module.css";
 
-const VIEW = { w: 1120, h: 730 };
+const VIEW = { w: 1120, h: 690 };
 const W = 400;
 const H = 250;
-const TOP = 24;
-const MID = VIEW.w / 2; // where the developer sits
+const FLOOR = 350; // where the corner of the desk is
+const MID = VIEW.w / 2; 
 
 // tips: what to try there, next to the monitor while the mouse is over it (under the desk when there is no room at the side)
 export const SCREENS = [
     {
         id: "openpanel",
         name: "user panel",
-        x: 120,
+        left: true,
         url: "https://demo.openpanel.com:2083/login",
         lead: "For your customers",
         tips: ["Add a domain with SSL", "Install WordPress", "Create mailboxes and databases", "Switch PHP versions"],
@@ -30,41 +28,99 @@ export const SCREENS = [
     {
         id: "openadmin",
         name: "admin panel",
-        x: 600,
+        left: false,
         url: "https://demo.openpanel.com:2087/login",
         lead: "For you, the host",
         tips: ["Create users, log in as them", "Set plans and resource limits", "Change the branding", "Check services and activity"],
     },
 ];
 
-const Monitor = ({ id, x }: { id: string; x: number }) => (
+// What is on the monitors: the dashboard of each panel, drawn. Left the menu, on top what there is, under it the list and the load
+const MENUS = {
+    openpanel: ["Dashboard", "Websites", "Domains", "Emails", "Files", "Databases", "PHP", "Backups"],
+    openadmin: ["Dashboard", "Users", "Plans", "Domains", "Services", "Security", "Emails", "Settings"],
+};
+const TILES = { openpanel: ["Websites", "Domains", "Mailboxes"], openadmin: ["Users", "Websites", "Services"] };
+const LINES = { openpanel: ["shop.com", "blog.shop.com", "studio.io", "docs.studio.io"], openadmin: ["Caddy", "MySQL", "BIND9", "Mail server"] };
+const PanelScreen = ({ admin, x, y }: { admin: boolean; x: number; y: number }) => {
+    const id = admin ? "openadmin" : "openpanel";
+    const load = admin ? "M0,40C20,38 26,20 44,24S74,44 92,30S122,8 146,16" : "M0,34C18,30 30,36 46,26S78,12 94,22S124,30 146,12";
+    return (
+        <g transform={`translate(${x},${y})`} fontSize={9} fill="#b3b3b3" fontFamily="Geist, sans-serif">
+            <rect width={W} height={H} fill="#0b0b0b" />
+            <text x={14} y={19} fontSize={11} fontWeight={600} fill="#fafafa">{admin ? "OpenAdmin" : "OpenPanel"}</text>
+            <rect x={7} y={34} width={78} height={18} rx={4} fill="#262626" />
+            {MENUS[id].map((m, i) => (
+                <text key={m} x={15} y={46.5 + i * 21} fill={i ? "#b3b3b3" : "#fafafa"}>{m}</text>
+            ))}
+            <rect x={W - 92} y={9} width={80} height={12} rx={3} fill="#242424" />
+            <g className="op-sheet" fill="var(--np-8a8a8a)">
+                <rect x={92} y={28} width={W - 97} height={H - 33} rx={7} fill="var(--np-000)" />
+                <text x={108} y={52} fontSize={15} fontWeight={600} letterSpacing={-0.5} fill="var(--np-ededed)">
+                    Dashboard<tspan fill="var(--green)">.</tspan>
+                </text>
+                {TILES[id].map((m, i) => (
+                    <g key={m} transform={`translate(${108 + i * 94},64)`}>
+                        <rect width={86} height={44} rx={5} fill="var(--np-111)" stroke="var(--np-1c1c1c)" />
+                        <text x={9} y={16}>{m}</text>
+                        <rect x={9} y={25} width={[34, 26, 42][i]} height={8} rx={2} fill="var(--np-ededed)" />
+                    </g>
+                ))}
+                <g transform="translate(108,118)">
+                    <rect width={104} height={116} rx={5} fill="var(--np-111)" stroke="var(--np-1c1c1c)" />
+                    {LINES[id].map((m, i) => (
+                        <g key={m} transform={`translate(0,${i * 27})`}>
+                            <rect x={10} y={16} width={5} height={5} fill="var(--green)" />
+                            <text x={22} y={22}>{m}</text>
+                            {i < 3 && <path d="M0,30.5H104" stroke="var(--np-1c1c1c)" />}
+                        </g>
+                    ))}
+                </g>
+                <g transform="translate(220,118)">
+                    <rect width={162} height={116} rx={5} fill="var(--np-111)" stroke="var(--np-1c1c1c)" />
+                    <text x={9} y={18}>{admin ? "Server load" : "Visitors"}</text>
+                    <g transform="translate(8,48)">
+                        <path d={`${load}V58H0Z`} fill="var(--green)" opacity={0.14} />
+                        <path d={load} fill="none" stroke="var(--green)" strokeWidth={1.6} />
+                    </g>
+                </g>
+            </g>
+        </g>
+    );
+};
+
+// The desk stands in the corner of a room: the left monitor on the x = 0 side and the right one on the y = 0 side
+const on = (p: P3): P2 => {
+    const [x, y] = iso(p);
+    return [MID + x, FLOOR + y];
+};
+const wall = (left: boolean, p: P3) => `matrix(${C.toFixed(4)} ${left ? -0.5 : 0.5} 0 1 ${on(p).map(n1).join(" ")})`;
+const NEAR = 32; // from the corner
+const LIFT = 64;
+const flip = (left: boolean, b: [number, number, number, number]) => (left ? rect(b[1], b[0], b[3], b[2]) : rect(...b));
+const Monitor = ({ id, left }: { id: string; left: boolean }) => (
     <>
-        <path className={s.scRight} d={`M${x + W / 2 - 20},${TOP + H}h40v72h-40Z`} />
-        <path className={s.scTop} d={`M${x + W / 2 - 58},${TOP + H + 70}h116l10,14h-136Z`} />
-        <path className={s.scLeft} d={`M${x + W / 2 - 68},${TOP + H + 84}h136v5h-136Z`} />
-        <rect className={s.scLeft} x={x - 9} y={TOP - 9} width={W + 18} height={H + 18} rx={8} />
-        <image href={`/img/demo/${id}_dark.webp`} x={x} y={TOP} width={W} height={H} className="[html[data-theme=light]_&]:hidden" />
-        <image href={`/img/demo/${id}.webp`} x={x} y={TOP} width={W} height={H} className="hidden [html[data-theme=light]_&]:inline" />
-        <rect x={x} y={TOP} width={W} height={H} fill="url(#demo-shade)" />
+        <g transform={`translate(${MID} ${FLOOR})`}>
+            <Prism base={flip(left, [NEAR + 130, -26, 140, 84])} z={0} h={6} />
+            <Prism base={flip(left, [NEAR + 180, -14, 40, 12])} z={6} h={LIFT + 40} flat />
+            <Prism base={flip(left, [NEAR - 9, 0, W + 18, 12])} z={LIFT - 9} h={H + 18} flat />
+        </g>
+        <g transform={wall(left, left ? [12, NEAR + W, LIFT + H] : [NEAR, 12, LIFT + H])}>
+            <PanelScreen admin={id === "openadmin"} x={0} y={0} />
+            <rect width={W} height={H} fill="url(#demo-shade)" />
+        </g>
     </>
 );
+// the middle of a monitor, a bit under it, for the button
+const middle = (left: boolean) => on(left ? [12, NEAR + W / 2, LIFT + H * 0.24] : [NEAR + W / 2, 12, LIFT + H * 0.24]);
 
-const Desk = () => (
-    <>
-        {[110, 990].map((x) => (
-            <path key={x} className={s.scRight} d={`M${x},400h20v248h-20Z`} />
-        ))}
-        <path className={s.scTop} d="M96,336H1024L1064,396H56Z" />
-        <path className={s.scLeft} d="M56,396H1064V411H56Z" />
-        {[76, 1022].map((x) => (
-            <path key={x} className={s.scLeft} d={`M${x},411h22v271h-22Z`} />
-        ))}
-    </>
-);
-
-// where the mouse is, from the developer's middle: at rest, and pulled towards the left and the right monitor
-const MOUSE: P2 = [160, 387];
-const PULLED: Record<number, P2> = { [-1]: [116, 383], 0: MOUSE, 1: [210, 385] };
+const DESK: P2[] = [
+    [-30, -30],
+    [456, -30],
+    [456, 176],
+    [176, 456],
+    [-30, 456],
+];
 
 // the languages the user panel is translated to (github.com/stefanpejcic/openpanel-translations), each in its own words
 const LANGUAGES: [text: string, countries: string][] = [
@@ -87,26 +143,27 @@ const LANGUAGES: [text: string, countries: string][] = [
     ["українською", "ua"],
     ["简体中文版", "cn"],
 ];
-// a card on the desk with the visitor's flag, it says if the panel speaks their language. A bit turned to the right
-const CARD = { x: 864, y: 306, w: 182, h: 80 };
+// a card on the desk with the visitor's flag, it says if the panel speaks their language. Measures of the spot over it
+const CARD = { x: MID + 146, y: FLOOR + 128, w: 148, h: 146 };
 const useLanguage = () => {
     const country = useCountry();
     const text = LANGUAGES.find(([, countries]) => countries.split(" ").includes(country))?.[0];
     return country ? { country, text } : undefined;
 };
 const LanguageCard = ({ country, text = "not translated yet" }: { country: string; text?: string }) => (
-    <g className="hidden landing-sm:inline" transform={`translate(${CARD.x} ${CARD.y + 4}) skewY(3)`}>
-        {/* folded at the top: the back leaf is seen from the side, the front one leans on it */}
-        <path className={s.scRight} d="M164,0L174,52L166,62Z" />
-        <path className={s.scTop} d="M2,0H164L166,62H0Z" />
-        <image href={`/img/flags/4x3/${country}.svg`} x={14} y={20} width={30} height={22.5} />
-        <rect x={14} y={20} width={30} height={22.5} style={{ fill: "none", stroke: "var(--sc-line)", strokeWidth: 0.6 }} />
-        <text x={52} y={27} fontSize={14} fontWeight={600} style={{ fill: "var(--np-ededed)" }}>
-            OpenPanel
-        </text>
-        <text x={52} y={45} fontSize={12.5} style={{ fill: "var(--np-a1a1a1)" }}>
-            {text}
-        </text>
+    <g className="hidden landing-sm:inline">
+        <g transform={`translate(${MID} ${FLOOR})`}>
+            <Prism base={rect(286, 96, 164, 9)} z={0} h={58} />
+        </g>
+        <g transform={wall(false, [286, 105, 58])}>
+            <image href={`/img/flags/4x3/${country}.svg`} x={11} y={17} width={30} height={22.5} />
+            <text x={49} y={26} fontSize={13.5} fontWeight={600} fill="#fafafa">
+                OpenPanel
+            </text>
+            <text x={49} y={42} fontSize={12} fill="#b3b3b3">
+                {text}
+            </text>
+        </g>
     </g>
 );
 // over the card, opens the tooltip under it
@@ -135,182 +192,77 @@ const LanguageTip = ({ text }: { text?: string }) => (
     </div>
 );
 
-// keyboard, mouse and a mug
-const Things = () => (
-    <>
-        <path className={s.scTop} d="M442,360H652L658,383H434Z" />
-        <path className={s.scLeft} d="M434,383H658V388H434Z" />
-        <path className={s.scLine} d="M440,367H654M437,375H656" />
-        <g data-part="mouse" transform={`translate(${MID + MOUSE[0]} ${MOUSE[1]})`}>
-            <path className={s.scTop} d="M-12,0Q-14,-23 0,-23T12,0Q0,5 -12,0Z" />
-            <path className={s.scLine} d="M0,-23V-14" />
-        </g>
-        <path className={s.scCut} d="M329,361q13,-2 12,9t-14,9" />
-        <path className={s.scLeft} d="M296,354v26q0,7 17,7t17,-7v-26Z" />
-        <ellipse className={s.scTop} cx={313} cy={354} rx={17} ry={5} />
-        <ellipse cx={313} cy={354.5} rx={13} ry={3.2} style={{ fill: "#5b3a28" }} />
-    </>
-);
-
-// from the shoulder over the elbow to the hand, side is -1 for the left arm. The elbow is a soft bend
-const KEYS: P2 = [76, 372];
-const arm = (side: number, [hx, hy]: P2) => {
-    const at = (x: number, y: number) => `${(MID + side * x).toFixed(1)},${y.toFixed(1)}`;
-    const u = (hx - KEYS[0]) / 134; // 0 at the keyboard, 1 all the way to the right: the arm gets straight
-    const [ex, ey] = [mix(108, 142, u), mix(458, 416, u)];
-    const from = (x: number, y: number, k: number) => at(mix(ex, x, k), mix(ey, y, k));
-    const wrist = from(hx, hy, 1 - 24 / Math.hypot(ex - hx, ey - hy));
-    return { sleeve: `M${at(56, 392)}L${from(56, 392, 0.5)}Q${at(ex, ey)} ${from(hx, hy, 0.4)}L${wrist}`, hand: `M${wrist}L${at(hx, hy)}` };
-};
-const Arm = ({ side }: { side: number }) => {
-    const d = arm(side, KEYS);
-    return (
-        <g data-arm={side}>
-            <path data-of="hand" className={s.scLimbEdge} style={{ strokeWidth: 21 }} d={d.hand} />
-            <path data-of="hand" className={s.scLimb} style={{ strokeWidth: 18, stroke: LOOK.skin }} d={d.hand} />
-            <path data-of="sleeve" className={s.scLimbEdge} style={{ strokeWidth: 31 }} d={d.sleeve} />
-            <path data-of="sleeve" className={s.scLimb} style={{ strokeWidth: 28, stroke: LOOK.top }} d={d.sleeve} />
-        </g>
-    );
-};
-
-// the foot of the chair: five arms from the middle, seen a bit from above, the last one points at us
-const HUB = 670;
-const CASTORS: P2[] = [
-    [-46, 660],
-    [46, 660],
-    [-74, 679],
-    [74, 679],
-    [0, 696],
+// keyboard, mouse and a mug. The keyboard is parallel to the front of the desk
+const KEYS: P2 = [164, 212];
+const slab = (a: number, b: number, [x, y]: P2 = KEYS): P2[] => [
+    [x - a - b, y + a - b],
+    [x + a - b, y - a - b],
+    [x + a + b, y - a + b],
+    [x - a + b, y + a + b],
 ];
-const Castor = ({ at: [x, y] }: { at: P2 }) => (
-    <g>
-        <rect className={s.scRight} x={x - 5} y={y} width={10} height={13} rx={4} />
-        {x ? (
-            <path className={s.scTop} d={`M0,${HUB - 6}L${x},${y - 4}q${Math.sign(x) * 5},4 0,8L0,${HUB + 5}Z`} />
-        ) : (
-            <path className={s.scTop} d={`M-8,${HUB - 2}L-5,${y + 1}q5,4 10,0L8,${HUB - 2}Z`} />
+const MOUSE: P2 = [290, 128];
+// where the mouse is pulled to when a monitor is chosen, in px
+const PULLED: Record<string, string> = { openpanel: "translate(-26px, -12px)", openadmin: "translate(20px, -16px)" };
+const Things = ({ over }: { over: string }) => (
+    <g transform={`translate(${MID} ${FLOOR})`}>
+        <Prism base={slab(76, 27)} z={0} h={9} />
+        {[-15, 0, 15].map((b, r) =>
+            Array.from({ length: 11 }, (_, i) => {
+                const a = -66 + i * 13.2;
+                const lit = r === 1 && i === 7;
+                return <path key={`${r}-${i}`} className={clsx(lit ? s.scLit : s.scWell, lit && "animate-pulse motion-reduce:animate-none")} d={path(slab(5, 5.5, [KEYS[0] + a + b, KEYS[1] - a + b]).map(([x, y]) => [x, y, 9] as P3), true)} />;
+            }),
         )}
+        <g className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: PULLED[over] }}>
+            <Prism base={slab(8, 14, MOUSE)} z={0} h={9} />
+            <path className={s.scLed} d={path(slab(1.5, 4, [MOUSE[0] - 6, MOUSE[1] - 6]).map(([x, y]) => [x, y, 9] as P3), true)} />
+        </g>
+        {/* the mug */}
+        <g transform={`translate(${iso([48, 372, 0]).map(n1).join(" ")})`}>
+            <ellipse className={s.scShade} cx={8} cy={2} rx={28} ry={14} />
+            <path className={s.scCut} style={{ strokeWidth: 5 }} d="M20,-30q18,-4 16,8t-18,14" />
+            <path className={s.scRound} d="M-22,-38V0A22,12 0 0 0 22,0V-38Z" />
+            <ellipse className={s.scTop} cx={0} cy={-38} rx={22} ry={12} />
+            <ellipse className={s.scWell} cx={0} cy={-37} rx={17} ry={8.5} />
+        </g>
     </g>
 );
 
-const Developer = () => {
-    const ink = { stroke: "var(--sc-line)" };
-    const fold = { fill: "none", stroke: LOOK.fold, strokeWidth: 1.6 };
-    return (
-        <g className="pointer-events-none" transform={`translate(${MID} 0)`}>
-            {/* legs, under the desk */}
-            {[-1, 1].map((k) => (
-                <g key={k}>
-                    <path d={`M${k * 24},540L${k * 40},622`} className={s.scLimbEdge} style={{ strokeWidth: 33 }} />
-                    <path d={`M${k * 24},540L${k * 40},622`} className={s.scLimb} style={{ strokeWidth: 30, stroke: LOOK.pants }} />
-                    <path d={`M${k * 41 - 15},634q0,-14 15,-14t15,14v11h-30Z`} style={{ fill: LOOK.shoe, ...ink }} />
-                    <path d={`M${k * 41 - 15},646h30`} style={{ fill: "none", stroke: LOOK.sole, strokeWidth: 3 }} />
-                </g>
-            ))}
-            <g transform={`translate(${-MID} 0)`}>
-                <Arm side={-1} />
-                <Arm side={1} />
-            </g>
-            {/* neck and back */}
-            <path d="M-14,330h28v44h-28Z" style={{ fill: LOOK.skin, ...ink }} />
-            <path d="M-17,364Q-42,374 -60,380Q-74,386 -70,408Q-60,440 -58,474Q-58,510 -64,548H64Q58,510 58,474Q60,440 70,408Q74,386 60,380Q42,374 17,364Q0,374 -17,364Z" style={{ fill: LOOK.top, ...ink }} />
-            <path d="M-56,404q8,26 9,52M56,404q-8,26 -9,52" style={fold} />
-            <g data-part="head">
-                {/* long wavy hair over the back */}
-                <path
-                    className={s.scHair}
-                    style={{ fill: LOOK.hair }}
-                    d="M0,248Q32,248 39,280Q43,302 40,324Q38,340 45,356Q52,374 45,392Q46,410 34,420Q28,416 24,426Q12,422 6,430Q-4,423 -12,429Q-20,420 -28,424Q-44,414 -44,396Q-54,378 -46,358Q-38,342 -40,324Q-43,302 -39,280Q-32,248 0,248Z"
-                />
-                <path
-                    d="M2,252Q-4,290 -4,330Q-6,370 0,418M-12,254Q-26,284 -22,326Q-18,350 -26,372Q-32,394 -24,414M14,254Q26,284 22,326Q18,350 27,372Q32,394 24,412M-28,268Q-36,300 -32,334Q-30,350 -38,368M28,268Q36,300 32,334Q30,350 38,368M10,300Q8,350 13,372Q16,396 10,418M-12,310Q-10,350 -15,374Q-18,396 -12,416"
-                    style={{ fill: "none", stroke: LOOK.strand, strokeWidth: 1.4 }}
-                />
-                {/* headphones */}
-                <path className={s.scBand} d="M-42,304Q-44,243 0,242Q44,243 42,304" />
-                {[-1, 1].map((k) => (
-                    <g key={k}>
-                        <rect x={k * 42 - 8} y={293} width={16} height={36} rx={8} style={{ fill: "var(--np-ededed)", ...ink }} />
-                        <circle className={s.scLed} cx={k * 45} cy={311} r={2.4} />
-                    </g>
-                ))}
-            </g>
-            {/* chair, its back is the closest to us */}
-            {CASTORS.slice(0, 4).map((at) => (
-                <Castor key={at[0]} at={at} />
-            ))}
-            <path className={s.scLeft} d="M-9,628H9V672Q0,677 -9,672Z" />
-            <path className={s.scRight} d="M-5,566H5V629H-5Z" />
-            <Castor at={CASTORS[4]} />
-            <rect className={s.scTop} x={-70} y={546} width={140} height={22} rx={10} />
-            <path className={s.scRight} d="M-9,520h18v34h-18Z" />
-            <rect className={s.scLeft} x={-58} y={440} width={116} height={88} rx={14} />
-            <rect className={s.scLine} x={-47} y={451} width={94} height={66} rx={7} />
-            <path className={s.scLine} d="M-47,467.5H47M-47,484H47M-47,500.5H47" />
-        </g>
-    );
-};
+// what to try in each panel, under the text of the hero. The one whose monitor is pointed at stays bright
+export const DemoTips = ({ over }: { over: string }) => (
+    <div className="grid gap-x-10 gap-y-7 landing-sm:grid-cols-2">
+        {SCREENS.map(({ id, lead, tips }) => (
+            <div key={id} id={`demo-tips-${id}`} className={clsx("transition-opacity duration-300", over && over !== id && "opacity-40")}>
+                <div className="text-[14.5px] leading-[20px] font-medium text-[color:var(--np-ededed)]">{lead}</div>
+                <ul className="list-none m-0 mt-3 p-0">
+                    {tips.map((t) => (
+                        <li key={t} className="flex items-start gap-2 py-1.5 text-[13.5px] leading-[19px] text-[color:var(--np-a1a1a1)]">
+                            <Ico d={I.check} size={14} className="mt-[3px] shrink-0 text-[color:var(--np-3ecf72)]" />
+                            {t}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        ))}
+    </div>
+);
 
-export const DemoScene = () => {
-    const stage = useRef<HTMLDivElement>(null);
-    const active = useRef(0); // -1 when the mouse is on the left monitor, 1 on the right one
-    const [over, setOver] = useState("");
+export const DemoScene = ({ over, setOver }: { over: string; setOver: (id: string) => void }) => {
     const language = useLanguage();
-    active.current = over ? (over === SCREENS[0].id ? -1 : 1) : 0;
-
-    // the developer types. When a monitor is chosen the right hand takes the mouse and pulls it that way, then puts it back
-    useEffect(() => {
-        const el = stage.current;
-        if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-        const head = el.querySelector('[data-part="head"]')!;
-        const arms = [-1, 1].map((side) => ({
-            side,
-            hand: el.querySelectorAll(`[data-arm="${side}"] [data-of="hand"]`),
-            sleeve: el.querySelectorAll(`[data-arm="${side}"] [data-of="sleeve"]`),
-        }));
-        const mouse = el.querySelector('[data-part="mouse"]')!;
-        let turn = 0;
-        let grab = 0; // 1 when the hand is on the mouse
-        let last = 0;
-        const spot: P2 = [...MOUSE];
-        return follow(el, { current: 0 }, (_, t) => {
-            const dt = t - last;
-            last = t;
-            const side = active.current;
-            const near = (speed: number) => 1 - Math.exp(-dt * speed);
-            turn += (side - turn) * near(7);
-            const to = PULLED[grab > 0.95 ? side : 0]; // not before the hand is there
-            spot[0] += (to[0] - spot[0]) * near(6);
-            spot[1] += (to[1] - spot[1]) * near(6);
-            const back = Math.abs(spot[0] - MOUSE[0]) < 3;
-            grab = clamp(grab + (side || !back ? dt : -dt) / 0.35);
-            const k = ease(0, 1, grab);
-            const tap = (i: number) => (1 - k) * (1 - Math.abs(turn)) * 5 * Math.max(Math.sin(t * 11 + i), 0);
-            arms.forEach(({ side: i, hand, sleeve }) => {
-                const keys: P2 = [KEYS[0], KEYS[1] - tap(i)];
-                // over the desk in a small arc
-                const d = arm(i, i === 1 ? [mix(keys[0], spot[0], k), mix(keys[1], spot[1] - 3, k) - Math.sin(k * Math.PI) * 10] : keys);
-                hand.forEach((e) => e.setAttribute("d", d.hand));
-                sleeve.forEach((e) => e.setAttribute("d", d.sleeve));
-            });
-            move(mouse, [MID + spot[0], spot[1]]);
-            move(head, [Math.sin(t * 0.9) * 1.2 + turn * 7, Math.sin(t * 1.3) * 1.2]);
-        });
-    }, []);
 
     return (
-        // smaller in a low window, and leaves room for the tips on both sides
-        <div ref={stage} className="relative mx-auto w-full max-w-[1040px] header-md:max-w-[min(clamp(860px,(100vh-340px)*1.75,1040px),(100vw-560px)*1.25)]">
-            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label="Drawing of a developer from behind, at a desk with two monitors, OpenPanel on the left one and OpenAdmin on the right one" className={clsx(s.scFlat, "block w-full h-auto")}>
+        <div className="relative w-full">
+            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label="Drawing of a desk with two monitors, OpenPanel on the left one and OpenAdmin on the right one" className={clsx(s.scFlat, "block w-full h-auto")}>
                 <defs>
                     <linearGradient id="demo-shade" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0.35" stopColor="var(--np-000)" stopOpacity="0" />
-                        <stop offset="1" stopColor="var(--np-000)" stopOpacity="0.95" />
+                        <stop offset="0.35" stopColor="#0b0b0b" stopOpacity="0" />
+                        <stop offset="1" stopColor="#0b0b0b" stopOpacity="0.5" />
                     </linearGradient>
                 </defs>
-                <Desk />
-                {SCREENS.map(({ id, name, x, url }) => (
+                <g transform={`translate(${MID} ${FLOOR})`}>
+                    <Prism base={DESK} z={-18} h={18} />
+                </g>
+                {SCREENS.map(({ id, name, left, url }) => (
                     <a
                         key={id}
                         href={url}
@@ -325,53 +277,27 @@ export const DemoScene = () => {
                         onFocus={() => setOver(id)}
                         onBlur={() => setOver("")}
                     >
-                        <Monitor id={id} x={x} />
+                        <Monitor id={id} left={left} />
                     </a>
                 ))}
-                <Things />
+                <Things over={over} />
                 {language && <LanguageCard {...language} />}
-                <Developer />
             </svg>
             {language && <LanguageTip text={language.text} />}
             {/* the buttons, a click on one goes through to the monitor under it. Phones have the buttons above the drawing */}
-            {SCREENS.map(({ id, name, x }) => (
+            {SCREENS.map(({ id, name, left }) => (
                 <div
                     key={id}
                     aria-hidden="true"
                     className="absolute hidden landing-sm:block pointer-events-none -translate-x-1/2 -translate-y-1/2"
-                    style={{ left: `${((x + W / 2) / VIEW.w) * 100}%`, top: `${((TOP + H * 0.82) / VIEW.h) * 100}%` }}
+                    style={{ left: `${(middle(left)[0] / VIEW.w) * 100}%`, top: `${(middle(left)[1] / VIEW.h) * 100}%` }}
                 >
                     <span
-                        className={clsx(
-                            "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[color:var(--np-ededed)] text-[color:var(--np-000)] px-5 py-2.5 text-[14px] font-medium transition-[transform,background-color] duration-300",
-                            over === id && "scale-105 !bg-[color:var(--np-fff)]",
-                        )}
+                        data-btn="primary"
+                        className={clsx("gap-2", over === id && "scale-105")}
                     >
                         Open {name} demo <Ico d={I.arrow} size={14} />
                     </span>
-                </div>
-            ))}
-            {SCREENS.map(({ id, x, lead, tips }) => (
-                <div
-                    key={id}
-                    id={`demo-tips-${id}`}
-                    className={clsx(
-                        "absolute hidden landing-md:block pointer-events-none transition-[opacity,transform] duration-300 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0",
-                        over === id ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2",
-                        "header-md:!top-[3%] header-md:!w-[240px]",
-                        x < MID ? "header-md:!left-auto header-md:!right-[calc(90.1%+28px)]" : "header-md:!left-[calc(90.1%+28px)]",
-                    )}
-                    style={{ left: `${((x + (x < MID ? 34 : 94)) / VIEW.w) * 100}%`, top: `${(436 / VIEW.h) * 100}%`, width: `${(286 / VIEW.w) * 100}%` }}
-                >
-                    <div className="text-[14.5px] leading-[20px] text-[color:var(--np-ededed)]">{lead}</div>
-                    <ul className="list-none m-0 mt-3 p-0">
-                        {tips.map((t) => (
-                            <li key={t} className="flex items-start gap-2 py-1.5 text-[13.5px] leading-[19px] text-[color:var(--np-a1a1a1)]">
-                                <Ico d={I.check} size={14} className="mt-[3px] shrink-0 text-[color:var(--np-3ecf72)]" />
-                                {t}
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             ))}
         </div>

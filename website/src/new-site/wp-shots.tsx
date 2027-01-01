@@ -4,38 +4,31 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { amber, Box, Btn, dim, Field, green, Head, ink, line, Meter, mid, pad, red, Show, Steps, Switch, Tag, typeText, useLoop, wait, wideOnly } from "./flow-kit";
+import { amber, BOLT, Box, Btn, Card, dim, Field, foot, green, ink, line, Meter, mid, MiniWeb, pad, Part, red, Show, Steps, Switch, Tabs, Tag, typeText, useLoop, wait, wideOnly, Head } from "./flow-kit";
 import { I, Ico } from "./ui";
 
-const BOLT = "M13 3L5 14h6l-1 7 8-11h-6z";
 const OLD = "7.1.3";
 const NEW = "7.1.4";
 
-// site name, status and buttons at the top of every Site Manager tab
+// the dark header of a website and the menu of its views
 const SiteHead = ({ tab, login }: { tab: string; login?: boolean }) => (
     <>
-        <div className={clsx("flex items-center gap-4 py-4", pad)}>
-            <span className="hidden landing-sm:flex w-[72px] h-[46px] shrink-0 flex-col rounded-md overflow-hidden bg-[#2b3550]">
-                <span className="h-[8px] bg-black/40" />
-                <span className="m-[7px] h-[5px] w-1/2 rounded-sm bg-white/30" />
-                <span className="mx-[7px] h-[3px] w-3/4 rounded-sm bg-white/15" />
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className={clsx("block truncate text-[15px] leading-[20px]", ink)}>blog.shop.com</span>
-                <span className={clsx("mt-1 flex items-center gap-2 text-[12px] leading-[16px]", dim)}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--np-3ecf72)]" />
-                    Active · PHP 8.5 · SSL valid
+        <div className="op-night mx-3 mt-3 !rounded-[13px] !shadow-none">
+            <div className="flex items-center gap-4 px-4 py-4">
+                <MiniWeb className="h-[62px] w-[96px] !rounded-[9px] max-landing-sm:hidden" />
+                <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[20px] font-semibold leading-[25px] tracking-[-0.035em]">blog.shop.com</span>
+                    <span className="mt-1 flex items-center gap-1.5 text-[12.5px] leading-[18px] text-[color:var(--np-a1a1a1)]">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--np-3ecf72)]" />
+                        <span className="truncate">Active, PHP 8.5, SSL valid</span>
+                    </span>
                 </span>
-            </span>
-            <Btn press={login}>Login as admin</Btn>
+                <Btn press={login} className="!gap-1">
+                    Login<span className={wideOnly}>as admin</span>
+                </Btn>
+            </div>
         </div>
-        <div className={clsx("flex gap-5 border-t border-b whitespace-nowrap overflow-hidden text-[12.5px]", pad, line, dim)}>
-            {["Overview", "Options", "Cache", "Security", "Updates", "Debugging", "Clone"].map((t) => (
-                <span key={t} className={clsx("py-2.5", t === tab ? clsx("border-0 border-b-2 border-solid border-[color:var(--np-ededed)]", ink) : "hidden landing-sm:block")}>
-                    {t}
-                </span>
-            ))}
-        </div>
+        <Tabs items={["Overview", "Options", "Cache", "Security", "Updates", "Debugging", "Clone"]} active={tab} />
     </>
 );
 
@@ -45,13 +38,13 @@ const NAME = "My Coffee Shop";
 const EMAIL = "owner@coffee-shop.com";
 const INSTALL = ["WordPress downloaded from WordPress.org", "Database created", "Linked to coffee-shop.com", "Theme and plugin set installed"];
 
-const Part = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
-    <div className={clsx("border-b py-4", pad, line)}>
-        <div className={clsx("flex items-center gap-2.5 text-[13.5px]", ink)}>
-            <span className={clsx("w-5 h-5 rounded bg-[color:var(--np-1c1c1c)] text-[11px] flex items-center justify-center", mid)}>{n}</span>
+const Group = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
+    <div className={clsx("px-4 py-4", n > 1 && clsx("border-t", line))}>
+        <div className={clsx("flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.02em]", ink)}>
+            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[color:var(--np-ededed)] text-[11.5px] text-[color:var(--np-000)]">{n}</span>
             {title}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">{children}</div>
+        <div className="mt-3 grid items-end gap-3 landing-sm:grid-cols-[1.12fr_1fr]">{children}</div>
     </div>
 );
 
@@ -97,31 +90,48 @@ export const WpInstall = () => {
     return (
         <div ref={root} className="text-[13px]">
             <Head title="Install WordPress" sub="Install WordPress CMS in a few clicks." />
-            <Part n={1} title="Site details">
-                <Field label="Website name" active={focus === 1}>
-                    {name}
-                </Field>
-                <Field label="WordPress version" select>
-                    {NEW} (latest)
-                </Field>
-            </Part>
-            <Part n={2} title="Domain & location">
-                <Field label="Domain" select active={focus === 2}>
-                    {domain ? "coffee-shop.com" : <span className={dim}>Select a domain</span>}
-                </Field>
-                <Field label="Plugins & themes set" select>
-                    E-commerce
-                </Field>
-            </Part>
-            <Part n={3} title="Admin credentials">
-                <Field label="Email" active={focus === 3}>
-                    {email}
-                </Field>
-                <Field label="Password, auto-generated">••••••••••••••••</Field>
-            </Part>
-            <div className={clsx("flex items-end justify-between gap-4 py-4", pad)}>
-                <Steps items={INSTALL} done={done} busy={busy} className="min-w-0" />
-                <Btn press={press}>{busy ? "Installing…" : done === INSTALL.length ? "Installed" : "Start installation"}</Btn>
+            <div className="grid gap-3 p-3 landing-sm:grid-cols-[minmax(0,1fr)_164px]">
+                <Card>
+                    <Group n={1} title="Site details">
+                        <Field label="Website name" active={focus === 1}>
+                            {name}
+                        </Field>
+                        <Field label="Version" select>
+                            {NEW} (latest)
+                        </Field>
+                    </Group>
+                    <Group n={2} title="Domain & location">
+                        <Field label="Domain" select active={focus === 2}>
+                            {domain ? "coffee-shop.com" : <span className={dim}>Select a domain</span>}
+                        </Field>
+                        <Field label="Plugins & themes set" select>
+                            E-commerce
+                        </Field>
+                    </Group>
+                    <Group n={3} title="Admin credentials">
+                        <Field label="Email" active={focus === 3}>
+                            {email}
+                        </Field>
+                        <Field label="Password, generated">••••••••••••</Field>
+                    </Group>
+                </Card>
+                {/* the website as it will be */}
+                <div className="op-night !rounded-[16px] flex flex-col p-3">
+                    <div className="overflow-hidden rounded-[10px] bg-[#232323] max-landing-sm:hidden">
+                        <div className="flex items-center gap-1 bg-[#2d2d2d] px-2 py-1.5">
+                            {[0, 1, 2].map((i) => (
+                                <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#555]" />
+                            ))}
+                            <span className="ml-1 min-w-0 flex-1 truncate rounded-full bg-[#171717] px-2 text-[10.5px] leading-[16px] text-[#b3b3b3]">{domain ? "coffee-shop.com" : " "}</span>
+                        </div>
+                        <MiniWeb on={domain} className="h-[84px] w-full !rounded-none" />
+                    </div>
+                    <div className="mt-3 min-h-[24px] px-1 text-[16px] font-semibold leading-[20px] tracking-[-0.03em]">{name || <span className="text-[#8f8f8f]">Your website</span>}</div>
+                    <Steps items={INSTALL} done={done} busy={busy} className="mt-3 px-1 !text-[12px] !leading-[16px] [&_.truncate]:whitespace-normal" />
+                    <Btn press={press} className="mt-4 landing-sm:mt-auto">
+                        {busy ? "Installing…" : done === INSTALL.length ? "Installed" : "Start installation"}
+                    </Btn>
+                </div>
             </div>
         </div>
     );
@@ -135,28 +145,28 @@ const LEN = 2 * Math.PI * R;
 const Gauge = ({ score, label }: { score: number; label: string }) => (
     <span className="relative inline-flex w-[84px] h-[84px] items-center justify-center">
         <svg viewBox="0 0 72 72" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-1c1c1c)" strokeWidth="5" />
-            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-3ecf72)" strokeWidth="5" strokeLinecap="round" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - score / 100)} opacity={score ? 1 : 0} style={{ transition: "stroke-dashoffset 1.2s ease-out" }} />
+            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-1c1c1c)" strokeWidth="5.5" />
+            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-3ecf72)" strokeWidth="5.5" strokeLinecap="round" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - score / 100)} opacity={score ? 1 : 0} style={{ transition: "stroke-dashoffset 1.2s ease-out" }} />
         </svg>
         <span className="text-center">
-            <span className={clsx("block text-[17px] leading-[20px] tabular-nums", ink)}>{score || "–"}</span>
-            <span className={clsx("block text-[10.5px] leading-[13px]", dim)}>{label}</span>
+            <span className={clsx("block text-[19px] font-semibold leading-[21px] tracking-[-0.03em] tabular-nums", ink)}>{score || "–"}</span>
+            <span className={clsx("block text-[11px] leading-[14px]", dim)}>{label}</span>
         </span>
     </span>
 );
 
 const Pairs = ({ title, rows }: { title: string; rows: [string, string][] }) => (
-    <div>
-        <div className={clsx("text-[13px]", ink)}>{title}</div>
-        <div className="mt-2">
-            {rows.map(([k, v]) => (
-                <div key={k} className={clsx("flex justify-between gap-3 border-t py-2 text-[12px]", line)}>
-                    <span className={dim}>{k}</span>
-                    <span className={clsx("truncate font-mono text-[11.5px]", ink)}>{v}</span>
+    <Card className="px-4 pt-3.5 pb-1.5">
+        <div className={clsx("text-[14px] font-semibold tracking-[-0.02em]", ink)}>{title}</div>
+        <div className="mt-1.5">
+            {rows.map(([k, v], i) => (
+                <div key={k} className={clsx("flex justify-between gap-4 py-2 text-[12.5px]", i > 0 && clsx("border-t", line))}>
+                    <span className={clsx("shrink-0", mid)}>{k}</span>
+                    <span className={clsx("truncate font-medium", ink)}>{v}</span>
                 </div>
             ))}
         </div>
-    </div>
+    </Card>
 );
 
 export const WpOverview = () => {
@@ -192,18 +202,18 @@ export const WpOverview = () => {
     return (
         <div ref={root} className="text-[13px]">
             <SiteHead tab="Overview" login={press === "login"} />
-            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-[1.6fr_0.7fr_0.9fr_0.8fr] gap-3 border-b py-4", pad, line)}>
+            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-[1.7fr_0.6fr_0.9fr_0.9fr] gap-3 py-4", pad)}>
                 <span>
-                    <span className={clsx("block text-[11.5px]", dim)}>WordPress</span>
-                    <span className={clsx("mt-1 flex h-[26px] items-center gap-2 text-[16px]", ink)}>
+                    <span className={clsx("block text-[12px]", mid)}>WordPress</span>
+                    <span className={clsx("mt-0.5 flex h-[28px] items-center gap-2.5 text-[18px] font-semibold tracking-[-0.03em]", ink)}>
                         {version}
                         {state === "old" && (
-                            <Btn press={press === "update"} className="!px-2.5 !py-0.5 !text-[11px]">
+                            <Btn press={press === "update"} className="!px-2.5 !py-1 !text-[11.5px] !leading-[14px] tracking-normal">
                                 Update to {NEW}
                             </Btn>
                         )}
-                        {state === "busy" && <span className={clsx("text-[11.5px] animate-pulse", mid)}>updating…</span>}
-                        {state === "new" && <Tag tone="ok">Latest</Tag>}
+                        {state === "busy" && <span className={clsx("text-[12px] font-normal tracking-normal animate-pulse", mid)}>updating…</span>}
+                        {state === "new" && <span className="tracking-normal"><Tag tone="ok">Latest</Tag></span>}
                     </span>
                 </span>
                 {[
@@ -212,42 +222,40 @@ export const WpOverview = () => {
                     ["Created", "Mar 2025"],
                 ].map(([k, v]) => (
                     <span key={k}>
-                        <span className={clsx("block text-[11.5px]", dim)}>{k}</span>
-                        <span className={clsx("mt-1 block text-[16px] leading-[26px]", ink)}>{v}</span>
+                        <span className={clsx("block text-[12px]", mid)}>{k}</span>
+                        <span className={clsx("mt-0.5 block whitespace-nowrap text-[18px] font-semibold leading-[28px] tracking-[-0.03em]", ink)}>{v}</span>
                     </span>
                 ))}
             </div>
-            <div className={clsx("grid gap-6 landing-sm:grid-cols-2 py-4", pad)}>
+            <div className="grid gap-3 px-3 landing-sm:grid-cols-2">
                 <Pairs
                     title="Files"
                     rows={[
-                        ["Folder", "/var/www/html/blog.shop.com"],
-                        ["Folder size", "117 MB"],
+                        ["Folder", "blog.shop.com"],
+                        ["Size", "117 MB"],
                     ]}
                 />
                 <Pairs
                     title="Database"
                     rows={[
-                        ["Database size", "24.6 MB"],
+                        ["Size", "24.6 MB"],
                         ["Table prefix", "wp_"],
                     ]}
                 />
             </div>
-            <div className={clsx("flex flex-wrap items-center justify-between gap-4 border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
+            <Card className="m-3 flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                 <span>
-                    <span className={clsx("block text-[13px]", ink)}>Speed</span>
-                    <span className={clsx("mt-0.5 block text-[12px] leading-[18px]", dim)}>Google PageSpeed, checked daily</span>
+                    <span className={clsx("block text-[14px] font-semibold tracking-[-0.02em]", ink)}>Speed</span>
+                    <span className={clsx("mt-0.5 block text-[12.5px] leading-[18px]", mid)}>Google PageSpeed, checked daily</span>
+                    <Show on={admin} className={clsx("mt-3 flex items-center gap-1.5 text-[12.5px]", green)}>
+                        <Ico d={I.check} size={13} /> Signed in to wp-admin
+                    </Show>
                 </span>
                 <span className="flex gap-4">
                     <Gauge score={speed ? 100 : 0} label="Desktop" />
                     <Gauge score={speed ? 97 : 0} label="Mobile" />
                 </span>
-            </div>
-            <div className={clsx("border-t py-3", pad, line)}>
-                <Show on={admin} className={clsx("flex items-center gap-2 text-[12.5px]", green)}>
-                    <Ico d={I.check} size={13} /> Signed in to wp-admin, no password needed
-                </Show>
-            </div>
+            </Card>
         </div>
     );
 };
@@ -295,30 +303,33 @@ export const WpSecurity = () => {
     return (
         <div ref={root} className="text-[13px]">
             <SiteHead tab="Security" />
-            <div className={clsx("flex items-center justify-between gap-4 border-b py-3.5", pad, line)}>
+            <div className={clsx("flex items-center justify-between gap-4 py-4", pad)}>
                 <span className="min-w-0">
-                    <span className={clsx("block", ink)}>WP vulnerabilities</span>
-                    <span className={clsx("mt-0.5 block text-[12px] leading-[18px]", scan === "done" ? green : scan === "busy" ? clsx(mid, "animate-pulse") : dim)}>
+                    <span className={clsx("block text-[14px] font-semibold tracking-[-0.02em]", ink)}>WP vulnerabilities</span>
+                    <span className={clsx("mt-0.5 flex items-center gap-1.5 text-[12.5px] leading-[18px]", scan === "busy" ? clsx(mid, "animate-pulse") : mid)}>
+                        {scan === "done" && <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--np-3ecf72)]" />}
                         {scan === "done" ? "Core, plugins and themes: none found" : scan === "busy" ? "Checking core, plugins and themes…" : "Scanned every two days"}
                     </span>
                 </span>
                 <Btn ghost press={press}>
-                    Scan<span className="hidden landing-sm:inline"> for vulnerabilities</span>
+                    <Ico d={I.shield} size={13} /> Scan
                 </Btn>
             </div>
-            <div className={clsx("flex items-center justify-between pt-4 pb-2", pad)}>
-                <span className={ink}>Security measures</span>
-                <span className={clsx("text-[12px]", dim)}>5 of 12 rules shown</span>
-            </div>
-            {RULES.map((r, i) => (
-                <div key={r} className={clsx("flex items-center justify-between gap-3 border-t py-2.5", pad, line)}>
-                    <span className={clsx("truncate text-[12.5px] transition-colors", i < on ? ink : dim)}>{r}</span>
-                    <Switch on={i < on} />
+            <Card className="mx-3 px-4 pt-3.5 pb-1">
+                <div className="flex items-baseline justify-between pb-1.5">
+                    <span className={clsx("text-[14px] font-semibold tracking-[-0.02em]", ink)}>Security measures</span>
+                    <span className={clsx("text-[12px]", mid)}>5 of 12 rules shown</span>
                 </div>
-            ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
-                <div className={clsx("text-[11px] uppercase tracking-[0.14em]", dim)}>Stopped before PHP</div>
-                <div className="mt-3 flex flex-col gap-1.5 font-mono text-[12px] leading-[18px]">
+                {RULES.map((r, i) => (
+                    <div key={r} className={clsx("flex items-center justify-between gap-3 py-2", i > 0 && clsx("border-t", line))}>
+                        <span className={clsx("truncate text-[13px] transition-colors", i < on ? ink : dim)}>{r}</span>
+                        <Switch on={i < on} />
+                    </div>
+                ))}
+            </Card>
+            <div className="op-night !shadow-none m-3 !rounded-[16px] px-4 py-4">
+                <div className="text-[14px] font-semibold tracking-[-0.02em]">Stopped before PHP</div>
+                <div className="mt-2.5 flex flex-col gap-1.5 font-mono text-[12px] leading-[18px]">
                     {ATTACKS.map(([m, p], i) => (
                         <Show key={p} on={i < hits} className="flex items-center gap-3">
                             <span className={clsx("w-9 shrink-0", dim)}>{m}</span>
@@ -335,10 +346,20 @@ export const WpSecurity = () => {
 /* --- cache ---------------------------------------------------------- */
 
 const LEVELS = [
-    { name: "Page cache", tool: "Varnish", hit: "99% from cache", pct: 99 },
-    { name: "Object cache", tool: "Redis", hit: "92% from Redis", pct: 92 },
-    { name: "OPcache", tool: "PHP 8.5", hit: "97% precompiled", pct: 97 },
+    { name: "Page cache", tool: "Varnish", hit: "from cache", pct: 99 },
+    { name: "Object cache", tool: "Redis", hit: "from Redis", pct: 92 },
+    { name: "OPcache", tool: "PHP 8.5", hit: "precompiled", pct: 97 },
 ];
+
+const Ring = ({ pct }: { pct: number }) => (
+    <span className="relative flex h-[52px] w-[52px] items-center justify-center">
+        <svg viewBox="0 0 72 72" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-1c1c1c)" strokeWidth="7" />
+            <circle cx="36" cy="36" r={R} fill="none" stroke="var(--np-3ecf72)" strokeWidth="7" strokeLinecap="round" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - pct / 100)} opacity={pct ? 1 : 0} style={{ transition: "stroke-dashoffset .9s ease-out" }} />
+        </svg>
+        <span className={clsx("text-[13px] font-semibold tabular-nums", pct ? ink : dim)}>{pct || "–"}</span>
+    </span>
+);
 
 export const WpCache = () => {
     const [on, setOn] = useState(LEVELS.length);
@@ -367,52 +388,54 @@ export const WpCache = () => {
     return (
         <div ref={root} className="text-[13px]">
             <SiteHead tab="Cache" />
-            <div className={clsx("border-b py-5", pad, line)}>
-                <div className="flex items-start justify-between gap-4">
-                    <span>
-                        <span className={clsx("block text-[12.5px]", mid)}>Home page response time</span>
-                        <span className={clsx("mt-2 block text-[40px] leading-[42px] tracking-[-0.03em] tabular-nums transition-colors", done ? ink : dim)}>
-                            {done ? "3.2" : "446"}
-                            <span className={clsx("ml-1.5 text-[16px] tracking-normal", dim)}>ms</span>
-                        </span>
-                    </span>
-                    <span className="flex flex-col items-end gap-3">
-                        <Btn press={press}>
-                            <span className="inline-flex items-center gap-1.5">
-                                <Ico d={BOLT} size={12} />
-                                {state === "busy" ? "Measuring…" : "Measure again"}
-                            </span>
-                        </Btn>
-                        <Show on={done}>
-                            <Tag tone="ok">139× faster</Tag>
-                        </Show>
-                    </span>
+            <Card className="m-3 grid gap-5 p-5 landing-sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] landing-sm:items-center">
+                <div>
+                    <div className={clsx("text-[13px]", mid)}>Home page response time</div>
+                    <div className={clsx("mt-1 text-[42px] font-semibold leading-[46px] tracking-[-0.055em] tabular-nums transition-colors", done ? ink : dim)}>
+                        {done ? "3.2" : "446"}
+                        <span className={clsx("ml-1.5 text-[16px] font-medium tracking-normal", dim)}>ms</span>
+                    </div>
+                    <Btn press={press} className="mt-3">
+                        <Ico d={BOLT} size={12} />
+                        {state === "busy" ? "Measuring…" : "Measure again"}
+                    </Btn>
                 </div>
-                {[
-                    ["With cache", done ? "3.2 ms" : "–", done ? 1 : 0, "var(--np-3ecf72)"],
-                    ["No cache at all", "446 ms", 100, "var(--np-6b6b6b)"],
-                ].map(([k, v, pct, tone]) => (
-                    <div key={k as string} className="mt-4">
-                        <div className={clsx("flex justify-between text-[12px]", mid)}>
-                            {k}
-                            <span className="font-mono">{v}</span>
+                <div className="grid gap-4">
+                    {[
+                        ["With cache", done ? "3.2 ms" : "–", done ? 1.5 : 0, "var(--np-3ecf72)"],
+                        ["No cache at all", "446 ms", 100, "var(--np-4a4a4a)"],
+                    ].map(([k, v, pct, tone]) => (
+                        <div key={k as string}>
+                            <div className={clsx("flex items-baseline justify-between text-[12.5px]", mid)}>
+                                {k}
+                                <span className={clsx("text-[15px] font-semibold tracking-[-0.02em] tabular-nums", ink)}>{v}</span>
+                            </div>
+                            <Meter pct={pct as number} tone={tone as string} className="mt-1.5 !h-3" />
                         </div>
-                        <Meter pct={pct as number} tone={tone as string} className="mt-1.5 !h-1.5" />
+                    ))}
+                    <Show on={done} className={clsx("text-[12.5px] font-medium", green)}>
+                        139× faster
+                    </Show>
+                </div>
+            </Card>
+            <Card className="mx-3 mb-3 grid landing-sm:grid-cols-3">
+                {LEVELS.map((l, i) => (
+                    <div key={l.name} className={clsx("flex items-center gap-4 p-4 landing-sm:block", i > 0 && clsx("border-t landing-sm:border-t-0 landing-sm:border-l", line))}>
+                        <span className="flex items-start justify-between max-landing-sm:order-2 max-landing-sm:ml-auto">
+                            <span className={wideOnly}>
+                                <Ring pct={i < on ? l.pct : 0} />
+                            </span>
+                            <Switch on={i < on} />
+                        </span>
+                        <span className="block landing-sm:mt-3.5">
+                            <span className={clsx("block text-[14px] font-semibold tracking-[-0.02em]", ink)}>{l.name}</span>
+                            <span className={clsx("block text-[12px] leading-[17px]", mid)}>
+                                {l.tool}, {i < on ? `${l.pct}% ${l.hit}` : "off"}
+                            </span>
+                        </span>
                     </div>
                 ))}
-            </div>
-            {LEVELS.map((l, i) => (
-                <div key={l.name} className={clsx("flex items-center gap-4 py-3.5", pad, i > 0 && clsx("border-t", line))}>
-                    <span className="flex-1 min-w-0">
-                        <span className={ink}>{l.name}</span> <span className={dim}>· {l.tool}</span>
-                    </span>
-                    <span className="w-[120px]">
-                        <span className={clsx("block text-[11.5px] leading-[16px]", dim)}>{i < on ? l.hit : "Off"}</span>
-                        <Meter pct={i < on ? l.pct : 0} className="mt-1" />
-                    </span>
-                    <Switch on={i < on} />
-                </div>
-            ))}
+            </Card>
         </div>
     );
 };
@@ -422,17 +445,13 @@ export const WpCache = () => {
 const CLONE = ["Files copied, themes and plugins included", "Database tables copied", "Links replaced in the database", "Cache and rewrite rules flushed"];
 
 const MiniSite = ({ domain, note, on }: { domain: string; note: string; on: boolean }) => (
-    <span className={clsx("block min-w-0 rounded-md border border-solid overflow-hidden transition-[opacity,border-color] duration-500", on ? "border-[color:var(--np-2a2a2a)]" : "border-dashed border-[color:var(--np-2a2a2a)] opacity-40")}>
-        <span className={clsx("flex h-[64px] flex-col transition-colors duration-500", on ? "bg-[#2b3550]" : "bg-[color:var(--np-111)]")}>
-            <span className="h-[9px] bg-black/40" />
-            <span className="mx-3 mt-3 h-[6px] w-1/2 rounded-sm bg-white/30" />
-            <span className="mx-3 mt-1.5 h-[4px] w-3/4 rounded-sm bg-white/15" />
+    <Card className={clsx("overflow-hidden p-2 transition-opacity duration-500", !on && "opacity-50")}>
+        <MiniWeb on={on} className="aspect-[16/8] w-full !rounded-[10px]" />
+        <span className="block px-2 pt-2.5 pb-1.5">
+            <span className={clsx("block truncate text-[13.5px] font-semibold tracking-[-0.02em]", ink)}>{domain}</span>
+            <span className={clsx("block text-[12px] leading-[17px]", mid)}>{note}</span>
         </span>
-        <span className="block px-3 py-2">
-            <span className={clsx("block truncate text-[12.5px]", ink)}>{domain}</span>
-            <span className={clsx("block text-[11px] leading-[15px]", dim)}>{note}</span>
-        </span>
-    </span>
+    </Card>
 );
 
 export const WpClone = () => {
@@ -463,23 +482,21 @@ export const WpClone = () => {
     return (
         <div ref={root} className="text-[13px]">
             <SiteHead tab="Clone" />
-            <div className={clsx("grid landing-sm:grid-cols-2 gap-3 border-b py-4", pad, line)}>
+            <div className={clsx("grid landing-sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-3 pt-4", pad)}>
                 <Field label="Source">blog.shop.com</Field>
                 <Field label="Target" select>
                     {target ? "staging.shop.com" : <span className={dim}>Select a domain</span>}
                 </Field>
-            </div>
-            <div className={clsx("grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] items-center gap-3 py-5", pad)}>
-                <MiniSite domain="blog.shop.com" note="Live site" on />
-                <Ico d={I.right} size={18} className={clsx("mx-auto", busy ? clsx(ink, "animate-pulse") : dim)} />
-                <MiniSite domain={target ? "staging.shop.com" : "–"} note={ready ? "Copy ready" : busy ? "Copying…" : "Target"} on={ready} />
-            </div>
-            <div className={clsx("flex flex-col landing-sm:flex-row landing-sm:items-end justify-between gap-4 border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
-                <Steps items={CLONE} done={done} busy={busy} className="min-w-0" />
-                <Btn press={press} className="self-end">
+                <Btn press={press} className="h-9 justify-self-start">
                     {busy ? "Cloning…" : "Clone website"}
                 </Btn>
             </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-2 px-3 pt-5">
+                <MiniSite domain="blog.shop.com" note="Live site" on />
+                <Ico d={I.right} size={18} className={clsx("mx-auto", busy ? clsx(green, "animate-pulse") : dim)} />
+                <MiniSite domain={target ? "staging.shop.com" : "–"} note={ready ? "Copy ready" : busy ? "Copying…" : "Target"} on={ready} />
+            </div>
+            <Steps items={CLONE} done={done} busy={busy} className={clsx("!grid gap-y-2.5 landing-sm:grid-cols-2 gap-x-5 py-5 [&_.truncate]:whitespace-normal", pad)} />
         </div>
     );
 };
@@ -532,12 +549,12 @@ export const WpUpdates = () => {
     return (
         <div ref={root} className="text-[13px]">
             <SiteHead tab="Updates" />
-            <Head title="Updates" sub={<span className={left ? amber : green}>{left ? `${left} update${left > 1 ? "s" : ""} available` : "All up to date"}</span>}>
+            <Part title="Updates" sub={<span className={left ? amber : mid}>{left ? `${left} update${left > 1 ? "s" : ""} available` : "All up to date"}</span>}>
                 <Btn press={press} className={clsx("transition-opacity", !selected.length && "opacity-40")}>
                     Update selected
                 </Btn>
-            </Head>
-            <div className={clsx(updGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            </Part>
+            <div className={clsx(updGrid, "pb-2 pt-1 text-[12px]", pad, mid)}>
                 <span />
                 <span>Name</span>
                 <span className={wideOnly}>Installed</span>
@@ -552,11 +569,11 @@ export const WpUpdates = () => {
                     <div key={u.name} className={clsx(updGrid, "border-t py-2.5 transition-colors duration-300", pad, line, busy === i && "bg-[color:var(--np-111)]")}>
                         <Box on={selected.includes(i)} />
                         <span className="min-w-0">
-                            <span className={clsx("block truncate text-[12.5px] leading-[18px]", ink)}>{u.name}</span>
-                            <span className={clsx("block text-[11px] leading-[15px]", dim)}>{u.kind}</span>
+                            <span className={clsx("block truncate text-[13px] font-medium leading-[18px]", ink)}>{u.name}</span>
+                            <span className={clsx("block text-[12px] leading-[16px]", dim)}>{u.kind}</span>
                         </span>
-                        <span className={clsx("font-mono text-[12px]", wideOnly, mid)}>{pending ? u.from : u.to}</span>
-                        <span className={clsx("text-[12px]", busy === i && pending ? clsx(mid, "animate-pulse") : pending ? clsx("font-mono", amber) : dim)}>{busy === i && pending ? "updating…" : pending ? u.to : "Up to date"}</span>
+                        <span className={clsx("text-[13px] tabular-nums", wideOnly, mid)}>{pending ? u.from : u.to}</span>
+                        <span className={clsx("text-[13px] tabular-nums", busy === i && pending ? clsx(mid, "animate-pulse") : pending ? amber : dim)}>{busy === i && pending ? "updating…" : pending ? u.to : "Up to date"}</span>
                         <Switch on={u.auto && auto} />
                     </div>
                 );

@@ -18,6 +18,24 @@ export const rename = (map, scope = 'main') => async page => {
   }, [map, scope]);
 };
 
+// same for tooltips and labels, and for the iframes of a page
+export const maskAttrs = map => async page => {
+  await page.evaluate(map => {
+    const swap = s => Object.entries(map).reduce((t, [from, to]) => t.split(from).join(to), s);
+    document.querySelectorAll('[title], [data-tip], [placeholder], option[label]').forEach(e => ['title', 'data-tip', 'placeholder', 'label'].forEach(a => { const v = e.getAttribute(a); if (v && swap(v) !== v) e.setAttribute(a, swap(v)); }));
+  }, map);
+};
+
+// the test server has more than 30 domains, a table of them only needs the first few (and the ticked ones)
+export const trimDomains = n => async page => {
+  await page.evaluate(n => {
+    for (const body of document.querySelectorAll('main tbody')) {
+      const rows = [...body.children].filter(tr => tr.offsetParent && /\b[\w-]+\.(tests\.openpanel\.org|example\.(com|org|net))\b/.test(tr.innerText));
+      if (rows.length > n + 2) rows.slice(n).filter(tr => !tr.querySelector('input.bulk-select-box:checked')).forEach(tr => tr.remove());
+    }
+  }, n);
+};
+
 // run several prepare() steps in order
 export const all = (...steps) => async page => {
   for (const s of steps) await s(page);
@@ -200,6 +218,23 @@ export const bulkSelect = (keys, wait = 400) => async page => {
 // drop the table rows whose bulk checkbox isn't one of keep, so a shared test server only shows the fixtures
 export const onlyRows = (table, keep) => async page => {
   await page.evaluate(([table, keep]) => {
+    // none of the fixtures on this server: the first rows take their names, the last one is copied when there are too few
+    const all = () => [...document.querySelectorAll(`${table} tbody input.bulk-select-box`)];
+    const names = keep.map(k => (k.endsWith('@') ? k + 'example.com' : k.includes('@203') ? k + '.0.113.25' : k.includes('@198') ? k + '.51.100.8' : k));
+    if (all().length && !all().some(cb => keep.some(k => cb.value.startsWith(k)))) {
+      // the newest names first, a fixture that is the start of another name would be renamed twice
+      for (let n = all().length; n < names.length; n++) {
+        const tr = all().at(-1).closest('tr');
+        tr.after(tr.cloneNode(true));
+      }
+      all().slice(0, names.length).forEach((cb, i) => {
+        const was = cb.value, tr = cb.closest('tr');
+        const walker = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT);
+        for (let t; (t = walker.nextNode()); ) if (t.textContent.includes(was)) t.textContent = t.textContent.split(was).join(names[i]);
+        tr.querySelectorAll('[title]').forEach(e => { e.title = e.title.split(was).join(names[i]); });
+        cb.value = names[i];
+      });
+    }
     document.querySelectorAll(`${table} tbody input.bulk-select-box`).forEach(cb => { const tr = cb.closest('tr'); if (tr) tr.dataset.hadBox = ''; });
     document.querySelectorAll(`${table} tbody input.bulk-select-box`).forEach(cb => {
       if (keep.some(k => cb.value === k || cb.value.startsWith(k))) return;

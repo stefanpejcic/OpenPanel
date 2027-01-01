@@ -5,13 +5,13 @@ import clsx from "clsx";
 import { Container, Logo } from "./ui";
 import s from "./new-site.module.css";
 
-// mark/color: the small badge in the compare sidebar (initials in the panel's brand color, no logos)
+// mark: the small badge in the compare sidebar (initials, no logos)
 const ALL = [
-    { key: "cpanel", name: "cPanel", mark: "cP", color: "#FF6C2C", label: "vs cPanel", text: "Per-server pricing instead of per-account.", to: "/cpanel-alternative/" },
-    { key: "plesk", name: "Plesk", mark: "P", color: "#52BBE6", label: "vs Plesk", text: "Everything included, no paid extensions.", to: "/plesk-alternative/" },
-    { key: "directadmin", name: "DirectAdmin", mark: "DA", color: "#2D7BC4", label: "vs DirectAdmin", text: "Containers and isolation per account.", to: "/directadmin-alternative/" },
-    { key: "cyberpanel", name: "CyberPanel", mark: "CP", color: "#4F6BFF", label: "vs CyberPanel", text: "Any web server, not only OpenLiteSpeed.", to: "/cyberpanel-alternative/" },
-    { key: "enhance", name: "Enhance", mark: "E", color: "#8B5CF6", label: "vs Enhance", text: "Self-hosted, on servers you own.", to: "/enhance-alternative/" },
+    { key: "cpanel", name: "cPanel", mark: "cP", label: "vs cPanel", text: "Per-server pricing instead of per-account.", to: "/cpanel-alternative/" },
+    { key: "plesk", name: "Plesk", mark: "P", label: "vs Plesk", text: "Everything included, no paid extensions.", to: "/plesk-alternative/" },
+    { key: "directadmin", name: "DirectAdmin", mark: "DA", label: "vs DirectAdmin", text: "Containers and isolation per account.", to: "/directadmin-alternative/" },
+    { key: "cyberpanel", name: "CyberPanel", mark: "CP", label: "vs CyberPanel", text: "Any web server, not only OpenLiteSpeed.", to: "/cyberpanel-alternative/" },
+    { key: "enhance", name: "Enhance", mark: "E", label: "vs Enhance", text: "Self-hosted, on servers you own.", to: "/enhance-alternative/" },
 ];
 
 // Sticky list beside the comparison table: switch to another panel's comparison.
@@ -32,8 +32,7 @@ export const CompareSidebar = ({ current }: { current: string }) => (
                             )}
                         >
                             <span
-                                className="w-7 h-7 shrink-0 rounded-[5px] flex items-center justify-center text-[11px] font-semibold text-white"
-                                style={{ background: i.color }}
+                                className="w-7 h-7 shrink-0 rounded-[5px] flex items-center justify-center text-[11px] font-semibold bg-[#2b2b2b] text-white"
                             >
                                 {i.mark}
                             </span>

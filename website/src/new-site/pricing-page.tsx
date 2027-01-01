@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ENTERPRISE_PURCHASE_URL } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 import { EnterpriseTable } from "@site/src/refine-theme/enterprise-table";
 import { faq } from "@site/src/refine-theme/enterprise-faq";
-import { AgentPromptButton, CenterCta, Container, Faq, HeroLines, I, Ico, InstallFreeBtn, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, useCopy, INSTALL_CMD } from "./ui";
+import { AgentPromptButton, CenterCta, Container, Dot, Faq, I, Ico, InstallFreeBtn, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, useCopy, INSTALL_CMD } from "./ui";
 import s from "./new-site.module.css";
 
 type Billing = "monthly" | "yearly";
@@ -31,7 +31,6 @@ const Plan = ({
     name,
     badge,
     price,
-    was,
     unit,
     text,
     label,
@@ -40,8 +39,7 @@ const Plan = ({
 }: {
     name: string;
     badge?: React.ReactNode;
-    price: React.ReactNode;
-    was?: React.ReactNode;
+    price: string;
     unit: React.ReactNode;
     text: React.ReactNode;
     label: string;
@@ -49,18 +47,20 @@ const Plan = ({
     children: React.ReactNode;
 }) => (
     <div className="flex flex-col">
-        <h2 className="m-0 flex items-center gap-4 text-[20px] leading-6 font-normal">
+        <h2 className="m-0 flex min-h-[32px] items-center gap-4 text-[20px] leading-6 font-normal">
             {name}
             {badge}
         </h2>
-        <p className="mt-9 mb-0 flex items-end gap-x-2.5">
-            <span className={clsx(s.display, "text-[60px] leading-[58px] whitespace-nowrap")}>
-                {price}
-                <span className="text-[color:var(--np-4a4a4a)]"> /</span>
-            </span>
-            <span className="mb-[3px] text-[15px] text-[color:var(--np-8a8a8a)] whitespace-nowrap">{unit}</span>
-            {was}
-        </p>
+        {/* amount and unit on one line and one baseline. The amount shrinks when it is long or the column is narrow:
+            what is left next to the unit (9rem), divided by the width of the characters. At least 7 of them, so both plans match */}
+        <div className="mt-8 [container-type:inline-size]">
+            <p className="m-0 flex items-baseline gap-2.5 whitespace-nowrap">
+                <span className={clsx(s.display, "tabular-nums")} style={{ fontSize: `clamp(30px, calc((100cqi - 9rem) / ${Math.max(7, price.length) * 0.56}), 60px)`, lineHeight: 1 }}>
+                    {price}
+                </span>
+                <span className="text-[15px] text-[color:var(--np-a1a1a1)]">{unit}</span>
+            </p>
+        </div>
         <p className="mt-4 mb-0 min-h-[44px] max-w-[300px] text-[14px] leading-[20px] text-[color:var(--np-a1a1a1)]">{text}</p>
         <p className="mt-9 mb-0 pb-4 text-[14px] text-[color:var(--np-8a8a8a)]">{label}</p>
         <ul className="list-none m-0 p-0">
@@ -130,7 +130,7 @@ const InstallPill = () => {
         <button
             type="button"
             onClick={copy}
-            className="cursor-pointer flex items-center gap-3 whitespace-nowrap rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] px-4 py-3 font-mono text-[12px] text-[color:var(--np-d4d4d4)] hover:border-[color:var(--np-3a3a3a)]"
+            className="cursor-pointer flex max-w-full items-center gap-2 landing-sm:gap-3 whitespace-nowrap rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] px-3 landing-sm:px-4 py-3 font-mono text-[11px] landing-sm:text-[12px] text-[color:var(--np-d4d4d4)] hover:border-[color:var(--np-3a3a3a)]"
         >
             {copied ? "Copied ✓" : INSTALL_CMD}
             {!copied && <Ico d={I.copy} size={14} className="text-[color:var(--np-8a8a8a)]" />}
@@ -150,15 +150,14 @@ export default function PricingPage() {
             activePage="pricing"
             tryIt={false}
         >
-            <section className="relative">
-                <HeroLines />
-                <Container className="relative pt-14 landing-lg:pt-[120px] grid gap-14 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] landing-lg:gap-x-10">
+            <section className="op-night op-first">
+                <Container className="relative pt-12 pb-12 landing-lg:pt-[112px] landing-lg:pb-16 grid grid-cols-1 gap-14 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] landing-lg:gap-x-10">
                     <div>
-                        <h1 className={clsx(s.display, "text-[60px] leading-[0.95]")}>Pricing</h1>
-                        <div role="tablist" aria-label="Billing period" className="relative mt-7 flex h-14 w-[280px] rounded-full border border-solid border-[color:var(--np-2a2a2a)] p-[3px]">
+                        <h1 className={clsx(s.display, "text-[60px] leading-[0.95]")}>Pricing<Dot /></h1>
+                        <div role="tablist" aria-label="Billing period" className="relative mt-7 flex h-14 w-[280px] rounded-[11px] border border-solid border-[color:var(--np-2a2a2a)] p-[3px]">
                             <span
                                 aria-hidden="true"
-                                className="absolute top-[3px] left-[3px] h-12 w-[135px] rounded-full bg-[color:var(--np-ededed)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                className="absolute top-[3px] left-[3px] h-12 w-[135px] rounded-[9px] bg-[color:var(--np-ededed)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                                 style={{ transform: `translateX(${yearly ? 137 : 0}px)` }}
                             />
                             {(["monthly", "yearly"] as Billing[]).map((b) => (
@@ -169,7 +168,7 @@ export default function PricingPage() {
                                     aria-selected={billing === b}
                                     onClick={() => setBilling(b)}
                                     className={clsx(
-                                        "relative z-10 h-12 w-[135px] cursor-pointer rounded-full border-0 bg-transparent text-[14px] font-medium capitalize transition-colors duration-300",
+                                        "relative z-10 h-12 w-[135px] cursor-pointer rounded-[9px] border-0 bg-transparent text-[14px] font-medium capitalize transition-colors duration-300",
                                         billing === b ? "text-[color:var(--np-000)]" : "text-[color:var(--np-ededed)]",
                                         b === "yearly" && "ml-0.5",
                                     )}
@@ -182,9 +181,10 @@ export default function PricingPage() {
                         <p className="mt-5 mb-0 max-w-[330px] text-[16px] leading-[22px] text-[color:var(--np-a1a1a1)]">
                             One price per server. No per-account fees, however many websites you host.
                         </p>
+                        <img src="/img/art/price.svg" alt="" width={276} height={236} className="mt-16 hidden landing-lg:block w-[300px] h-auto drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]" />
                     </div>
 
-                    <div className="grid gap-14 landing-md:grid-cols-2 landing-md:gap-x-10">
+                    <div className="grid grid-cols-1 gap-14 landing-md:grid-cols-2 landing-md:gap-x-10">
                         <Plan
                             name="Community"
                             price="€0"
@@ -199,15 +199,12 @@ export default function PricingPage() {
                             name="Enterprise"
                             badge={<Coupon on={yearly} onToggle={() => setBilling(yearly ? "monthly" : "yearly")} />}
                             price={yearly ? "€149.50" : "€14.95"}
-                            was={
-                                yearly && (
-                                    <s key="was" className={clsx(s.priceWas, "mb-[3px] text-[15px] whitespace-nowrap")}>
-                                        €179.40
-                                    </s>
-                                )
-                            }
-                            unit={yearly ? "server / year" : "server / month"}
-                            text={yearly ? "Two months free compared to monthly billing." : "For hosting providers and agencies that sell hosting."}
+                            unit={yearly ? "per server / year" : "per server / month"}
+                            text={yearly ? (
+                                <>
+                                    <s className={clsx(s.priceWas, "mr-1.5 inline-block whitespace-nowrap")}>€179.40</s> Two months free compared to monthly billing.
+                                </>
+                            ) : "For hosting providers and agencies that sell hosting."}
                             label="All Community features, plus"
                             items={ENTERPRISE}
                         >
@@ -231,7 +228,7 @@ export default function PricingPage() {
                         <button
                             type="button"
                             onClick={() => setShowAll((v) => !v)}
-                            className="cursor-pointer rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-transparent px-5 py-2.5 text-[14px] text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
+                            data-btn="soft"
                         >
                             {showAll ? "Show less" : "Show all features"}
                         </button>

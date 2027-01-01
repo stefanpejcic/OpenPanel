@@ -2,6 +2,7 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
+import { Terminal } from "./flow-kit";
 import { CheckList, Container, Reveal } from "./ui";
 import s from "./new-site.module.css";
 
@@ -102,13 +103,7 @@ const SECTIONS: {
 ];
 
 const Term = ({ host, lines }: { host: string; lines: Line[] }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] overflow-hidden">
-        <div className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-            {[0, 1, 2].map((i) => (
-                <span key={i} className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            ))}
-            <span className="ml-3 font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{host}</span>
-        </div>
+    <Terminal title={host}>
         <div className="p-5 font-mono text-[13px] leading-[22px] overflow-x-auto">
             {lines.map((l, i) =>
                 l.cmd !== undefined ? (
@@ -135,7 +130,7 @@ const Term = ({ host, lines }: { host: string; lines: Line[] }) => (
                 ),
             )}
         </div>
-    </div>
+    </Terminal>
 );
 
 export const ClusterTerminals = () => (
@@ -144,7 +139,7 @@ export const ClusterTerminals = () => (
             {SECTIONS.map((sec, i) => (
                 <Reveal key={sec.eyebrow} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">{sec.eyebrow}</div>
+                        <div className="text-[13px] text-[color:var(--np-8a8a8a)] mb-4">{sec.eyebrow}</div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{sec.title}</h2>
                         {sec.text.map((t, j) => (
                             <p key={j} className="mt-6 mb-0 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">

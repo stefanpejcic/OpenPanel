@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # MySQL databases
 
-The MySQL tab lists the MySQL and MariaDB databases of every user on the server.
+The MySQL page lists the MySQL and MariaDB databases of every user on the server.
 
 Use **Databases > MySQL** to access it.
 

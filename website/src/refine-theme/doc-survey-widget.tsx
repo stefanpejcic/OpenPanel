@@ -96,7 +96,7 @@ export const DocSurveyWidget = ({ className, compact = false }: Props) => {
                     "p-3",
                     "bg-gray-100 dark:bg-gray-700",
                     "border border-gray-300 dark:border-gray-700",
-                    "rounded-[28px]",
+                    "rounded-[12px]",
                     (isSurveyTextVisible || isFinished) && "h-[286px] sm:h-[242px]",
                     !isSurveyTextVisible && !isFinished && "h-[114px] sm:h-[58px]",
                 ],
@@ -255,15 +255,8 @@ const SurveyText = (props: {
             >
                 <button
                     type="submit"
-                    className={clsx(
-                        "w-20 h-8",
-                        "text-xs",
-                        "text-white ",
-                        "bg-gray-600",
-                        "border",
-                        "border-transparent",
-                        "rounded-full",
-                    )}
+                    data-btn="primary"
+                    data-size="sm"
                 >
                     Send
                 </button>

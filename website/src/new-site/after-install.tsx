@@ -157,7 +157,7 @@ export const AfterInstall = ({ className = "pt-40 pb-16" }: { className?: string
             <Reveal className="text-center">
                 <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>
                     Live is not{" "}
-                    <span className="inline-block rounded-[18px] px-3 landing-sm:px-4 pb-1 text-white bg-gradient-to-b from-[#e5484d] to-[#c4252c] shadow-[0_6px_24px_rgba(229,72,77,0.35)]">
+                    <span className="inline-block rounded-[18px] px-3 landing-sm:px-4 pb-1 text-white bg-gradient-to-b from-[color:var(--op-red)] to-[#c4252c] shadow-[0_6px_24px_rgba(229,72,77,0.35)]">
                         production-ready
                     </span>
                 </h2>
@@ -182,25 +182,26 @@ export const AfterInstall = ({ className = "pt-40 pb-16" }: { className?: string
                         ))}
                     </ul>
                     <div className="relative h-0 border-0 border-t border-dashed border-[#3a3a3a]">
-                        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+                        <span className="absolute z-10 left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
                             <span
-                                className="block whitespace-nowrap rounded-full border border-solid border-[#7a1f24] bg-[#1c0c0d] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ff6369]"
+                                className="block whitespace-nowrap rounded-[8px] border border-solid border-[#7a1f24] bg-[#1c0c0d] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ff8f92]"
                             >
                                 Production starts here
                             </span>
                         </span>
                     </div>
-                    <div className="rounded-b-2xl bg-[#140a0b] px-8 pt-8 pb-6 grid grid-cols-1 landing-md:grid-cols-2 gap-x-10">
+                    <div className="op-night rounded-b-2xl !bg-[#140a0b] !bg-none !shadow-none px-8 pt-8 pb-6 grid grid-cols-1 landing-md:grid-cols-2 gap-x-10">
                         {[AFTER.slice(0, 6), AFTER.slice(6)].map((col, c) => (
                             <ul key={c} className="m-0 p-0 list-none flex flex-col gap-1">
                                 {col.map((it) => (
-                                    <TipItem key={it.q} it={it} textClass="font-medium text-[#ededed]" icon={<span className="w-4 shrink-0 text-center font-bold text-[#ff6369]">?</span>} />
+                                    <TipItem key={it.q} it={it} textClass="font-medium text-[#ededed]" icon={<span className="w-4 shrink-0 text-center font-bold text-[color:var(--op-red)]">?</span>} />
                                 ))}
                             </ul>
                         ))}
                     </div>
                 </div>
-                <style>{`@font-face{font-family:"OP Caveat";src:url("/fonts/caveat-subset.woff2") format("woff2");font-weight:500;font-display:swap}`}</style>
+                {/* as html: the quotes in it would be escaped on the server and the page wouldn't hydrate */}
+                <style dangerouslySetInnerHTML={{ __html: `@font-face{font-family:"OP Caveat";src:url("/fonts/caveat-subset.woff2") format("woff2");font-weight:500;font-display:swap}` }} />
                 <div className="mt-2 flex justify-center landing-sm:justify-end landing-sm:pr-[14%] items-end gap-1 text-[color:var(--np-6b6b6b)]">
                     <span
                         className="mb-1 text-[22px] landing-sm:text-[26px] leading-[26px] text-center landing-sm:text-left -rotate-3 landing-sm:whitespace-nowrap"

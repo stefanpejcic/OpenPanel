@@ -16,7 +16,6 @@ import {
     FeatureAccordion,
     I,
     Ico,
-    InnerHero,
     InstallBar,
     PageShell,
     PrimaryBtn,
@@ -25,7 +24,9 @@ import {
     SectionTitle,
     StatRow,
 } from "./ui";
-import { Crumbs, Done, Row, Toggle } from "./mocks";
+import { Meta, PageHead, Sheet, Done, Row, Toggle } from "./mocks";
+import { BigHero } from "./big-hero";
+import { CommunityArt } from "./security-art";
 import s from "./new-site.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -33,45 +34,45 @@ import s from "./new-site.module.css";
 /* ------------------------------------------------------------------ */
 
 const SitesMock = () => (
-    <AppWindow active={2} className="min-h-[440px]">
-        <Crumbs a="OpenPanel" b="Auto Installer" />
-        <div className="grid grid-cols-3 gap-2 mb-5">
+    <AppWindow active={2} page="Websites" className="min-h-[440px]">
+        <PageHead title="Install an app" sub="Pick an app, the rest is done for you." art="apps" />
+        <div className="grid grid-cols-3 gap-2 mb-3">
             {["WordPress", "NextCloud", "Matomo", "phpBB", "DokuWiki", "Website Builder"].map((a, i) => (
-                <div key={a} className={clsx("rounded-md px-3 py-3 text-[13px]", i === 0 ? "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-111)] text-[color:var(--np-8a8a8a)]")}>
+                <div key={a} className={clsx("rounded-[11px] px-3 py-3 text-[13px] font-medium shadow-[0_0_0_1px_var(--np-line)]", i === 0 ? "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-111)] text-[color:var(--np-8a8a8a)]")}>
                     {a}
                 </div>
             ))}
         </div>
-        <div className="flex flex-col gap-2">
+        <Sheet>
             {[
-                ["myblog.com", "WordPress 6.8", "PHP 8.4"],
+                ["myblog.com", "WordPress 7.1", "PHP 8.4"],
                 ["cloud.myblog.com", "NextCloud", "PHP 8.3"],
             ].map(([d, app, php], i) => (
-                <Row key={d} active={i === 0}>
+                <Row key={d}>
                     <Ico d={I.globe} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{d}</span>
-                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{app}</span>
+                    <Meta>{app}</Meta>
                     <Chip>{php}</Chip>
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>Installed in one click, managed from the WP Manager</Done>
     </AppWindow>
 );
 
 const DbMock = () => (
-    <AppWindow active={3} className="min-h-[440px]">
-        <Crumbs a="OpenPanel" b="MySQL Databases" />
-        <div className="flex flex-col gap-2">
+    <AppWindow active={3} page="Databases" className="min-h-[440px]">
+        <PageHead title="MySQL databases" sub="3 databases, 269.8 MB" art="databases" />
+        <Sheet>
             {[
                 ["myblog_wp", "48.2 MB", "2 users"],
                 ["cloud_nc", "212 MB", "1 user"],
                 ["analytics", "9.6 MB", "1 user"],
             ].map(([n, size, users], i) => (
-                <Row key={n} active={i === 0}>
+                <Row key={n}>
                     <Ico d={I.db} size={16} className="text-[color:var(--np-8a8a8a)]" />
-                    <span className="flex-1 font-mono text-[13px]">{n}</span>
-                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{users}</span>
+                    <span className="flex-1">{n}</span>
+                    <Meta>{users}</Meta>
                     <Chip>{size}</Chip>
                 </Row>
             ))}
@@ -79,15 +80,15 @@ const DbMock = () => (
                 <span className="flex-1">Remote MySQL access</span>
                 <Toggle on={false} />
             </Row>
-        </div>
+        </Sheet>
         <Done>phpMyAdmin, imports and your own MySQL config</Done>
     </AppWindow>
 );
 
 const DnsMock = () => (
-    <AppWindow active={2} className="min-h-[440px]">
-        <Crumbs a="OpenPanel" b="DNS Zone Editor" />
-        <div className="flex flex-col gap-1.5 font-mono text-[12.5px]">
+    <AppWindow active={2} page="Domains" className="min-h-[440px]">
+        <PageHead title="DNS zone" sub="Records of myblog.com" art="domains" />
+        <Sheet className="text-[12.5px]">
             {[
                 ["A", "myblog.com", "203.0.113.10"],
                 ["CNAME", "www", "myblog.com"],
@@ -95,25 +96,25 @@ const DnsMock = () => (
                 ["TXT", "myblog.com", "v=spf1 a mx ~all"],
                 ["CAA", "myblog.com", '0 issue "letsencrypt.org"'],
             ].map(([t, n, v], i) => (
-                <div key={t} className={clsx("grid grid-cols-[64px_1fr_1.3fr] gap-3 rounded-md px-3 py-2.5", i === 0 ? "bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
+                <div key={t} className={clsx("grid grid-cols-[64px_1fr_1.3fr] gap-3 border-0 border-solid border-[color:var(--np-1c1c1c)] px-4 py-3", i > 0 && "border-t", i === 0 ? "bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
                     <span>{t}</span>
                     <span className="truncate">{n}</span>
                     <span className="truncate">{v}</span>
                 </div>
             ))}
-        </div>
-        <div className="mt-5 flex items-center gap-2">
+        </Sheet>
+        <div className="mt-4 flex items-center gap-3 px-2">
             <Chip tone="green">SSL active</Chip>
-            <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">Let's Encrypt · renews automatically</span>
+            <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">Let's Encrypt, renews on its own</span>
         </div>
         <Done>BIND9 runs locally, zones created for every new domain</Done>
     </AppWindow>
 );
 
 const SecurityMock = () => (
-    <AppWindow active={5} className="min-h-[440px]">
-        <Crumbs a="OpenPanel" b="Security" />
-        <div className="flex flex-col gap-2">
+    <AppWindow active={5} page="Security" className="min-h-[440px]">
+        <PageHead title="Security" sub="Logins, firewall and isolation." art="security" />
+        <Sheet>
             {[
                 ["Rootless containers", "Isolated", "green"],
                 ["Two-factor authentication", "On", "green"],
@@ -121,13 +122,13 @@ const SecurityMock = () => (
                 ["ImunifyAV scan", "0 threats", "neutral"],
                 ["Fix permissions", "Ready", "neutral"],
             ].map(([k, v, tone], i) => (
-                <Row key={k} active={i === 0}>
+                <Row key={k}>
                     <Ico d={I.shield} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{k}</span>
                     <Chip tone={tone as "green" | "neutral"}>{v}</Chip>
                 </Row>
             ))}
-        </div>
+        </Sheet>
         <Done>Every account runs in its own containers</Done>
     </AppWindow>
 );
@@ -204,22 +205,14 @@ export default function CommunityPage() {
                 url="https://openpanel.com/community/"
             />
 
-            <InnerHero
-                title={
-                    <>
-                        OpenPanel, the free control panel
-                        <br className="hidden landing-md:block" /> for your own server
-                    </>
-                }
+            <BigHero
+                title="OpenPanel, the free control panel for your own server"
                 badge="Community Edition"
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 text="A free web hosting control panel for your own VPS and private use. Up to 3 users and 50 domains, free forever."
-                wide="full"
-            >
-                <div className="w-full flex flex-col items-center gap-4">
-                    <InstallBar event="install_copy_community" />
-                    <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[13px] text-[color:var(--np-8a8a8a)]">
-                        <span>Ubuntu 24.04 · 2GB RAM minimum</span>
+                art={<CommunityArt />}
+                strip={
+                    <div className="flex w-full flex-wrap items-center gap-x-8 gap-y-2 text-[14px] leading-8 text-[color:var(--np-8a8a8a)]">
+                        <span className="mr-auto">Ubuntu 24.04 · 2GB RAM minimum</span>
                         <Link to="/docs/admin/intro/#requirements" className="!text-[color:var(--np-ededed)] hover:underline">
                             Full requirements
                         </Link>
@@ -230,10 +223,14 @@ export default function CommunityPage() {
                             Read the docs
                         </Link>
                     </div>
-                </div>
-            </InnerHero>
+                }
+            >
+                <InstallBar event="install_copy_community" />
+            </BigHero>
 
-            <Stats />
+            <div className="pt-16 landing-lg:pt-20">
+                <Stats />
+            </div>
 
             <FeatureAccordion
                 title={

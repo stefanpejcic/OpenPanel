@@ -1,0 +1,416 @@
+/* The look of the whole website, carried over from OpenAdmin and the Graphite theme: graphite surfaces with a soft
+   light, Geist, one green and neutral greys. Colors, fonts, buttons, focus and the dark stage are here, in one place;
+   the iso drawings get their materials in src/new-site/new-site.module.css (.sc*), the server in server.module.css. */
+
+@font-face {
+    font-family: "Geist";
+    src: url(/fonts/geist.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Geist Mono";
+    src: url(/fonts/geist-mono.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* --- colors --------------------------------------------------------------
+   Every gray on the site is one of these. The names are the old dark values; light flips them.
+   .op-night is dark in both modes: heroes, the closing section. .op-shell too: the black menu and top bar of the
+   panel, as they are in OpenPanel and OpenAdmin; .op-sheet is the page in it, light or dark like the site. */
+:root,
+.op-night.op-night.op-night,
+.op-shell.op-shell.op-shell {
+    --green: #34d399;
+    --op-red: #f87171;
+    --op-amber: #fbbf24;
+    --np-line: rgba(255, 255, 255, 0.05);
+    --np-line-strong: rgba(255, 255, 255, 0.06);
+    --np-line-hi: rgba(255, 255, 255, 0.14);
+    --np-glass: rgba(20, 20, 20, 0.88);
+    --np-000: #141414;
+    --np-050505: #181818;
+    --np-0a0a0a: #1a1a1a;
+    --np-0d0d0d: #101010;
+    --np-0f0f0f: #1c1c1c;
+    --np-111: #1c1c1c;
+    --np-141414: #242424;
+    --np-161616: #242424;
+    --np-1a1a1a: #2a2a2a;
+    --np-1c1c1c: #2e2e2e;
+    --np-1f1f1f: #2e2e2e;
+    --np-232323: #333;
+    --np-262626: #363636;
+    --np-2a2a2a: #3a3a3a;
+    --np-333: #444;
+    --np-3a3a3a: #4a4a4a;
+    --np-444: #5c5c5c;
+    --np-4a4a4a: #6e6e6e;
+    --np-6b6b6b: #949494;
+    --np-8a8a8a: #a3a3a3;
+    --np-a1a1a1: #b3b3b3;
+    --np-d4d4d4: #dedede;
+    --np-ededed: #fafafa;
+    --np-fff: #fff;
+    --np-0a1c2e: #242424;
+    --np-0d2416: #15291f;
+    --np-3ecf72: var(--green);
+    --np-4aa8ff: #b3b3b3;
+}
+html[data-theme="light"],
+html[data-theme="light"] .op-sheet.op-sheet.op-sheet.op-sheet {
+    --green: #0b7a55;
+    --op-red: #b3232a;
+    --op-amber: #9a5b00;
+    --np-line: rgba(0, 0, 0, 0.07);
+    --np-glass: rgba(250, 250, 249, 0.9);
+    --np-000: #fafaf9;
+    --np-050505: #fff;
+    --np-0a0a0a: #fff;
+    --np-0d0d0d: #fff;
+    --np-0f0f0f: #f3f3f1;
+    --np-111: #fff;
+    --np-141414: #f0f0ed;
+    --np-161616: #f0f0ed;
+    --np-1a1a1a: #ebebe8;
+    --np-1c1c1c: #e4e4e0;
+    --np-1f1f1f: #e4e4e0;
+    --np-232323: #dededa;
+    --np-262626: #d9d9d5;
+    --np-2a2a2a: #d6d6d2;
+    --np-333: #c9c9c5;
+    --np-3a3a3a: #c0c0bc;
+    --np-444: #a3a3a0;
+    --np-4a4a4a: #8a8a87;
+    --np-6b6b6b: #6b6b68;
+    --np-8a8a8a: #5c5c59;
+    --np-a1a1a1: #4a4a47;
+    --np-d4d4d4: #262625;
+    --np-ededed: #171717;
+    --np-fff: #000;
+    --np-0a1c2e: #f0f0ed;
+    --np-0d2416: #e3f4ec;
+    --np-3ecf72: var(--green);
+    --np-4aa8ff: #4a4a47;
+}
+.op-night.op-night.op-night {
+    --np-000: #0d0d0d;
+}
+
+:root {
+    --primary-font-sans: "Geist";
+    --ifm-font-family-monospace: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --op-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.op-dot {
+    color: var(--green);
+}
+
+/* --- the dark stage ------------------------------------------------------ */
+.op-night {
+    position: relative;
+    --ifm-heading-color: #fafafa;
+    --ifm-font-color-base: #dedede;
+    color: #dedede;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(60rem 36rem at 78% 8%, #2b2b2b, transparent 70%), #0d0d0d;
+    color: #fafafa;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 60px -30px rgb(0 0 0 / 0.55);
+}
+.op-shell.op-shell {
+    background: #0b0b0b;
+    border-color: transparent;
+    color: #fafafa;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 24px 60px -20px rgb(0 0 0 / 0.45);
+}
+.op-sheet {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--np-000);
+    color: var(--np-ededed);
+}
+/* the first section of a page, from edge to edge under the header */
+.op-night.op-first {
+    border-radius: 0 0 14px 14px;
+}
+/* as wide as the screen, with a small edge around it */
+.op-stage {
+    width: calc(100% - 24px);
+    max-width: 1456px;
+    margin-inline: auto;
+}
+
+/* --- the menus of the header ------------------------------------------------ */
+/* static/img/menu.svg: g gray, a green, each with z the top, y the front and x the side; i marks on them, s a screen, w on it */
+.op-menu-art {
+    --m-gz: #9b9b97;
+    --m-gy: #4a4a48;
+    --m-gx: #1c1c1b;
+    --m-az: #5fe0b0;
+    --m-ay: #12a877;
+    --m-ax: #0a7552;
+    --m-i: #f4f4f2;
+    --m-s: #121212;
+    --m-w: #fff;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    transition: transform 0.35s var(--op-ease);
+}
+:is(html[data-theme="dark"], .op-night) .op-menu-art {
+    --m-gz: #f2f2f0;
+    --m-gy: #a3a3a0;
+    --m-gx: #5c5c5a;
+    --m-az: #8ff0cc;
+    --m-ay: #34d399;
+    --m-ax: #1c9a6c;
+    --m-i: #161616;
+}
+.op-menu {
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(20 20 15 / 0.06), 0 2px 4px rgb(20 20 15 / 0.04), 0 28px 64px -16px rgb(20 20 15 / 0.26);
+}
+html[data-theme="dark"] .op-menu {
+    background: #1b1b1b;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 64px -12px rgb(0 0 0 / 0.75);
+}
+.op-menu-item {
+    border-radius: 12px;
+    transition: background 0.2s;
+}
+.op-menu-item:not(.op-night):is(:hover, :focus-visible) {
+    background: rgb(20 20 15 / 0.035);
+}
+html[data-theme="dark"] .op-menu-item:not(.op-night):is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 0.045);
+}
+:is(.op-menu-item:hover, .op-menu-item:focus-visible) .op-menu-art {
+    transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .op-menu-item .op-menu-art {
+        transition: none;
+        transform: none !important;
+    }
+}
+
+/* --- buttons, as in OpenAdmin (bold.css, premium.css) ---------------------- */
+/* primary: full, white on dark and black on light. secondary: an underlined link next to it. soft: with a border */
+:is(a, button, span)[data-btn][data-btn] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 9px;
+    padding: 0.625rem 1rem;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, opacity 0.2s, transform 0.2s var(--op-ease), text-decoration-color 0.2s;
+}
+:is(a, button, span)[data-btn="primary"][data-btn] {
+    background: var(--np-ededed);
+    color: var(--np-000) !important;
+}
+:is(a, button, span)[data-btn="primary"][data-btn]:hover {
+    background: var(--np-fff);
+    transform: translateY(-1px);
+}
+:is(a, button, span)[data-btn="soft"][data-btn] {
+    border: 1px solid #d6d6d2;
+    padding: 0.5rem 0.875rem;
+    background: #fff;
+    color: #272727 !important;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+:is(a, button, span)[data-btn="soft"][data-btn]:hover {
+    background: #f8f8f6;
+}
+:is(html[data-theme="dark"], .op-night) :is(a, button, span)[data-btn="soft"][data-btn] {
+    border-color: #333;
+    background: #1f1f1f;
+    color: #ededed !important;
+}
+:is(html[data-theme="dark"], .op-night) :is(a, button, span)[data-btn="soft"][data-btn]:hover {
+    background: #2a2a2a;
+}
+:is(a, button, span)[data-btn][data-size="sm"] {
+    border-radius: 8px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+/* next to a soft one: the same height */
+:is(a, button, span)[data-btn="primary"][data-size="md"] {
+    padding: 0.5625rem 0.9375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+:is(a, button, span)[data-btn="secondary"][data-btn] {
+    padding-inline: 0;
+    background: none;
+    color: var(--np-ededed) !important;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--np-4a4a4a);
+    text-underline-offset: 4px;
+}
+:is(a, button, span)[data-btn="secondary"][data-btn]:hover {
+    text-decoration-color: currentColor;
+}
+:is(a, button, span)[data-btn]:is([data-btn="primary"], [data-btn="soft"]):active {
+    transform: scale(0.97);
+}
+:is(a, button, span)[data-btn][data-btn]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+[data-btn="primary"]:has(+ [data-btn="secondary"]) {
+    margin-right: 12px;
+}
+[data-btn="secondary"] + [data-btn="secondary"] {
+    margin-left: 12px;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--np-ededed);
+    outline-offset: 3px;
+}
+/* text fields: the border gets darker and a soft ring around it, a search box takes it on the whole label */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):focus-visible {
+    outline: none !important;
+    border-color: var(--np-6b6b6b) !important;
+    box-shadow: 0 0 0 3px rgb(128 128 120 / 0.18) !important;
+}
+.op-search {
+    border-radius: 10px;
+    background: var(--np-0a0a0a);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.op-search:focus-within {
+    border-color: var(--np-6b6b6b) !important;
+    box-shadow: 0 0 0 3px rgb(128 128 120 / 0.18);
+}
+.op-search input:focus-visible {
+    box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-btn][data-btn] { transition: none; }
+    :is(a, button, span)[data-btn][data-btn]:is(:hover, :active) { transform: none; }
+}
+
+/* --- docs, blog and the older components: their own color names, same greys -- */
+html[data-theme="light"],
+html.docs-wrapper[data-theme="light"] {
+    --color-gray-0: 255 255 255;
+    --color-gray-50: 250 250 249;
+    --color-gray-100: 243 243 241;
+    --color-gray-200: 232 232 229;
+    --color-gray-300: 214 214 210;
+    --color-gray-400: 112 112 108;
+    --color-gray-500: 92 92 89;
+    --color-gray-600: 74 74 71;
+    --color-gray-700: 51 51 49;
+    --color-gray-800: 38 38 37;
+    --color-gray-900: 23 23 23;
+    --ifm-background-color: #fafaf9;
+    --ifm-background-surface-color: #fff;
+    --ifm-navbar-background-color: rgb(250 250 249 / 0.9);
+    --ifm-footer-background-color: #fafaf9;
+    --ifm-font-color-base: #262625;
+    --ifm-heading-color: #171717;
+    --ifm-color-primary: #171717;
+    --ifm-color-primary-dark: #000;
+    --ifm-color-primary-darker: #000;
+    --ifm-color-primary-darkest: #000;
+    --ifm-color-primary-light: #333331;
+    --ifm-color-primary-lighter: #4a4a47;
+    --ifm-color-primary-lightest: #5c5c59;
+    --ifm-color-emphasis-200: #e8e8e5;
+    --ifm-color-emphasis-300: #d6d6d2;
+    --ifm-toc-border-color: #e4e4e0;
+    --ifm-hr-border-color: #e4e4e0;
+    --ifm-table-border-color: #e4e4e0;
+    --ifm-code-background: #f0f0ed;
+    --prism-background-color: #f3f3f1;
+    --ifm-menu-color-background-active: #ebebe8;
+    --ifm-menu-color-background-hover: #f0f0ed;
+    --tutorial-card-bg: #fff;
+    --tutorial-toc-bg-color: #f3f3f1;
+    --docusaurus-highlighted-code-line-bg: #e4e4e0;
+}
+html[data-theme="dark"],
+html.docs-wrapper[data-theme="dark"] {
+    --refine-cyan-alt: 250 250 250;
+    --refine-bg: 20 20 20;
+    --color-gray-0: 250 250 250;
+    --color-gray-50: 237 237 237;
+    --color-gray-100: 222 222 222;
+    --color-gray-200: 204 204 204;
+    --color-gray-300: 184 184 184;
+    --color-gray-400: 163 163 163;
+    --color-gray-500: 128 128 128;
+    --color-gray-600: 68 68 68;
+    --color-gray-700: 46 46 46;
+    --color-gray-800: 26 26 26;
+    --color-gray-900: 20 20 20;
+    --ifm-background-color: #141414;
+    --ifm-background-surface-color: #1a1a1a;
+    --ifm-navbar-background-color: rgb(20 20 20 / 0.88);
+    --ifm-footer-background-color: #141414;
+    --ifm-font-color-base: #dedede;
+    --ifm-heading-color: #fafafa;
+    --ifm-color-primary: #fafafa;
+    --ifm-color-emphasis-200: #2e2e2e;
+    --ifm-color-emphasis-300: #363636;
+    --ifm-toc-border-color: #2e2e2e;
+    --ifm-hr-border-color: #2e2e2e;
+    --ifm-table-border-color: #2e2e2e;
+    --ifm-code-background: #242424;
+    --prism-background-color: #1a1a1a;
+    --ifm-menu-color-background-active: #2a2a2a;
+    --ifm-menu-color-background-hover: #1f1f1f;
+    --tutorial-card-bg: #1a1a1a;
+    --tutorial-card-bg-hover: #242424;
+    --tutorial-toc-bg-color: #1a1a1a;
+    --docusaurus-highlighted-code-line-bg: #2e2e2e;
+}
+.markdown :is(h1, h2, h3, h4),
+.refine-prose :is(h1, h2, h3, h4) {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+.refine-prose h1,
+.markdown h1 {
+    letter-spacing: -0.045em;
+}
+/* links in text: ink with a grey line under it, in both modes */
+html[data-theme="light"] :is(.markdown, .refine-prose) a:not(.card, .hash-link, [data-btn], [class*="button"], [class*="no-underline"]) {
+    text-decoration: underline;
+    text-decoration-color: #b4b4b0;
+    text-underline-offset: 3px;
+}
+html[data-theme="light"] :is(.markdown, .refine-prose) a:not(.card, .hash-link, [data-btn], [class*="button"], [class*="no-underline"]):hover {
+    text-decoration-color: currentColor;
+}
+::selection {
+    background: rgb(52 211 153 / 0.3);
+}
+
+.navbar__search-input {
+    border-radius: 8px;
+}

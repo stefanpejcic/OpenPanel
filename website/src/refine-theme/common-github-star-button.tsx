@@ -14,7 +14,7 @@ export const CommonGithubStarButton = ({ className }: Props) => {
             className={clsx(
                 "text-sm",
                 "text-gray-500 dark:text-gray-400",
-                "rounded-[32px]",
+                "rounded-[8px]",
                 "border border-solid border-gray-300 dark:border-gray-700",
                 "flex gap-2 items-center",
                 "py-2 pl-2.5 pr-4",

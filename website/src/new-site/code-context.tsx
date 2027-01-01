@@ -130,7 +130,7 @@ const readPalette = (): Palette => {
         muted: v("--np-6b6b6b", "#6b6b6b"),
         ok: v("--np-fff", "#fff"), // the layer in focus: white on dark, black on light
         good: v("--np-3ecf72", "#3ecf72"),
-        bad: "#e5484d",
+        bad: "var(--op-red)",
         font: getComputedStyle(document.body).fontFamily || "system-ui, sans-serif",
     };
 };

@@ -2,6 +2,7 @@
 
 Screenshots for `docs/panel/**` are generated with Playwright against the demo
 (`https://demo.openpanel.com:2083/`, user `testinguser`) by `shoot.mjs`.
+Since 2.2.0 the user panel pictures are taken with the Graphite theme. `PANEL_URL` and `ADMIN_URL` set another server, `OUT_DIR` another output folder.
 Every shot is defined in `shots.mjs`, so a UI change can be followed by a re-run.
 
 ## Conventions

@@ -1,0 +1,119 @@
+/* The homepage: hero, the panel under it and what is included. Colors and buttons are in src/css/graphite.css */
+
+.say {
+    margin: 0;
+    font-size: clamp(2.75rem, 1.6rem + 4vw, 5rem);
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+    color: #fafafa;
+}
+
+/* a longer title, on /enterprise/ and /community/ */
+.sayLong { font-size: clamp(2.5rem, 1.5rem + 3vw, 4rem); line-height: 1; }
+
+/* who uses it, on the lighter strip at the bottom of the hero */
+.strip {
+    position: relative;
+    background: rgb(255 255 255 / 0.045);
+}
+.brand svg,
+.brand img {
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+    width: 100% !important;
+    max-width: 140px;
+    height: 44px !important;
+    transition: opacity 0.2s;
+}
+.brand:is(:hover, :focus-visible) svg,
+.brand:is(:hover, :focus-visible) img {
+    opacity: 1;
+}
+
+/* --- the panel under the hero ----------------------------------------- */
+
+.panel.panel {
+    border-radius: 18px;
+}
+
+/* --- what is included: one surface, split by lines --------------------- */
+
+.grid {
+    display: grid;
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--np-1c1c1c);
+    border-radius: 14px;
+    background: var(--np-1c1c1c);
+}
+.cell {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 28px 28px;
+    background: var(--np-0a0a0a);
+    transition: background 0.25s;
+}
+.cell:hover {
+    background: var(--np-050505);
+}
+.cell.cell:focus-visible {
+    outline-offset: -4px;
+    border-radius: 14px;
+}
+.cellArt {
+    align-self: center;
+    width: auto;
+    height: 168px;
+    margin: 20px 0 24px;
+    filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.35));
+    transition: transform 0.5s var(--op-ease);
+}
+:global(html[data-theme="light"]) .cellArt {
+    filter: drop-shadow(0 18px 14px rgb(20 20 15 / 0.22));
+}
+.cell:hover .cellArt {
+    transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cellArt { transition: none; }
+    .cell:hover .cellArt { transform: none; }
+}
+
+/* --- the panel in the hero, on the right ------------------------------- */
+
+.heroPanel {
+    display: none;
+}
+@media (min-width: 1296px) {
+    .heroPanel {
+        display: block;
+        position: absolute;
+        z-index: 1;
+        inset: 0 0 auto;
+        bottom: 5.25rem;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .heroPanel .panel {
+        pointer-events: auto;
+        /* as much of it as is above the logos */
+        height: 100%;
+        overflow: hidden;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 0 0 1px #333, 0 40px 80px -20px rgb(0 0 0 / 0.7);
+    }
+}
+.panelServer {
+    position: absolute;
+    z-index: -1;
+    /* near the right edge of the screen, never under the sentence */
+    left: max(372px, calc(50vw - 500px));
+    top: 2px;
+    width: 250px;
+    height: 200px;
+}
+/* in the middle of the part that is on the screen */
+.panelDemo {
+    width: calc(50vw - 40px - 172px);
+}

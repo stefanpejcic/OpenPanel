@@ -28,6 +28,9 @@ const ctx = await browser.newContext({ ...contextOptions, storageState: STATE_PA
 // logged-out context for the login and password reset pages
 const anonCtx = await browser.newContext(contextOptions);
 
+// a selector that's gone should fail the shot quickly, not after Playwright's 30 seconds
+for (const c of [ctx, anonCtx]) c.setDefaultTimeout(8000);
+
 // never let a shot change anything on the demo server
 for (const c of [ctx, anonCtx]) await c.route('**/*', route => (route.request().method() === 'GET' ? route.continue() : route.abort()));
 
@@ -48,6 +51,17 @@ async function contentBox(page, from = 'main') {
     const top = start.getBoundingClientRect().top;
     return { x: m.x, y: top, width: m.width, height: Math.min(bottom + 32, m.bottom) - top };
   }, from);
+}
+
+// bottom of the page header when it has its own background, 0 otherwise
+async function headerBottom(page) {
+  return page.evaluate(() => {
+    for (let el = document.querySelector('main h1'); el && el.tagName !== 'MAIN'; el = el.parentElement) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (r.height < 400 && (cs.backgroundImage !== 'none' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))) return r.bottom;
+    }
+    return 0;
+  });
 }
 
 // union of the from/to element boxes plus padding, clamped to the content area
@@ -75,7 +89,10 @@ async function cropBox(page, crop) {
   // right: run to the right edge of main, for elements whose text is narrower than their card
   const x2 = right ? main.x + main.width : Math.min(main.x + main.width, Math.max(...boxes.map(b => b.x + b.width)) + pad);
   const y2 = height ? y1 + height : Math.max(...boxes.map(b => b.y + b.height)) + pad;
-  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+  // the padding must not reach into the dark page header above
+  const head = await headerBottom(page);
+  const top = boxes[0].y >= head - 1 && y1 < head + 8 ? Math.min(head + 8, boxes[0].y) : y1;
+  return { x: x1, y: top, width: x2 - x1, height: y2 - top };
 }
 
 let failed = 0;

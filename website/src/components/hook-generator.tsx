@@ -216,13 +216,8 @@ export default function HookGenerator() {
                     <button
                         type="button"
                         onClick={copy}
-                        className={clsx(
-                            "rounded-full",
-                            "px-3 py-1",
-                            "text-xs font-semibold",
-                            "bg-refine-blue dark:bg-refine-cyan-alt",
-                            "text-gray-0 dark:text-gray-900",
-                        )}
+                        data-btn="soft"
+                        data-size="sm"
                     >
                         {copied ? "Copied" : "Copy"}
                     </button>

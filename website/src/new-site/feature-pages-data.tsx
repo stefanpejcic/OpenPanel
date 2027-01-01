@@ -3,10 +3,11 @@
 // New page: add an entry here, a src/pages/features/<slug>/index.tsx, and the
 // title/description to SITE_PAGES in plugins/og-images.js.
 import React from "react";
+import type { Panel } from "./flow-kit";
 import Link from "@docusaurus/Link";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
-import { CloudLinuxNote } from "./ui";
+import { CloudLinuxNote, Dot } from "./ui";
 import { WpVulnStats } from "./wp-vuln-stats";
 import { ContainerFlow } from "./container-flow";
 import { ContainerScene } from "./container-scene";
@@ -44,6 +45,7 @@ export type FeatureSection = {
     points: React.ReactNode[];
     visual: React.ReactNode; // an illustration of the screen, see flow-kit.tsx
     visualAlt: string;
+    panel?: Panel | null; // the page of the panel around it when it is not the one of PANELS in feature-page.tsx, null for none
     docs?: { label: string; to: string };
     edition?: "community" | "enterprise";
     before?: React.ReactNode; // full-width block rendered above this section
@@ -88,7 +90,7 @@ const wordpress: FeaturePageData = {
     heroTitle: (
         <>
             All your WordPress sites.
-            <br className="hidden landing-md:block" /> <Accent>One screen.</Accent>
+            <br className="hidden landing-md:block" /> <Accent>One screen<Dot /></Accent>
         </>
     ),
     heroText: (
@@ -259,7 +261,7 @@ const containers: FeaturePageData = {
     heroTitle: (
         <>
             Run any Docker image,
-            <br className="hidden landing-md:block" /> <Accent>right next to your websites.</Accent>
+            <br className="hidden landing-md:block" /> <Accent>right next to your websites<Dot /></Accent>
         </>
     ),
     heroText: (
@@ -304,6 +306,7 @@ const containers: FeaturePageData = {
                 "Deleting the container removes the proxy",
             ],
             visual: <ContainerDomain />,
+            panel: { page: "Websites", menu: "websites", art: "websites" },
             visualAlt: "Site Manager listing websites and apps, including container apps on their domains",
             docs: { label: "Pointing a domain to a container", to: "/docs/panel/containers/#pointing-a-domain-to-a-container" },
             edition: "enterprise",
@@ -350,6 +353,7 @@ const containers: FeaturePageData = {
             text: "CPU, memory and the number of processes are capped with cgroups, disk and inodes with kernel quotas. No container can go over the limits of the account's plan, so one busy app can't slow down the server.",
             points: ["CPU, memory, processes, port speed, disk and inodes per hosting plan", "Limits per container too, changed live", "Plan changes apply to every account on the plan at once"],
             visual: <ContainerLimits />,
+            panel: { page: "Plans", menu: "plans", art: "accounts", admin: true },
             visualAlt: "Edit hosting plan in OpenAdmin with CPU, memory, port speed, disk and inode limits",
             docs: { label: "Hard or soft limits?", to: "/docs/articles/containers/are-plan-limits-hard-or-soft-limits/" },
             note: <CloudLinuxNote />,
@@ -414,7 +418,7 @@ const email: FeaturePageData = {
     heroTitle: (
         <>
             Email that reaches the inbox.
-            <br className="hidden landing-md:block" /> <Accent>Not the spam folder.</Accent>
+            <br className="hidden landing-md:block" /> <Accent>Not the spam folder<Dot /></Accent>
         </>
     ),
     heroText: (
@@ -472,6 +476,7 @@ const email: FeaturePageData = {
             text: "Move an email to Junk and Rspamd learns from it, separately for each account, so one customer's spam never decides for another. Outgoing mail follows the hourly limit of the owner's plan, per domain.",
             points: ["Rspamd's statistics and history inside OpenAdmin", "ClamAV, DNS block lists and MTA-STS", "Per-domain limits, with the log of rejected mail"],
             visual: <EmailLimits />,
+            panel: { page: "Emails", menu: "email", art: "emails", admin: true },
             visualAlt: "Domain limits in OpenAdmin with emails sent this hour and the hourly limit per domain",
             docs: { label: "Rspamd spam filter", to: "/docs/admin/emails/rspamd/" },
         },
@@ -555,7 +560,7 @@ const cache: FeaturePageData = {
     heroTitle: (
         <>
             Three cache layers.
-            <br className="hidden landing-md:block" /> <Accent>One switch each.</Accent>
+            <br className="hidden landing-md:block" /> <Accent>One switch each<Dot /></Accent>
         </>
     ),
     heroText: (
@@ -630,6 +635,7 @@ const cache: FeaturePageData = {
                 "Versioned CSS, JavaScript and images get a long browser cache lifetime",
             ],
             visual: <CacheOpcache />,
+            panel: { page: "PHP", menu: "php", art: "php" },
             visualAlt: "OPcache on for three PHP versions with the memory each one uses, LSCache on the LiteSpeed web server and browser caching for static files",
             docs: { label: "Caching", to: "/docs/panel/caching/" },
             edition: "community",
@@ -651,6 +657,7 @@ const cache: FeaturePageData = {
                 </React.Fragment>,
             ],
             visual: <CacheDatabase />,
+            panel: { page: "Websites", menu: "websites", art: "websites" },
             visualAlt: "WordPress installation adding high-performance keys to the options, posts, post meta, users, comments and term meta tables",
             docs: { label: "Installing WordPress", to: "/docs/panel/applications/wordpress/#install-wordpress" },
             edition: "community",
@@ -665,6 +672,7 @@ const cache: FeaturePageData = {
                 "Hosting providers choose per plan who gets Varnish, Redis, Valkey and Memcached",
             ],
             visual: <WpCache />,
+            panel: { page: "Websites", menu: "websites", art: "websites" },
             visualAlt: "WordPress Cache tab with the home page response time with and without cache, and the Varnish, Redis and OPcache switches",
             docs: { label: "Caching WordPress", to: "/docs/panel/applications/wordpress/#cache" },
         },
@@ -738,7 +746,7 @@ const tor: FeaturePageData = {
     heroTitle: (
         <>
             Your website on Tor.
-            <br className="hidden landing-md:block" /> <Accent>Just add .onion.</Accent>
+            <br className="hidden landing-md:block" /> <Accent>Just add .onion<Dot /></Accent>
         </>
     ),
     heroText: (
@@ -792,6 +800,7 @@ const tor: FeaturePageData = {
             ),
             points: ["Starts with the first .onion domain, stops with the last one", "Its own CPU and memory limits", "PHP, databases and cron jobs work as on any other website"],
             visual: <TorIsolation />,
+            panel: { page: "Containers", menu: "containers", art: "containers" },
             visualAlt: "Containers of one account: web server, PHP, database and Tor, with no ports opened in the firewall for Tor",
             docs: { label: "How accounts are isolated", to: "/docs/articles/containers/network-isolation-openpanel/" },
             edition: "community",
@@ -808,6 +817,7 @@ const tor: FeaturePageData = {
                 "Add --docroot to use the folder of an existing website",
             ],
             visual: <TorCli />,
+            panel: null,
             visualAlt: "Terminal running opencli domains-add .onion and printing the new 56-character address",
             docs: { label: "opencli domains", to: "/docs/opencli/domains/#onion-tor-domains" },
             edition: "community",

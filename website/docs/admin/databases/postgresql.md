@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # PostgreSQL databases
 
-The PostgreSQL tab lists the PostgreSQL databases of every user on the server.
+The PostgreSQL page lists the PostgreSQL databases of every user on the server.
 
 Use **Databases > PostgreSQL** to access it.
 
@@ -22,4 +22,4 @@ PostgreSQL doesn't keep database names in a form that can be read from its files
 
 Users who have PostgreSQL but whose service is stopped are listed above the table under **Not running**. Their service is not started to list the databases. Users whose service didn't answer are listed with the error.
 
-Resellers can open this tab too, and only see the databases of their own users.
+Resellers can open this page too, and only see the databases of their own users.

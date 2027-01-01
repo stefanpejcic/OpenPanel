@@ -168,8 +168,6 @@ export default function AboutPage() {
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "About" }}
                 title={<>&ldquo;I built the hosting panel <br className="hidden landing-md:block" />I wanted to use&rdquo;</>}
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1240px] [text-wrap:balance]"
-                textClassName="max-w-none [text-wrap:balance]"
                 byline={
                     <a href="https://www.linkedin.com/in/stefan-pejcic/" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 text-[15px] !text-[color:var(--np-ededed)] !no-underline">
                         <img src="/img/team/sp.jpeg" alt="Stefan Pejčić" width={40} height={40} className="w-10 h-10 rounded-full object-cover" />
@@ -186,14 +184,13 @@ export default function AboutPage() {
                         OpenPanel&apos;s code is open: anyone can see how it works and change it. ✌️
                     </>
                 }
-                wide
             >
                 <PrimaryBtn to={GITHUB} newTab event="about_github_hero" className="gap-2">
                     <Ico d={I.github} size={16} />
                     Star on GitHub
                     <span className="ml-1 inline-flex items-center gap-1">
                         <span className="opacity-60">{stars}</span>
-                        <span className="text-[#f5c518]">★</span>
+                        <span className="text-[#a16207]">★</span>
                     </span>
                 </PrimaryBtn>
                 <SecondaryBtn to={DISCORD} newTab event="about_discord_hero" className="gap-2">

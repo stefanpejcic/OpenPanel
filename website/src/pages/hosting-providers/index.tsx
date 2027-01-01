@@ -80,7 +80,6 @@ export default function ProvidersTable() {
         crumb={{ label: "OpenPanel", to: "/", current: "Hosting partners" }}
         title="OpenPanel Hosting Partners"
         text="Hosting providers offering OpenPanel on their VPS and dedicated servers."
-        wide="full"
       />
       <section className="pb-12">
         <Container className="grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
@@ -101,7 +100,7 @@ export default function ProvidersTable() {
                 href={p.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 self-start rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2 text-[13.5px] !text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] !no-underline"
+                data-btn="soft" className="mt-6 self-start"
               >
                 Visit {p.company}
                 <ExtArrow to={p.link} className="!text-current opacity-60" />

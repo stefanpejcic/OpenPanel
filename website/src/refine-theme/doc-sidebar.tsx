@@ -10,7 +10,7 @@ import React from "react";
 import { HEADER_HEIGHT } from "./doc-header";
 import { ChevronDownIcon } from "./icons/chevron-down";
 import { DocSidebarIcon } from "./doc-sidebar-icons";
-import { PurpleBadge } from "./purple-badge";
+import { NewBadge } from "./new-badge";
 
 const SIDEBAR_WIDTH = 248;
 
@@ -191,11 +191,8 @@ const EnterpriseEditionItem = ({
                 "relative",
                 "min-h-[28px]",
                 "mt-2",
-                "rounded-[18px]",
-                "bg-refine-enterprise-purple-2 bg-opacity-10",
-                "dark-bg-refine-enterprise-purple-2 dark:bg-opacity-30",
-                "text-refine-enterprise-purple",
-                "dark:text-refine-enterprise-purple-3",
+                "rounded-[8px] border border-solid border-[color:var(--np-2a2a2a)]",
+                "!text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]",
                 "pl-6 pr-3 py-2",
                 "text-sm font-normal",
                 "flex items-start justify-start",
@@ -207,7 +204,7 @@ const EnterpriseEditionItem = ({
         >
             <div className={"flex items-center flex-1"}>
                 <span className="z-[1] flex-shrink-0">{item.label}</span>
-                {item.customProps?.badge && <PurpleBadge className="ml-auto">{String(item.customProps.badge)}</PurpleBadge>}
+                {item.customProps?.badge && <NewBadge className="ml-auto">{String(item.customProps.badge)}</NewBadge>}
             </div>
         </Link>
     );

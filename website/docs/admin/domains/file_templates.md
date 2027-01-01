@@ -11,7 +11,7 @@ sidebar_position: 6
 - **Suspension reasons**: pages an Administrator can pick when suspending a domain, such as DMCA or overdue payment.
 - **Suspended user**: shown on all domains of a suspended account.
 
-The webserver, Varnish and Caddy configuration templates are on the [VirtualHost Templates](/docs/admin/domains/vhost_templates/) tab.
+The webserver, Varnish and Caddy configuration templates are on the [VirtualHost Templates](/docs/admin/domains/vhost_templates/) page.
 
 ## Default page
 

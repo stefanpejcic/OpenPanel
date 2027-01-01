@@ -25,4 +25,4 @@ The report adds up the [daily summaries](/docs/panel/statistics/daily_summary/) 
 - No summary is saved while an account is suspended, and today is added tomorrow morning.
 - Traffic is only from websites. Emails, FTP and backups are not in it.
 - Deleted accounts are not in the report, not even for the months when they existed.
-- Disk can be missing for days saved before OpenPanel 2.1.4 on plans without a disk limit.
+- Disk can be missing for days saved before OpenPanel 2.2.0 on plans without a disk limit.

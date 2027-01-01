@@ -109,7 +109,7 @@ export const SolutionStats = ({ items }: { items: Stat[] }) => (
                     >
                         <div className="flex items-start justify-between gap-2">
                             <div className={clsx(s.display, "whitespace-nowrap text-[36px] landing-sm:text-[40px] text-[color:var(--np-ededed)]")}>{value}</div>
-                            <Ico d={I.right} size={14} className="mt-3 shrink-0 text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
+                            <Ico d={I.right} size={14} className="mt-3 shrink-0 text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
                         </div>
                         <div className="mt-2 text-[13.5px] text-[color:var(--np-8a8a8a)]">{label}</div>
                         <div className="mt-auto pt-6 flex h-8 items-center">

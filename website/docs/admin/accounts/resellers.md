@@ -91,7 +91,7 @@ When a Reseller logs in, they see a **Reseller Account** page (`/account`) inste
 - **Branding** – Set their own name, logos, favicon and support link, see [Branding](#branding).
 - **Nameservers** – Set their own nameservers, see [Nameservers](#nameservers).
 - **OpenPanel theme** – Choose how OpenPanel looks for their users, see [OpenPanel theme](#openpanel-theme).
-- **My activity log** – The button in the top right opens their own [Activity Log](/docs/admin/accounts/activity). Resellers can only see their own log, not the logs of other resellers or administrators.
+- **My activity log** – The button in the page header opens their own [Activity Log](/docs/admin/accounts/activity). Resellers can only see their own log, not the logs of other resellers or administrators.
 
 ![Reseller Account page with the My Activity Log button, Change Password and Branding](/img/openadmin-screenshots/accounts/resellers-account.png#gh-light-mode-only)
 ![Reseller Account page with the My Activity Log button, Change Password and Branding](/img/openadmin-screenshots/accounts/resellers-account_dark.png#gh-dark-mode-only)

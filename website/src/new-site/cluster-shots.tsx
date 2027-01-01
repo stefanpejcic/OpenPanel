@@ -4,11 +4,10 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 
-import { amber, Box, Btn, Caret, dim, Field, green, Head, ink, line, Meter, mid, pad, Show, Steps, Tag, typeText, useLoop, wait, wideOnly } from "./flow-kit";
+import { amber, Box, Btn, Card, Caret, dim, Field, green, Head, ink, line, Meter, mid, Show, Steps, Tag, typeText, useLoop, wait, wideOnly, foot } from "./flow-kit";
 import { I, Ico } from "./ui";
 
 const VERSION = "2.1.3";
-const DOTS = ["#4aa8ff", "#3ecf72", "#f59e2b", "#b38cff"];
 
 type Server = { name: string; ip: string; users: number; load: string; cpus: number; ram: number; disk: number };
 const SERVERS: Server[] = [
@@ -19,9 +18,9 @@ const SERVERS: Server[] = [
 const JOINED: Server = { name: "sgp1.example.net", ip: "203.0.113.17", users: 0, load: "0.05", cpus: 4, ram: 9, disk: 6 };
 const short = (n: string) => n.split(".")[0];
 
-const Name = ({ i, children }: { i: number; children: React.ReactNode }) => (
-    <span className={clsx("flex min-w-0 items-center gap-2", ink)}>
-        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: DOTS[i] }} />
+const Name = ({ children }: { children: React.ReactNode }) => (
+    <span className={clsx("flex min-w-0 items-center gap-2 font-medium", ink)}>
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--np-3ecf72)]" />
         <span className="truncate">{children}</span>
     </span>
 );
@@ -32,7 +31,7 @@ const srvGrid = "grid grid-cols-[minmax(0,1fr)_44px_92px] landing-sm:grid-cols-[
 const srvCompact = "grid grid-cols-[minmax(0,1fr)_44px_92px] landing-sm:grid-cols-[minmax(0,1fr)_40px_52px_52px_98px] items-center gap-3";
 
 const ServerHead = ({ compact }: { compact?: boolean }) => (
-    <div className={clsx(compact ? srvCompact : srvGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+    <div className={clsx(compact ? srvCompact : srvGrid, "px-4 py-2.5 text-[12px]", dim)}>
         <span>Server</span>
         <span>Users</span>
         {!compact && <span className={wideOnly}>Load</span>}
@@ -43,12 +42,12 @@ const ServerHead = ({ compact }: { compact?: boolean }) => (
 );
 
 const ServerRow = ({ sv, i, version, compact }: { sv: Server; i: number; version: React.ReactNode; compact?: boolean }) => (
-    <div className={clsx(compact ? srvCompact : srvGrid, "py-3", pad)}>
+    <div className={clsx(compact ? srvCompact : srvGrid, "px-4 py-3")}>
         <span className="min-w-0">
-            <Name i={i}>{sv.name}</Name>
-            <span className={clsx("block truncate pl-4 text-[11px] leading-[15px]", dim)}>
+            <Name>{compact ? short(sv.name) : sv.name}</Name>
+            <span className={clsx("block truncate pl-3.5 text-[11.5px] leading-[15px]", dim)}>
                 {sv.ip}
-                {i === 0 && " · master"}
+                {i === 0 && ", master"}
             </span>
         </span>
         <span className={clsx("tabular-nums", mid)}>{sv.users}</span>
@@ -94,24 +93,25 @@ export const ClusterOverview = () => {
     const total = SERVERS.reduce((n, x) => n + x.users, 0);
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Multi-server" sub="This server is the master, it manages the servers below.">
+            <Head title="Multi-server" sub="This server is the master of the others.">
                 <Btn>Add server</Btn>
             </Head>
-            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-4 gap-4 border-b py-4", pad, line)}>
+            <Card className="m-3 grid grid-cols-2 landing-sm:grid-cols-4 gap-4 px-4 py-4">
                 {[
                     ["Servers", joined ? 4 : 3, ""],
                     ["Users", total, ""],
                     ["Settings", 0, "changed since last sync"],
-                    ["Updates", "", "All up to date"],
+                    ["Updates", 0, ""],
                 ].map(([k, v, note]) => (
                     <span key={k as string}>
-                        <span className={clsx("block text-[11.5px]", dim)}>{k}</span>
-                        <span className={clsx("mt-1 block text-[18px] leading-[24px] tabular-nums", ink)}>
-                            {v} <span className={clsx("text-[12px]", dim)}>{note}</span>
+                        <span className={clsx("block text-[12px]", dim)}>{k}</span>
+                        <span className={clsx("mt-1 block text-[20px] font-semibold tracking-[-0.03em] leading-[24px] tabular-nums", ink)}>
+                            {v} <span className={clsx("text-[12px] font-normal tracking-normal", dim)}>{note}</span>
                         </span>
                     </span>
                 ))}
-            </div>
+            </Card>
+            <Card className="mx-3 mb-3 overflow-hidden">
             <ServerHead />
             {[...SERVERS, JOINED].map((sv, i) => (
                 <div key={sv.name} className={clsx("border-t", line)}>
@@ -120,14 +120,15 @@ export const ClusterOverview = () => {
                     </Show>
                 </div>
             ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <div className="flex flex-col landing-sm:flex-row landing-sm:items-center justify-between gap-3">
                     <span className={clsx("text-[12.5px] leading-[18px]", dim)}>New server? Install OpenPanel on it with this command and it joins here on its own, with settings synced.</span>
                     <Btn ghost press={press} className="w-fit">
                         Generate install command
                     </Btn>
                 </div>
-                <Show on={cmd} className={clsx("mt-3 truncate rounded-md border border-solid border-[color:var(--np-1c1c1c)] px-3 py-2 font-mono text-[12px]", ink)}>
+                <Show on={cmd} className={clsx("mt-3 truncate rounded-[9px] border border-solid border-[color:var(--np-262626)] px-3 py-2 font-mono text-[12px]", ink)}>
                     bash &lt;(curl -sSL https://openpanel.org) --key=YOUR_ENTERPRISE_KEY --join-cluster=opinvite-…
                 </Show>
             </div>
@@ -183,7 +184,8 @@ export const ClusterUsers = () => {
                     Suspend{selected.length ? ` ${selected.length}` : ""}
                 </Btn>
             </Head>
-            <div className={clsx(usrGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(usrGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span />
                 <span>Username</span>
                 <span>Server</span>
@@ -191,11 +193,11 @@ export const ClusterUsers = () => {
                 <span>Status</span>
             </div>
             {USERS.map((u, i) => (
-                <div key={u.name} className={clsx(usrGrid, "border-t py-3 transition-colors duration-300", pad, line, selected.includes(i) && "bg-[color:var(--np-111)]")}>
+                <div key={u.name} className={clsx(usrGrid, "border-t px-4 py-3 transition-colors duration-300", line, selected.includes(i) && "bg-[color:var(--np-111)]")}>
                     <Box on={selected.includes(i)} />
-                    <span className={clsx("truncate", ink)}>{u.name}</span>
+                    <span className={clsx("truncate font-semibold", ink)}>{u.name}</span>
                     <span className="min-w-0 text-[12.5px]">
-                        <Name i={u.srv}>
+                        <Name>
                             {short(SERVERS[u.srv].name)}
                             <span className="hidden landing-sm:inline">.example.net</span>
                         </Name>
@@ -204,7 +206,8 @@ export const ClusterUsers = () => {
                     <Tag tone={off.includes(i) ? "warn" : "ok"}>{off.includes(i) ? "Suspended" : "Active"}</Tag>
                 </div>
             ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-3.5", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <Show on={note} className={clsx("flex items-center gap-2 text-[12.5px]", green)}>
                     <Ico d={I.check} size={13} /> 3 users suspended, each on its own server
                 </Show>
@@ -248,22 +251,24 @@ export const ClusterApply = () => {
     return (
         <div ref={root} className="text-[13px]">
             <Head title="User settings" sub="Sessions and limits of OpenPanel users." />
-            <div className={clsx("grid landing-sm:grid-cols-2 gap-3 py-5", pad)}>
+            <Card className="m-3 overflow-hidden">
+            <div className="grid landing-sm:grid-cols-2 gap-3 p-4">
                 <Field label="Session duration (minutes)" active={typing}>
                     {value}
                 </Field>
                 <Field label="Login attempts per minute">5</Field>
             </div>
-            <div className={clsx("flex flex-wrap items-center justify-end gap-x-5 gap-y-3 border-t py-4", pad, line)}>
+            <div className={clsx("flex flex-wrap items-center justify-end gap-x-5 gap-y-3 border-t px-4 py-3.5", line)}>
                 <span className={clsx("inline-flex items-center gap-2 text-[12.5px]", ink)}>
                     <Box on /> Apply on all servers
                 </span>
                 <Btn press={press}>Save</Btn>
             </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 {[...SERVERS, JOINED].map((sv, i) => (
                     <div key={sv.name} className="flex items-center justify-between gap-3 py-1.5 text-[12.5px]">
-                        <Name i={i}>{sv.name}</Name>
+                        <Name>{sv.name}</Name>
                         {i === 3 ? (
                             <span className={clsx("shrink-0 text-[12px]", dim)}>Paused, left out</span>
                         ) : (
@@ -312,25 +317,26 @@ export const ClusterServices = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Service status" sub="Manage system services and containers." />
-            <div className={clsx(svcGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Head title="Services" sub="System services on every server." />
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(svcGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span>Service</span>
                 {SERVERS.map((x, i) => (
                     <span key={x.name} className="text-[11.5px]">
-                        <Name i={i}>{short(x.name)}</Name>
+                        <Name>{short(x.name)}</Name>
                     </span>
                 ))}
             </div>
             {SERVICES.map(([name, what], r) => (
-                <div key={name} className={clsx(svcGrid, "border-t py-3 transition-colors duration-300", pad, line, r === 3 && st !== "up" && "bg-[color:var(--np-111)]")}>
-                    <span className={clsx("truncate", ink)}>
-                        {name} {what && <span className={clsx("hidden landing-sm:inline text-[11.5px]", dim)}>{what}</span>}
+                <div key={name} className={clsx(svcGrid, "border-t px-4 py-3 transition-colors duration-300", line, r === 3 && st !== "up" && "bg-[color:var(--np-111)]")}>
+                    <span className={clsx("truncate font-medium", ink)}>
+                        {name} {what && <span className={clsx("hidden landing-sm:inline text-[11.5px] font-normal", dim)}>{what}</span>}
                     </span>
                     {SERVERS.map((x, c) => {
                         const now = r === 3 && c === 1 ? st : "up";
                         return (
                             <span key={x.name} className="flex items-center gap-2">
-                                <Tag tone={now === "up" ? "ok" : now === "down" ? "warn" : "muted"}>{now === "up" ? "Active" : now === "down" ? "Inactive" : "Starting"}</Tag>
+                                <Tag tone={now === "up" ? "ok" : now === "down" ? "warn" : "muted"}>{now === "up" ? "Running" : now === "down" ? "Stopped" : "Starting"}</Tag>
                                 <span
                                     className={clsx(
                                         "hidden landing-sm:flex w-5 h-5 items-center justify-center rounded transition-transform",
@@ -345,7 +351,8 @@ export const ClusterServices = () => {
                     })}
                 </div>
             ))}
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-3.5 text-[12.5px]", pad, line, st === "up" ? green : amber)}>{st === "up" ? "All services are running on 3 servers" : "The mail server on ams1 needs a restart"}</div>
+            </Card>
+            <div className={clsx(foot, "text-[12.5px]", st === "up" ? green : amber)}>{st === "up" ? "All services are running on 3 servers" : "The mail server on ams1 needs a restart"}</div>
         </div>
     );
 };
@@ -355,13 +362,13 @@ export const ClusterServices = () => {
 const MOVE = ["Files, databases, domains, DNS, SSL, FTP and email copied", "Account suspended for one last copy", "Websites forwarded to ams1.example.net"];
 
 const Host = ({ i, account, note, noteTone }: { i: number; account: boolean; note: string; noteTone?: string }) => (
-    <div className="min-w-0 rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] p-3.5">
+    <div className="min-w-0 rounded-[13px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] p-3.5">
         <div className="text-[12.5px]">
-            <Name i={i}>{short(SERVERS[i].name)}</Name>
+            <Name>{short(SERVERS[i].name)}</Name>
         </div>
         <div
             className={clsx(
-                "mt-3 truncate rounded border border-solid px-2.5 py-2 text-[12.5px] transition-[opacity,border-color] duration-500",
+                "mt-3 truncate rounded-[9px] border border-solid px-2.5 py-2 text-[12.5px] transition-[opacity,border-color] duration-500",
                 account ? clsx("border-[color:var(--np-3a3a3a)]", ink) : clsx("border-dashed border-[color:var(--np-2a2a2a)] opacity-50", dim),
             )}
         >
@@ -396,8 +403,9 @@ export const ClusterMove = () => {
     const moved = done === 3;
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Move account" sub="Copies the account, then waits for you to delete the source once DNS has moved." />
-            <div className={clsx("grid grid-cols-2 landing-sm:grid-cols-3 gap-3 pt-4", pad)}>
+            <Head title="Move account" sub="The source stays until DNS has moved." />
+            <Card className="m-3 overflow-hidden">
+            <div className="grid grid-cols-2 landing-sm:grid-cols-3 gap-3 px-4 pt-4">
                 <Field label="From" select>
                     fra1.example.net
                 </Field>
@@ -408,13 +416,13 @@ export const ClusterMove = () => {
                     ams1.example.net
                 </Field>
             </div>
-            <div className={clsx("flex items-center justify-between gap-4 py-4", pad)}>
+            <div className={"flex items-center justify-between gap-4 px-4 py-4"}>
                 <span className={clsx("inline-flex items-center gap-2 text-[12.5px]", ink)}>
                     <Box on /> Live
                 </span>
                 <Btn press={press === "start"}>{busy ? "Moving…" : "Start move"}</Btn>
             </div>
-            <div className={clsx("grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] landing-sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-center gap-3 border-t py-5", pad, line)}>
+            <div className={clsx("grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] landing-sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-center gap-3 border-t px-4 py-4", line)}>
                 <Host i={0} account={!moved} note={moved ? "Forwards visitors" : done === 2 ? "Last copy" : "Websites online"} noteTone={moved ? undefined : done === 2 ? amber : green} />
                 <span className="flex items-center justify-center gap-1.5">
                     {[0, 1, 2].map((k) => (
@@ -424,7 +432,8 @@ export const ClusterMove = () => {
                 </span>
                 <Host i={1} account={moved} note={moved ? "Websites online" : busy ? "Receiving copy" : "Destination"} noteTone={moved ? green : undefined} />
             </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
+            </Card>
+            <div className={clsx(foot)}>
                 <Steps items={MOVE} done={done} busy={busy} />
                 <Show on={moved} className="mt-4 flex flex-wrap gap-2">
                     <Btn>Delete from source</Btn>
@@ -466,12 +475,13 @@ export const ClusterSync = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Sync settings" sub="Catches up servers that missed changes or were edited directly.">
+            <Head title="Sync settings" sub="Catches up servers that missed changes.">
                 <Btn press={press} className="min-w-[124px] text-center">
                     {busy > 0 ? "Syncing…" : "Sync to selected"}
                 </Btn>
             </Head>
-            <div className={clsx(synGrid, "py-2.5 text-[11.5px]", pad, dim)}>
+            <Card className="m-3 overflow-hidden">
+            <div className={clsx(synGrid, "px-4 py-2.5 text-[12px]", dim)}>
                 <span />
                 <span>Server</span>
                 <span className={wideOnly}>Mode</span>
@@ -481,9 +491,9 @@ export const ClusterSync = () => {
             {SYNC.map((x, k) => {
                 const ok = k < done;
                 return (
-                    <div key={x.i} className={clsx(synGrid, "border-t py-3.5 transition-colors duration-300", pad, line, busy === k && "bg-[color:var(--np-111)]")}>
+                    <div key={x.i} className={clsx(synGrid, "border-t px-4 py-3.5 transition-colors duration-300", line, busy === k && "bg-[color:var(--np-111)]")}>
                         <Box on />
-                        <Name i={x.i}>{[...SERVERS, JOINED][x.i].name}</Name>
+                        <Name>{[...SERVERS, JOINED][x.i].name}</Name>
                         <span className={clsx(wideOnly, mid)}>{x.mode}</span>
                         <span className={clsx("truncate", wideOnly, dim)}>{k === 0 ? "3 minutes ago" : ok ? `Just now, ${x.diff} settings applied` : "2 days ago"}</span>
                         <span className="flex h-[20px] items-center">
@@ -492,6 +502,7 @@ export const ClusterSync = () => {
                     </div>
                 );
             })}
+            </Card>
         </div>
     );
 };
@@ -531,31 +542,31 @@ export const ClusterAdd = () => {
 
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Add server" sub="On the master">
+            <Head title="Add server" sub="Start it on the master.">
                 <Btn press={press}>Generate install command</Btn>
             </Head>
-            <div className={clsx("py-4", pad)}>
-                <div className={clsx("text-[11.5px]", dim)}>Install command</div>
-                <div className={clsx("mt-1.5 flex h-[36px] items-center gap-3 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 font-mono text-[11.5px]", ink)}>
+            <Card className="m-3 p-4">
+                <div className={clsx("text-[12px]", mid)}>Install command</div>
+                <div className={clsx("mt-1.5 flex h-[36px] items-center gap-3 rounded-[9px] border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] px-3 font-mono text-[11.5px]", ink)}>
                     <span className="min-w-0 flex-1 truncate">{code ? CMD : ""}</span>
                     <Ico d={I.copy} size={13} className={clsx("shrink-0", dim)} />
                 </div>
                 <Show on={code} className={clsx("mt-2 text-[12px]", dim)}>
                     Adds one server, valid for 24 hours
                 </Show>
-            </div>
-            <div className={clsx("border-t bg-[color:var(--np-050505)] py-4", pad, line)}>
-                <div className={clsx("text-[11px] uppercase tracking-[0.14em]", dim)}>New VPS</div>
-                <div className={clsx("mt-3 min-h-[57px] landing-sm:min-h-[38px] break-all font-mono text-[12px] leading-[19px]", ink)}>
-                    <span className={dim}># </span>
+            </Card>
+            <div className="op-night mx-3 mb-3 !rounded-[16px] px-4 py-3.5">
+                <div className="text-[13px] font-semibold tracking-[-0.02em]">New VPS</div>
+                <div className="mt-2 min-h-[57px] landing-sm:min-h-[38px] break-all font-mono text-[12px] leading-[19px]">
+                    <span className="text-[#8a8a8a]"># </span>
                     {cmd}
                     {!busy && done === 0 && <Caret />}
                 </div>
                 <Steps items={JOIN} done={done} busy={busy} className="mt-3" />
             </div>
-            <div className={clsx("border-t", line)}>
-                <Show on={done === JOIN.length} className={clsx("flex items-center justify-between gap-3 py-3.5", pad)}>
-                    <Name i={3}>{JOINED.name}</Name>
+            <div className={foot}>
+                <Show on={done === JOIN.length} className="flex items-center justify-between gap-3">
+                    <Name>{JOINED.name}</Name>
                     <Tag tone="ok">Follows the master</Tag>
                 </Show>
             </div>
@@ -593,15 +604,15 @@ export const ClusterServers = () => {
         );
     return (
         <div ref={root} className="text-[13px]">
-            <Head title="Servers" sub="4 servers in this cluster.">
-                <span className={clsx("text-[12px]", st === "new" ? green : amber)}>{st === "new" ? "All up to date" : "1 behind"}</span>
-            </Head>
+            <Head title="Servers" sub={st === "new" ? "4 servers, all up to date" : "4 servers, 1 needs an update"} />
+            <Card className="m-3 overflow-hidden">
             <ServerHead compact />
             {[...SERVERS, { ...JOINED, users: 12 }].map((sv, i) => (
                 <div key={sv.name} className={clsx("border-t", line)}>
                     <ServerRow compact sv={sv} i={i} version={i === 2 ? version : VERSION} />
                 </div>
             ))}
+            </Card>
         </div>
     );
 };
