@@ -18,6 +18,7 @@
 <div class="max-w-2xl px-4 pb-8 sm:px-6 lg:px-8 CrawlerStatusCard" id="toAddActive">
     <form id="email-settings-form" action="/emails/edit/{{.Quota.Address}}" method="post" class="rounded-md border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-900 dark:bg-raised">
     <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+        <input type="hidden" name="quota_was" value="{{.Quota.AllocatedQuota}}{{.Quota.AllocatedValue}}">
 
         <div class="grid grid-cols-1 gap-y-6">
 
@@ -58,65 +59,25 @@
                       id="format"
                       aria-label="{{.T.Get "Unit"}}"
                     >
-                        <option value="k" {{if eq .Quota.AllocatedValue "k"}}selected{{end}}>KiB</option>
-                        <option value="M" {{if eq .Quota.AllocatedValue "M"}}selected{{end}}>MiB</option>
-                        <option value="G" {{if eq .Quota.AllocatedValue "G"}}selected{{end}}>GiB</option>
-                        <option value="T" {{if eq .Quota.AllocatedValue "T"}}selected{{end}}>TiB</option>
+                        {{if eq (lower .Quota.AllocatedValue) "k"}}<option value="k" selected>KB</option>{{end}}
+                        <option value="M" {{if eq .Quota.AllocatedValue "M"}}selected{{end}}>MB</option>
+                        <option value="G" {{if not (or (eq .Quota.AllocatedValue "M") (eq .Quota.AllocatedValue "T") (eq (lower .Quota.AllocatedValue) "k"))}}selected{{end}}>GB</option>
+                        {{if eq .Quota.AllocatedValue "T"}}<option value="T" selected>TB</option>{{end}}
                     </select>
                 </div>
                 <p id="gb_help" class="mt-2 text-xs text-gray-500">
                     {{if ne .MaxEmailQuotaNumeric 0.0}}
-                      {{.T.Get "Maximum allowed: "}} {{.MaxEmailQuotaNumeric}}{{.AllocatedUnit}}
+                      {{.T.Get "Maximum allowed: "}} {{.MaxEmailQuotaNumeric}} {{.AllocatedUnit}}B
                     {{else}}
                       {{.T.Get "Set to 0 for unlimited."}}
                     {{end}}
                 </p>
+                <p id="quota_small" hidden role="status" class="mt-2 text-xs text-yellow-700 dark:text-yellow-500">{{.T.Get "That is very little, a few emails with pictures fill it. 1 GB or more is usual."}}</p>
             </div>
 
 
-<script>
-const quotaInput = document.querySelector('input[name="gb"]');
-const unitSelect = document.querySelector('select[name="format"]');
-
-const unitsHierarchy = { 'B': 0, 'k': 1, 'M': 2, 'G': 3, 'T': 4 };
-const unitsMultiplier = { 'B': 1, 'k': 1024, 'M': 1024**2, 'G': 1024**3, 'T': 1024**4 };
-
-const maxQuotaNumeric = {{.MaxEmailQuotaNumeric}};
-const maxUnit = {{toJSON .AllocatedUnit}};
-
-function getMaxInUnit(unit) {
-    if (maxQuotaNumeric === 0) return Infinity;
-    const multiplier = unitsMultiplier[maxUnit] / unitsMultiplier[unit];
-    return maxQuotaNumeric * multiplier;
-}
-
-function limitQuotaInput() {
-    const maxInCurrentUnit = getMaxInUnit(unitSelect.value);
-    if (parseFloat(quotaInput.value) > maxInCurrentUnit) {
-        quotaInput.value = maxInCurrentUnit;
-    }
-}
-
-function limitUnits() {
-    const options = unitSelect.querySelectorAll('option');
-    options.forEach(option => {
-        if (maxQuotaNumeric === 0) {
-            option.disabled = false;
-        } else {
-            option.disabled = unitsHierarchy[option.value] > unitsHierarchy[maxUnit];
-        }
-    });
-    if (unitSelect.options[unitSelect.selectedIndex].disabled) {
-        unitSelect.value = maxUnit.toLowerCase();
-    }
-}
-
-quotaInput.addEventListener('input', limitQuotaInput);
-unitSelect.addEventListener('change', limitQuotaInput);
-
-limitUnits();
-limitQuotaInput();
-</script>
+<script src="{{static "js/email-quota.js"}}"></script>
+<script>emailQuota({{.MaxEmailQuotaNumeric}}, {{toJSON .AllocatedUnit}}, false);</script>
 
 
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">

@@ -308,6 +308,11 @@ func emailQuotaFor(gb, format, maxEmailQuota string, maxEmailQuotaNumeric float6
 	return requestedQuota, true
 }
 
+// quotaUntouched says if the form came back with the quota it was opened with, scripts that post without quota_was always set it
+func quotaUntouched(gb, format, was string) bool {
+	return was != "" && strings.EqualFold(strings.TrimSpace(gb)+format, was)
+}
+
 // emailSetQuota returns (message, ok); ok=false with an empty message means "invalid quota format"
 func emailSetQuota(email, gb, format, maxEmailQuota string, maxEmailQuotaNumeric float64, allocatedUnit string) (string, bool) {
 	quota, ok := emailQuotaFor(gb, format, maxEmailQuota, maxEmailQuotaNumeric, allocatedUnit)
@@ -957,7 +962,8 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 
 	var actionsTaken []string
 
-	if gb != "" {
+	// the page shows a rounded quota, saving it back untouched would change the real one
+	if gb != "" && !quotaUntouched(gb, format, r.Form.Get("quota_was")) {
 		msg, ok := emailSetQuota(email, gb, format, maxEmailQuota, maxEmailQuotaNumeric, allocatedUnit)
 		if !ok {
 			http.Error(w, "ERROR: Invalid quota format. e.g. (B (byte), k (kibibyte), M (mebibyte), G (gibibyte) or T (tebibyte))", http.StatusBadRequest)
