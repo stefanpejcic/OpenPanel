@@ -6,6 +6,7 @@
 |---|---|
 |__[1.7.67](/docs/changelog/1.7.67)__|  |
 |__[2.2.0](/docs/changelog/2.2.0)__|  |
+|__[2.2.1](/docs/changelog/2.2.1)__|  |
 
 ### Latest
 
