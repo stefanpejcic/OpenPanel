@@ -502,6 +502,26 @@ opencli sentinel --action=docker_backup --severity=critical --title="Backup fail
 ```
 
 
+### Cluster
+
+On a slave of a [Multi-server](/docs/admin/multi-server/manage-servers/#notifications) cluster the emails and webhooks are left for the master, which sends them with the name of the slave. When the master didn't check the slave for 5 minutes, Sentinel sends them itself, with what the master didn't pick up.
+
+OpenAdmin on the master sends them with `--relay=<server>` and optionally `--relay-ip=<ip>`. The alerts are read from stdin as a JSON list with `severity`, `title` and `message`, at most 100. Nothing is logged on the Notifications page of the master.
+
+```bash
+echo '[{"severity":"critical","title":"Disk is full","message":"91% used"}]' | opencli sentinel --relay=server2.example.com --relay-ip=203.0.113.11
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# echo '[{"severity":"critical","title":"Disk is full","message":"91% used"}]' | opencli sentinel --relay=server2.example.com --relay-ip=203.0.113.11
+Email sent.
+Relayed alerts of server2.example.com.
+```
+</details>
+
 <details>
   <summary>Example email notifications</summary>
 

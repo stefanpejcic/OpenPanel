@@ -22,6 +22,10 @@ A notice above the sections says when the installed version needs attention, wit
 - **A major version behind** (error): older major versions stop getting fixes, plan the update.
 - **Behind the latest minor version** (warning): a newer minor version is out with fixes and new features.
 
+## All servers of the cluster
+
+On the master of a [Multi-server](/docs/admin/multi-server/manage-servers/#update) cluster this section updates the other servers too: one goes first, and the rest follow when it works.
+
 ## Automatic updates
 What OpenPanel installs on its own. Pick one and click **Save**:
 

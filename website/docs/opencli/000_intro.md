@@ -373,7 +373,7 @@ Usage: opencli security status [--json]
 ------------------------
 opencli sentinel
 Description: Check system services, traffic and resource usage, and log/send custom notifications on request.
-Usage: opencli sentinel [--startup] [--report] [--action=<name> --title=<title> --message=<msg> [--severity=<level>] [--details=<json> [--merge-key=<key>]] [--no-send]]
+Usage: opencli sentinel [--startup] [--report] [--action=<name> --title=<title> --message=<msg> [--severity=<level>] [--details=<json> [--merge-key=<key>]] [--no-send]] [--relay=<server> [--relay-ip=<ip>]]
 ------------------------
 opencli server-logrotate
 Description: Configures logrotate for caddy, openpanel, syslog and limits the journald size.
