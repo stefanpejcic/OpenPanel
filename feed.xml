@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2027-01-01T13:42:18+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2027-01-02T12:17:21+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-146371|ghcr.io/open-webui/open-webui:main|linux-libc-dev</id><title>[CRITICAL] ghcr.io/open-webui/open-webui:main: CVE-2026-146371</title>
 <updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146371"/><summary>Affects our version. linux-libc-dev 6.12.122-1, fixed in 6.12.123-1. In the Linux kernel, the following vulnerability has been resolved:  n ...</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-162279|huginn/huginn:latest|debug</id><title>[CRITICAL] huginn/huginn:latest: CVE-2026-162279</title>
