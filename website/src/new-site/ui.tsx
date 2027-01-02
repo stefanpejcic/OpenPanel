@@ -909,11 +909,12 @@ const DesktopNav = () => {
 
 // Phones: the menus fold out one at a time, with the same drawings and texts
 const MobileMenu = ({ open, onClose, free }: { open: boolean; onClose: () => void; free?: boolean }) => {
-    const [at, setAt] = useState("Product");
+    const [at, setAt] = useState("");
     const [art, setArt] = useState(false);
     useEffect(() => {
         if (!open) return;
         setArt(true);
+        setAt("");
         const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
         window.addEventListener("keydown", esc);
         return () => window.removeEventListener("keydown", esc);
