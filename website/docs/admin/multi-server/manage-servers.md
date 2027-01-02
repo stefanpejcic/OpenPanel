@@ -13,7 +13,7 @@ When a server is offline, has a service down, or has disk or RAM at 80% or more,
 ![Servers table with Open, Make master, Pause and Remove for each slave](/img/openadmin-screenshots/multi-server/servers-table.png#gh-light-mode-only)
 ![Servers table with Open, Make master, Pause and Remove for each slave](/img/openadmin-screenshots/multi-server/servers-table_dark.png#gh-dark-mode-only)
 
-- **Open** switches to the server.
+- **Open** goes to the server's own OpenAdmin and logs you in there. **Back to** under its name in the sidebar returns to the master.
 - **Update to** appears when a newer OpenPanel version is available, and updates that server.
 - **Pause** (pause icon) leaves a slave out of everything until you click **Resume**: lists, search, server pickers, settings applied to all servers, sync and moves. It still shows in the sidebar menu, greyed out with "paused", and its load stays in the header resource usage. Use it to change settings on all other servers while keeping one as it is. After resuming, sync it if it should pick up what changed meanwhile.
 - **Remove** (trash icon) takes a slave out of the cluster. The slave becomes standalone and keeps all its accounts and settings.
