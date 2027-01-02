@@ -120,7 +120,7 @@
                     <button id="dropdownHoverButton-{{$i}}" data-dropdown-toggle="dropdownHover-{{$i}}" type="button" aria-label="{{$.T.Get "More actions"}}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2"><i class="ri-more-2-line text-base" aria-hidden="true"></i></button>
 
                     <!-- Dropdown menu -->
-                    <div id="dropdownHover-{{$i}}" class="z-10 hidden w-44 rounded-md border border-gray-200 bg-white p-1 text-left shadow-xl dark:border-gray-800 dark:bg-gray-950">
+                    <div id="dropdownHover-{{$i}}" class="z-50 hidden w-44 rounded-md border border-gray-200 bg-white p-1 text-left shadow-xl dark:border-gray-800 dark:bg-gray-950">
                         <ul class="text-sm text-gray-900 dark:text-gray-50" aria-labelledby="dropdownHoverButton-{{$i}}">
                             <li>
                                 <a href="#" onclick="confirmDetach({{$site.ID}}); return false;" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-link-unlink" aria-hidden="true"></i>{{$.T.Get "Detach"}}</a>
@@ -162,7 +162,7 @@
             </div>
             <div class="-mt-1 -mr-2 shrink-0">
                 <button id="dropdownHoverButton-{{$i}}" data-dropdown-toggle="dropdownHover-{{$i}}" type="button" aria-label="{{$.T.Get "More actions"}}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2"><i class="ri-more-2-line text-base" aria-hidden="true"></i></button>
-                <div id="dropdownHover-{{$i}}" class="z-10 hidden w-44 rounded-md border border-gray-200 bg-white p-1 text-left shadow-xl dark:border-gray-800 dark:bg-gray-950">
+                <div id="dropdownHover-{{$i}}" class="z-50 hidden w-44 rounded-md border border-gray-200 bg-white p-1 text-left shadow-xl dark:border-gray-800 dark:bg-gray-950">
                     <ul class="text-sm text-gray-900 dark:text-gray-50" aria-labelledby="dropdownHoverButton-{{$i}}">
                         <li>
                             <a href="#" onclick="confirmDetach({{$site.ID}}); return false;" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-link-unlink" aria-hidden="true"></i>{{$.T.Get "Detach"}}</a>

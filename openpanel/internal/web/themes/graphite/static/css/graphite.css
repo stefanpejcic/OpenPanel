@@ -103,6 +103,7 @@ main table.text-sm.op-pinned>thead tr>:last-child{background:var(--pg)}
 main table.text-sm.op-pinned>tbody>tr:hover>td:last-child:not([colspan]){background:linear-gradient(var(--hov),var(--hov)) var(--pg);border-radius:0}
 main table.text-sm.op-pinned>tbody>tr.is-sel>td:last-child{background:linear-gradient(var(--sel),var(--sel)) var(--pg)!important;border-radius:0}
 main .gap-x-14 table.op-pinned tr>:last-child,main .rounded-md.border:not([class*="bg-"]) table.op-pinned tr>:last-child{--pg:var(--card)}
+main tr>td.op-over:last-child{z-index:50!important}
 @media(max-width:639px){table.op-acted tr>:last-child:not([colspan]){padding-inline:.625rem}table.op-acted td:last-child .gap-2{gap:.25rem}}
 
 /* buttons and fields */

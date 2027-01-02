@@ -122,3 +122,21 @@ if (nav) {
         });
     }, true);
 });
+
+// each pinned cell is a layer of its own, so the cells below would lie over an open menu
+(() => {
+    let over = null;
+    const isOpen = cell => [...cell.querySelectorAll('[class*="z-50"],[role=menu],[data-popper-placement]')].some(m => m.offsetWidth);
+    const check = cell => {
+        if (over && (over !== cell || !isOpen(over))) { over.classList.remove('op-over'); over = null; }
+        if (cell && cell.isConnected && getComputedStyle(cell).position === 'sticky' && isOpen(cell)) { cell.classList.add('op-over'); over = cell; }
+    };
+    ['click', 'keyup'].forEach(type => document.addEventListener(type, e => {
+        const cell = e.target.closest?.('main td') || null;
+        // the second look is for menus that fade out or open late
+        setTimeout(check, 0, cell);
+        setTimeout(check, 250, cell);
+    }, true));
+    // a scroll closes the menus too
+    document.addEventListener('scroll', () => { if (over) [0, 250].forEach(ms => setTimeout(() => check(over), ms)); }, { capture: true, passive: true });
+})();
