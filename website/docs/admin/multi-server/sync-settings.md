@@ -13,10 +13,15 @@ Under **Sync settings** on the master, each server shows when it was last synced
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings.png#gh-light-mode-only)
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings_dark.png#gh-dark-mode-only)
 
-Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list and settings. Two groups are optional:
+Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list and settings. The other groups are optional:
 
 - **SMTP, captcha, AI, Cloudflare and Google PageSpeed** credentials (the PageSpeed key is the file `/etc/openpanel/openpanel/service/pagespeed.api`).
 - **Nameservers**.
+- **Plans**, except the ones made by resellers.
+- **User defaults, PHP, templates and languages**: what is on **Settings > Edit User defaults**, `php.ini` of each version, PHP options and Snuffleupagus rules, the default and suspended pages, VirtualHost templates and installed languages with the default one.
+- **CPU and RAM limits of services** from **Services > Limits**.
+
+Plans and the user defaults group are checked at the start on the master, limits aren't, since they depend on the hardware of each server. A server installed with the install command gets both on its own too. Servers that were in the cluster before 2.2.1 take the new groups only when you choose them, on the master or in **Sync settings** on the slave.
 
 License, ports, domains and SSL never sync.
 
@@ -45,6 +50,18 @@ These never sync: CPU, disk and RAM limits, the number of scans at once, HyperSc
 
 OpenPanel and OpenAdmin don't reload for ImunifyAV changes. Servers without ImunifyAV skip its lists and settings. A server that follows the master gets them within 5 minutes after you install it there. If ImunifyAV isn't running on a server, the other settings still sync and a server that follows the master tries again.
 
+### Plans, templates and limits
+
+- Plans go by name. A missing one is created and the others get the limits from the master. Nothing is deleted. Accounts that are already on a plan keep their disk, inodes, CPU and RAM until you save the plan on that server and apply it to them.
+- `php.ini` files, PHP options, VirtualHost templates and the default and suspended pages only sync between servers with the same OpenPanel version, because updates change them too. A server that follows the master gets them after it's updated.
+- The default `docker-compose.yml` never syncs as a file, only the choice of database and Varnish in it.
+- A default or a limit that a server doesn't have is skipped, and so is a webserver that isn't in its template.
+- A CPU limit is never higher than the number of cores of the server that gets it.
+- Languages are downloaded in the background. You get a notification when one can't be installed.
+- **Undo last sync** also restores these. Plans the sync created are deleted unless they got accounts meanwhile, and installed languages stay.
+
+Bot control, SMTP restrictions, CrowdSec, system backups, themes and plugins don't sync. The first two can be changed on [several servers at once](all-servers#apply-on-servers).
+
 ## On a slave
 
 **Dashboard > Multi-server** on a slave shows the master and the sync settings for that slave:
@@ -52,5 +69,5 @@ OpenPanel and OpenAdmin don't reload for ImunifyAV changes. Servers without Imun
 - **Sync from master** pulls the master's settings now.
 - **Undo last sync** restores the settings from before the last sync. Each sync keeps a backup, the last 10 are kept.
 - **Sync mode**: **Manual** only syncs when you ask. **Follow master** picks up changes on the master within 5 minutes. Servers added with a join code start in manual mode, servers added with the install command follow the master.
-- **Pinned settings** stay local even in follow mode. Enter one per line, like `openpanel:USERS.session_duration`, `imunify:ignore_list` for the ImunifyAV ignore list, `imunify:settings` for all ImunifyAV settings, or one of them, like `imunify:MALWARE_SCAN_SCHEDULE.hour`. The name of each setting is shown in **Differences**.
+- **Pinned settings** stay local even in follow mode. Enter one per line, like `openpanel:USERS.session_duration`, `imunify:ignore_list` for the ImunifyAV ignore list, `imunify:settings` for all ImunifyAV settings, or one of them, like `imunify:MALWARE_SCAN_SCHEDULE.hour`. Plans, defaults and limits are `plan:Standard plan`, `default:NGINX_RAM` and `limit:CADDY_RAM`. The name of each setting is shown in **Differences**.
 - **Leave cluster** makes the server standalone again. Nothing else on it changes.

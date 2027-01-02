@@ -66,6 +66,8 @@ Some settings always stay on one server:
 - License.
 - 2FA and passkeys of your own account.
 
-The timezone, root password, SSH and [Rspamd](/docs/admin/emails/rspamd/) pages start with **Only this one**, since those usually differ per server.
+The timezone, root password, SSH, [Rspamd](/docs/admin/emails/rspamd/), [SMTP restrictions](/docs/admin/security/smtp-restrictions/) and [AI & Bot Control](/docs/admin/security/bot-control/) pages start with **Only this one**, since those usually differ per server.
+
+On the last two only turning it on or off, the rate limit and **Apply to all domains** go to the chosen servers. A policy of one domain or an allowed account changes only on the server it's on.
 
 WAF profiles and rules under **Security > Web firewall (Coraza)** always go to every server. **Update now** in **Settings > Updates** updates the chosen servers right away. To update one first and the others after it works, use [the update of the cluster](manage-servers#update).
