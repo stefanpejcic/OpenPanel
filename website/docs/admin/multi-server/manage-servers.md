@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Manage servers
 
-**Dashboard > Multi-server** shows the master and every slave, as a grid or as a table. Switch between them with the icons on the right, your choice is remembered. The page refreshes every 5 seconds while it's open.
+**Dashboard > Multi-server** shows the master and every slave, as a grid or as a table. Switch between them with the icons on the right, your choice is remembered. The page refreshes every 5 seconds while it's open. On a phone the table shows load, RAM, disk and accounts, and the rest is on the page of the server.
 
 ![The servers as a table with what each one does right now, load, RAM, disk, connections, uptime, accounts, system and version](/img/openadmin-screenshots/multi-server/servers-table.png#gh-light-mode-only)
 ![The servers as a table with what each one does right now, load, RAM, disk, connections, uptime, accounts, system and version](/img/openadmin-screenshots/multi-server/servers-table_dark.png#gh-dark-mode-only)
@@ -21,7 +21,6 @@ The search finds a server by name, address, system or an account on it. **Needs 
 The terminal icon [opens a terminal](#terminal). The menu next to it has the rest:
 
 - **Open its OpenAdmin** goes to the server's own address and logs you in there. **Back to** in the sidebar returns to the master.
-- **Make master** hands the cluster over to that server.
 - **Pause** leaves a slave out of everything until you click **Resume**: lists, search, server pickers, settings applied to all servers, sync and moves. Use it to change settings on all other servers while keeping one as it is. After resuming, sync it if it should pick up what changed meanwhile.
 - **Remove from the cluster** makes the slave standalone, it keeps all its accounts and settings.
 
@@ -67,7 +66,7 @@ Changes you apply while a server is offline wait for it, and it gets them in the
 
 ## Make another server the master
 
-Click **Make master** next to a slave. That server takes over the cluster, and the old master becomes one of its slaves. Afterwards you manage the cluster from the new master with its own admin login, so make sure you have one there first.
+Open the page of a slave with **Details** and click **Make master** under **In the cluster**. That server takes over the cluster, and the old master becomes one of its slaves. Afterwards you manage the cluster from the new master with its own admin login, so make sure you have one there first.
 
 Both servers need to be online. If the master is lost, use **Leave cluster** on each slave and add them to a new master.
 
