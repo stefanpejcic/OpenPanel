@@ -44,14 +44,21 @@ Links, menus and buttons in a row act on the server the row belongs to. Opening 
 
 When creating something, like a user, administrator or reseller, pick the server in the form.
 
-## Apply on all servers
+## Apply on servers {#apply-on-servers}
 
-Pages that save settings have an **Apply on all servers** box next to the **Save** button. When it's checked, the master saves the change on the current server first and then applies the same change on the others. A notice at the top of the page shows the result for each server.
+Pages that save settings have a menu that says where the change goes, like **Apply on all servers**. Click it to choose:
 
-The box is checked by default. To use a different value on one server, clear the box, or log in on that server directly and change it there.
+- **All servers**,
+- all except some: clear the servers that should stay as they are,
+- a few: check only the ones you want,
+- **Only this one**, the server you're on.
 
-![Server picker and Apply on all servers box next to the Save button](/img/openadmin-screenshots/multi-server/apply-all-servers.png#gh-light-mode-only)
-![Server picker and Apply on all servers box next to the Save button](/img/openadmin-screenshots/multi-server/apply-all-servers_dark.png#gh-dark-mode-only)
+The server you're on is always saved, and it goes first. When it refuses the change, the others don't get it. Then the master makes the same change on the chosen servers, and a notice shows the result for each of them. To change only another server, open it with the **Server** menu first.
+
+On the master all servers are chosen at the start, and on a slave only that slave. The choice is for the open page and isn't remembered. An offline server can't be chosen and doesn't get the change, [sync it](sync-settings) when it's back. Paused servers aren't listed.
+
+![Menu with all servers checked, the server you're on locked and an offline one that can't be chosen](/img/openadmin-screenshots/multi-server/apply-servers.png#gh-light-mode-only)
+![Menu with all servers checked, the server you're on locked and an offline one that can't be chosen](/img/openadmin-screenshots/multi-server/apply-servers_dark.png#gh-dark-mode-only)
 
 Some settings always stay on one server:
 
@@ -59,9 +66,6 @@ Some settings always stay on one server:
 - License.
 - 2FA and passkeys of your own account.
 
-The timezone, root password, SSH and cron pages start with the box cleared, since those usually differ per server.
+The timezone, root password, SSH and [Rspamd](/docs/admin/emails/rspamd/) pages start with **Only this one**, since those usually differ per server.
 
-These changes always go to every server:
-
-- WAF profiles and rules under **Security > Web firewall (Coraza)**.
-- Updating or rolling back from **Settings > Updates**.
+WAF profiles and rules under **Security > Web firewall (Coraza)** always go to every server. **Update now** in **Settings > Updates** updates the chosen servers.

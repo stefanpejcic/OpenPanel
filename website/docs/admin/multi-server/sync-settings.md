@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # Sync settings
 
-Settings saved with **Apply on all servers** already reach every server. Sync is for a server that missed changes, like a newly added one or one that was edited directly.
+Settings saved with **Apply on all servers** already reach every server that is online. Sync is for a server that missed changes, like a newly added one or one that was edited directly.
 
 ## Sync from the master
 

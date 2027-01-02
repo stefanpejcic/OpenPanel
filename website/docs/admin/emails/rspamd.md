@@ -79,7 +79,7 @@ On the master of a [multi-server setup](/docs/admin/multi-server/), the interfac
 
 The other servers are reached through the master, so you don't open any port between them for this.
 
-- **Turn on** and **Turn off** change the server you're on. Check **Apply on all servers** to change all of them.
+- **Turn on** and **Turn off** change the server you're on. Choose other servers in the **Apply only on this server** menu to change them too.
 - Each server learns from its own users.
 
 ## Your own settings

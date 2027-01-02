@@ -37,7 +37,7 @@ const features = [
         eyebrow: "Apply everywhere",
         title: "Change a setting once",
         description:
-            "Settings pages have an Apply on all servers box next to Save, checked by default. Save once and the change is made on every server, and a notice tells you how it went on each of them. Settings that have to differ, like the domain, ports and SSL, always stay on one server.",
+            "Choose where a change goes when you save it: all servers, all except some, a few, or only one. Save once and a notice tells you how it went on each of them. Settings that have to differ, like the domain, ports and SSL, always stay on one server.",
         points: [
             "Feature sets, plans, custom code, the WAF, PHP defaults and notification settings, the same on every server",
             "Clear the box to use a different value on one server",
@@ -156,7 +156,7 @@ const faq = [
     },
     {
         question: "Can a server use different settings than the master?",
-        answer: "Yes. Clear Apply on all servers when saving, set the server to not follow the master, or pin single settings on it. Pinned settings stay local even when the server follows the master. License, ports, domains and SSL never sync.",
+        answer: "Yes. Leave the server out when saving, set the server to not follow the master, or pin single settings on it. Pinned settings stay local even when the server follows the master. License, ports, domains and SSL never sync.",
     },
 ];
 
