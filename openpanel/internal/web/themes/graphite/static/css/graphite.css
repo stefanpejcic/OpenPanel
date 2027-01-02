@@ -103,7 +103,7 @@ main table.text-sm.op-pinned>thead tr>:last-child{background:var(--pg)}
 main table.text-sm.op-pinned>tbody>tr:hover>td:last-child:not([colspan]){background:linear-gradient(var(--hov),var(--hov)) var(--pg);border-radius:0}
 main table.text-sm.op-pinned>tbody>tr.is-sel>td:last-child{background:linear-gradient(var(--sel),var(--sel)) var(--pg)!important;border-radius:0}
 main .gap-x-14 table.op-pinned tr>:last-child,main .rounded-md.border:not([class*="bg-"]) table.op-pinned tr>:last-child{--pg:var(--card)}
-@media(max-width:639px){table.op-pinned tr>:last-child:not([colspan]){padding-inline:.625rem}table.op-pinned td:last-child .gap-2{gap:.25rem}}
+@media(max-width:639px){table.op-acted tr>:last-child:not([colspan]){padding-inline:.625rem}table.op-acted td:last-child .gap-2{gap:.25rem}}
 
 /* buttons and fields */
 :is(a,button).rounded-md.border.font-medium{transition:background .2s,border-color .2s,color .2s,opacity .2s,transform .2s var(--out)}
@@ -259,7 +259,7 @@ main .rounded-md.border.p-1.shadow-xl,#op-crumb-pages,#domain-menu{transform-ori
 #op-dock{position:fixed;z-index:44;inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom));display:flex;border-radius:1.25rem;padding:.375rem .375rem;padding-top:var(--strip,.375rem);background:rgb(20 20 20/.94);box-shadow:inset 0 0 0 1px rgb(255 255 255/.09),0 16px 40px rgb(0 0 0/.45)}
 #op-dock :is(a,button){flex:1;display:grid;justify-items:center;gap:.125rem;border-radius:.875rem;padding:.4375rem 0;font-size:.6875rem;line-height:1rem;font-weight:500;color:#b3b3b3}
 #op-dock [aria-current]{background:#2a2a2a;color:#fff}
-#op-dock svg{width:1.375rem;height:1.375rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#op-dock svg{width:1.375rem;height:1.375rem}
 #op-dock :focus-visible{outline:2px solid #fafafa;outline-offset:-2px}
 /* the usage of the server is the top row of the same bar */
 main .fixed:is(.bottom-4,.bottom-8):not(.w-fit),body>.fixed.bottom-4{bottom:7.75rem}
@@ -364,8 +364,9 @@ html.theme-split{--x:0}
 :is(.op-pal-home a:is(:hover,:focus-visible),.op-pal-list li.is-at a,.op-pal-list li a:hover){background:#303030;color:#fff;outline:0}
 @media(prefers-reduced-motion:no-preference){.op-pal-box{animation:op-pal-in .2s var(--out)}}
 @keyframes op-pal-in{from{opacity:0;transform:translateY(-.75rem) scale(.97)}}
-/* dock icons come from the icon font */
-#op-dock :is(a,button){min-width:0}#op-dock :is(a,button)>i,#op-dock svg{font-size:1.375rem;line-height:1.375rem}#op-dock svg{fill:currentColor;stroke:none}#op-dock span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the icons of the menu are drawn with lines, plugins can bring filled ones */
+#op-dock svg:not([fill]){fill:currentColor;stroke:none}
+#op-dock :is(a,button){min-width:0}#op-dock :is(a,button)>i,#op-dock svg{font-size:1.375rem;line-height:1.375rem}#op-dock span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the header of the dashboard, its forms open over its edge so only the drawing is cut */
 .op-hero{--tc:#34d399;overflow:visible;z-index:6}.op-hero.is-warn{--tc:#fbbf24}.op-hero.is-bad{--tc:#f87171}
 .op-hero-art{position:absolute;z-index:-1;pointer-events:none;inset:0;width:auto;overflow:hidden;border-radius:.875rem;animation:none}
@@ -407,7 +408,9 @@ main .stroke-blue-500{stroke:var(--ok)}
 .bi-cloud-download::before{font-family:remixicon;content:"\ec56"}.bi-rocket-takeoff::before{font-family:remixicon;content:"\f096"}.bi-sliders::before{font-family:remixicon;content:"\ec9d"}:is(.bi-cloud-download,.bi-rocket-takeoff,.bi-sliders){font-style:normal}
 
 /* the page lies on one surface, its own background would show as a strip over the header */
-main#no_margin_for_iframe,main .min-h-screen.bg-white,main .sticky.bg-white{background:none}
+main#no_margin_for_iframe,main .min-h-screen.bg-white{background:none}
+/* rows scroll under these */
+main .sticky.bg-white{background:var(--pg)}
 :root{--color-orange-500:#8a8a8a}main [style*="#f05032"]{color:inherit!important}
 /* header of a page, marked by graphite.js */
 #no_margin_for_iframe .op-page-header.dark:not(.op-hero)>*{flex:none;width:auto;max-width:calc(100% - 17rem)}
